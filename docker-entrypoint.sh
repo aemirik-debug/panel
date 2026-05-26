@@ -6,11 +6,11 @@ echo "🚀 Uygulama kurulumu başlıyor..."
 # Eğer Railway'de kalıcı Volume kullanılıyorsa, izinleri garantiye alalım
 if [ -d "/var/www/html/database" ]; then
     echo "Veritabanı dizini izinleri ayarlanıyor..."
-    chown -R www-data:www-data /var/www/html/database
-    touch /var/www/html/database/database.sqlite
-    chown www-data:www-data /var/www/html/database/database.sqlite
-    chmod 775 /var/www/html/database
-    chmod 664 /var/www/html/database/database.sqlite
+    chown -R www-data:www-data /var/www/html/database || true
+    touch /var/www/html/database/database.sqlite || true
+    chown www-data:www-data /var/www/html/database/database.sqlite || true
+    chmod 775 /var/www/html/database || true
+    chmod 664 /var/www/html/database/database.sqlite || true
 fi
 
 echo "Veritabanı göçleri (migrations) başlatılıyor..."
