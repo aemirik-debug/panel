@@ -3,19 +3,27 @@ set -e
 
 echo "🚀 Uygulama kurulumu başlıyor..."
 
-# Migration (AUTORUN_LARAVEL_MIGRATION zaten yapıyor ama garanti olsun)
-php /var/www/html/artisan migrate --force 2>/dev/null || true
+# Eğer Railway'de kalıcı Volume kullanılıyorsa, izinleri garantiye alalım
+if [ -d "/var/www/html/database" ]; then
+    echo "Veritabanı dizini izinleri ayarlanıyor..."
+    chown -R www-data:www-data /var/www/html/database
+    touch /var/www/html/database/database.sqlite
+    chown www-data:www-data /var/www/html/database/database.sqlite
+    chmod 775 /var/www/html/database
+    chmod 664 /var/www/html/database/database.sqlite
+fi
 
-# Seed çalıştır (admin kullanıcı oluştur)
-php /var/www/html/artisan db:seed --force 2>/dev/null || true
+echo "Veritabanı göçleri (migrations) başlatılıyor..."
+# Hataları gizlememek için 2>/dev/null komutunu kaldırdık
+php /var/www/html/artisan migrate --force
 
-# Storage link oluştur
-php /var/www/html/artisan storage:link 2>/dev/null || true
+echo "Varsayılan veriler (seeder) ekleniyor..."
+php /var/www/html/artisan db:seed --force
 
-# View cache
-php /var/www/html/artisan view:cache 2>/dev/null || true
+echo "Depolama bağlantısı (storage:link) oluşturuluyor..."
+php /var/www/html/artisan storage:link || true
 
-# NOT: route:cache kullanılamaz (closure route'lar var)
-# NOT: config:cache multi-tenant yapıda dikkatli kullanılmalı
+echo "Görünüm önbelleği oluşturuluyor..."
+php /var/www/html/artisan view:cache || true
 
-echo "✅ Uygulama kurulumu tamamlandı!"
+echo "✅ Uygulama kurulumu başarıyla tamamlandı!"
