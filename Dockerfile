@@ -31,9 +31,6 @@ RUN php artisan storage:link 2>/dev/null || true
 # View cache
 RUN php artisan view:cache 2>/dev/null || true
 
-# Migration (build time'da çalıştır)
-RUN php artisan migrate --force 2>/dev/null || true
-
 # Environment variables
 ENV AUTORUN_LARAVEL_MIGRATION=true
 ENV AUTORUN_LARAVEL_STORAGE_LINK=true
