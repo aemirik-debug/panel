@@ -9,6 +9,6 @@ chmod 666 /var/www/html/database/database.sqlite
 # Migration çalıştır
 php artisan migrate --force
 
-# Original init'i çalıştır
-exec /init "$@"
+# PHP-FPM ve Nginx'i başlat
+exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
 
