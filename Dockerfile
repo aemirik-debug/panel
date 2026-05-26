@@ -25,5 +25,15 @@ RUN mkdir -p database storage/framework/sessions storage/framework/views storage
 RUN touch database/database.sqlite
 RUN chmod -R 777 storage database bootstrap/cache
 
-# Migration işlemi
-ENV AUTORUN_LARAVEL_MIGRATION=true
+# Entrypoint script'i kopyala
+USER root
+COPY --chown=www-data:www-data docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
+
+# Environment variables
+ENV DB_DATABASE=/var/www/html/database/database.sqlite
+ENV DB_CONNECTION=sqlite
+
+# Entrypoint
+ENTRYPOINT ["/docker-entrypoint.sh"]
+
