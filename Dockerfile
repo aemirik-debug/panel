@@ -22,8 +22,10 @@ RUN npm install && npm run build
 
 # Klasör ve veritabanı ayarları
 RUN mkdir -p database storage/framework/sessions storage/framework/views storage/framework/cache/data bootstrap/cache
-RUN touch database/database.sqlite
+RUN touch /var/www/html/database/database.sqlite
 RUN chmod -R 777 storage database bootstrap/cache
 
 # Migration işlemi
 ENV AUTORUN_LARAVEL_MIGRATION=true
+ENV DB_DATABASE=/var/www/html/database/database.sqlite
+
