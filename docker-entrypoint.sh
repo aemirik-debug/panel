@@ -14,7 +14,7 @@ if [ -d "/var/www/html/database" ]; then
 fi
 
 echo "Veritabanı göçleri (migrations) başlatılıyor..."
-# Hataları gizlememek için 2>/dev/null komutunu kaldırdık
+php /var/www/html/artisan app:fix-missing-tables || true
 php /var/www/html/artisan migrate --force
 
 echo "Varsayılan veriler (seeder) ekleniyor..."
