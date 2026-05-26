@@ -21,6 +21,14 @@ RUN chmod -R 775 storage database bootstrap/cache
 RUN php artisan storage:link 2>/dev/null || true
 RUN php artisan view:cache 2>/dev/null || true
 
+USER root
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+USER www-data
+
 ENV DB_DATABASE=/var/www/html/database/database.sqlite
 ENV DB_CONNECTION=sqlite
+
+ENTRYPOINT ["/entrypoint.sh"]
 
