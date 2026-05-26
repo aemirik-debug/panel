@@ -26,4 +26,9 @@ php /var/www/html/artisan storage:link || true
 echo "Görünüm önbelleği oluşturuluyor..."
 php /var/www/html/artisan view:cache || true
 
+echo "Dosya izinleri ayarlanıyor..."
+chown -R www-data:www-data /var/www/html/database || true
+chown -R www-data:www-data /var/www/html/storage || true
+chown -R www-data:www-data /var/www/html/bootstrap/cache || true
+
 echo "✅ Uygulama kurulumu başarıyla tamamlandı!"

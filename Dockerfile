@@ -36,7 +36,7 @@ RUN php artisan view:cache 2>/dev/null || true
 COPY --chown=www-data:www-data docker-entrypoint.sh /etc/entrypoint.d/99-app-setup.sh
 USER root
 RUN chmod +x /etc/entrypoint.d/99-app-setup.sh
-USER www-data
+USER root
 
 ENV AUTORUN_LARAVEL_MIGRATION=true
 ENV AUTORUN_LARAVEL_STORAGE_LINK=true
