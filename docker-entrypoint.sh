@@ -18,7 +18,7 @@ php /var/www/html/artisan app:fix-missing-tables || true
 php /var/www/html/artisan migrate --force
 
 echo "Varsayılan veriler (seeder) ekleniyor..."
-php /var/www/html/artisan db:seed --force
+php /var/www/html/artisan db:seed --force || true
 
 echo "Depolama bağlantısı (storage:link) oluşturuluyor..."
 php /var/www/html/artisan storage:link || true
