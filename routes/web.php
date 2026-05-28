@@ -309,6 +309,15 @@ Route::middleware([
     Route::post('/announcements/{announcement}/view', [\App\Http\Controllers\Api\AnnouncementController::class, 'view']);
 });
 
+Route::get('/debug-domains', function () {
+    if (!\Illuminate\Support\Facades\Schema::hasTable('domains')) {
+        return 'Domains table missing.';
+    }
+    return response()->json(
+        \Stancl\Tenancy\Database\Models\Domain::all()->toArray()
+    );
+});
+
 Route::get('/force-setup', function () {
     try {
         $dbPath = database_path('database.sqlite');
