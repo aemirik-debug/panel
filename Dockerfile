@@ -33,10 +33,9 @@ RUN php artisan storage:link 2>/dev/null || true
 RUN php artisan view:cache 2>/dev/null || true
 
 # Entrypoint script (container her başladığında migration kontrolü için)
-COPY --chown=www-data:www-data docker-entrypoint.sh /etc/entrypoint.d/99-app-setup.sh
 USER root
+RUN mv /var/www/html/docker-entrypoint.sh /etc/entrypoint.d/99-app-setup.sh
 RUN chmod +x /etc/entrypoint.d/99-app-setup.sh
-USER root
 
 ENV AUTORUN_LARAVEL_MIGRATION=true
 ENV AUTORUN_LARAVEL_STORAGE_LINK=true
