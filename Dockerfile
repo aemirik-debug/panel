@@ -39,3 +39,5 @@ RUN chmod +x /etc/entrypoint.d/99-app-setup.sh
 
 ENV AUTORUN_LARAVEL_MIGRATION=true
 ENV AUTORUN_LARAVEL_STORAGE_LINK=true
+ENV DB_CONNECTION=sqlite
+ENV DB_DATABASE=/var/www/html/database/database.sqlite
