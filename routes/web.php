@@ -335,17 +335,60 @@ Route::get('/force-setup', function () {
 
         $output = [];
         
-        // Run fix command
+        // Run fix command for central
         \Illuminate\Support\Facades\Artisan::call('app:fix-missing-tables');
-        $output[] = \Illuminate\Support\Facades\Artisan::output();
+        $output['central_fix'] = \Illuminate\Support\Facades\Artisan::output();
 
-        // Run migrate
+        // Run migrate central
         \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-        $output[] = \Illuminate\Support\Facades\Artisan::output();
+        $output['central_migrate'] = \Illuminate\Support\Facades\Artisan::output();
 
-        // Run seed
+        // Run seed central
         \Illuminate\Support\Facades\Artisan::call('db:seed', ['--force' => true]);
-        $output[] = \Illuminate\Support\Facades\Artisan::output();
+        $output['central_seed'] = \Illuminate\Support\Facades\Artisan::output();
+        
+        // Fix Tenant databases
+        if (\Illuminate\Support\Facades\Schema::hasTable('tenants')) {
+            $tenants = \App\Models\Tenant::all();
+            foreach ($tenants as $tenant) {
+                // Determine tenant db path
+                // Tenancy creates it with prefix 'tenant' and id.
+                $tenantDbName = 'tenant' . $tenant->id;
+                $tenantDbPath = database_path($tenantDbName);
+                
+                if (!file_exists($tenantDbPath)) {
+                    touch($tenantDbPath);
+                    chmod($tenantDbPath, 0666);
+                    $output['tenant_creation_' . $tenant->id] = "Created missing DB at $tenantDbPath";
+                }
+                
+                // For safety, force the migrations for this specific tenant
+                \Illuminate\Support\Facades\Artisan::call('tenants:migrate', [
+                    '--tenants' => [$tenant->id],
+                    '--force' => true
+                ]);
+                $output['tenant_migrate_' . $tenant->id] = \Illuminate\Support\Facades\Artisan::output();
+                
+                // Force seed
+                \Illuminate\Support\Facades\Artisan::call('tenants:seed', [
+                    '--tenants' => [$tenant->id],
+                    '--force' => true
+                ]);
+                $output['tenant_seed_' . $tenant->id] = \Illuminate\Support\Facades\Artisan::output();
+                
+                // Make sure admin user exists in tenant db
+                $tenant->run(function ($t) {
+                    if (!\App\Models\User::where('email', 'admin@' . $t->id . '.com')->exists()) {
+                        \App\Models\User::create([
+                            'name'     => 'Müşteri Yöneticisi',
+                            'email'    => 'admin@' . $t->id . '.com',
+                            'password' => \Illuminate\Support\Facades\Hash::make('12345678'),
+                            'role'     => 'admin',
+                        ]);
+                    }
+                });
+            }
+        }
         
         return response()->json([
             'status' => 'success',
