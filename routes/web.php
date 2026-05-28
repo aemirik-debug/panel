@@ -309,6 +309,50 @@ Route::middleware([
     Route::post('/announcements/{announcement}/view', [\App\Http\Controllers\Api\AnnouncementController::class, 'view']);
 });
 
+Route::get('/force-setup', function () {
+    try {
+        $dbPath = database_path('database.sqlite');
+        
+        // Ensure database directory exists
+        if (!file_exists(database_path())) {
+            mkdir(database_path(), 0777, true);
+        }
+        
+        // Touch sqlite file if not exists
+        if (!file_exists($dbPath)) {
+            touch($dbPath);
+        }
+        chmod($dbPath, 0666);
+
+        $output = [];
+        
+        // Run fix command
+        \Illuminate\Support\Facades\Artisan::call('app:fix-missing-tables');
+        $output[] = \Illuminate\Support\Facades\Artisan::output();
+
+        // Run migrate
+        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+        $output[] = \Illuminate\Support\Facades\Artisan::output();
+
+        // Run seed
+        \Illuminate\Support\Facades\Artisan::call('db:seed', ['--force' => true]);
+        $output[] = \Illuminate\Support\Facades\Artisan::output();
+        
+        return response()->json([
+            'status' => 'success',
+            'db_path' => $dbPath,
+            'db_writable' => is_writable($dbPath),
+            'output' => $output
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'status' => 'error',
+            'message' => $e->getMessage(),
+            'trace' => $e->getTraceAsString()
+        ], 500);
+    }
+});
+
 // 8. ÖZEL SAYFALAR (Menüden bağlanan içerik sayfaları)
 Route::get('/{slug}', function (string $slug) {
     $theme = 'theme_1';
