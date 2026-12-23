@@ -7,22 +7,30 @@ use App\Models\Tenant;
 class SectorCatalog
 {
     public const PROFILES = [
+        ...SectorPortfolio::PROFILES,
         'haber' => ['label' => 'Haber ve yayın', 'title' => 'Gündemi takip edin', 'intro' => 'Günün haberleri, dosyalar ve yazarlarımızın yazıları.', 'image' => 'haber.webp', 'modules' => ['news', 'topics', 'people']],
         'emlak' => ['label' => 'Emlak ofisi', 'title' => 'Aradığınız yer burada', 'intro' => 'Satılık ve kiralık portföyü keşfedin, danışmanlarımızla görüşün.', 'image' => 'emlak.webp', 'modules' => ['properties', 'people', 'requests']],
         'dans' => ['label' => 'Dans ve spor stüdyosu', 'title' => 'Harekete yer açın', 'intro' => 'Ders programını keşfedin, seviyenize uygun bir sınıfa katılın.', 'image' => null, 'modules' => ['classes', 'people', 'passes', 'requests']],
-        'oda' => ['label' => 'Oda ve dernek', 'title' => 'Üyelerimiz için buradayız', 'intro' => 'Resmî duyurulara, etkinliklere ve üye hizmetlerine ulaşın.', 'image' => null, 'modules' => ['bulletins', 'documents', 'events_program', 'people', 'requests']],
         'salon' => ['label' => 'Güzellik ve bakım', 'title' => 'Bakım için zaman ayırın', 'intro' => 'Hizmetleri inceleyin, uzmanınızı tanıyın ve uygun bir saat seçin.', 'image' => 'salon.webp', 'modules' => ['treatments', 'slots', 'people', 'passes', 'requests']],
         'tedarik' => ['label' => 'B2B tedarik', 'title' => 'İşletmeniz için ürün kataloğu', 'intro' => 'Ürünleri ve stok durumunu inceleyin, alımınız için teklif isteyin.', 'image' => 'pazaryeri.webp', 'modules' => ['supplies', 'topics', 'requests']],
         'akademi' => ['label' => 'Akademi ve kurs', 'title' => 'Bir sonraki adımınızı seçin', 'intro' => 'Eğitimleri, başlangıç tarihlerini ve eğitmenleri keşfedin.', 'image' => 'egitim.webp', 'modules' => ['courses', 'people', 'topics', 'requests']],
     ];
 
     public const MODULES = [
+        ...SectorPortfolio::MODULES,
+        'locales' => ['label' => 'İngilizce site ve çeviriler', 'singular' => 'İngilizce site metni', 'path' => null, 'icon' => 'language', 'fields' => [
+            'hero_title' => ['İngilizce açılış başlığı', 'text', true],
+            'hero_intro' => ['İngilizce açılış metni', 'textarea', true],
+            'hero_button' => ['İngilizce açılış düğmesi', 'text'],
+            'meta_description' => ['İngilizce SEO açıklaması', 'textarea'],
+        ]],
         'news' => ['label' => 'Haberler', 'singular' => 'Haber', 'path' => 'haberler', 'icon' => 'newspaper', 'relations' => ['topics' => 'Kategori', 'people' => 'Yazar'], 'fields' => [
             'priority' => ['Yayın türü', ['normal' => 'Haber', 'manset' => 'Manşet', 'son-dakika' => 'Son dakika']],
         ]],
         'topics' => ['label' => 'Kategoriler', 'singular' => 'Kategori', 'path' => null, 'icon' => 'tag', 'fields' => []],
-        'properties' => ['label' => 'Emlak ilanları', 'singular' => 'İlan', 'path' => 'ilanlar', 'icon' => 'building-office-2', 'relations' => ['people' => 'Danışman'], 'request' => 'Görüşme talebi', 'fields' => [
+        'properties' => ['label' => 'Emlak ilanları', 'singular' => 'İlan', 'path' => 'ilanlar', 'icon' => 'building-office-2', 'relations' => ['people' => 'Danışman'], 'gallery' => true, 'request' => 'Görüşme talebi', 'fields' => [
             'deal' => ['İşlem', ['satilik' => 'Satılık', 'kiralik' => 'Kiralık'], true], 'location' => ['Konum', 'text', true], 'price' => ['Fiyat (TL)', 'money'], 'area' => ['Alan (m²)', 'integer'], 'rooms' => ['Oda sayısı', 'text'],
+            'plan_pdf' => ['Kat planı (PDF)', 'pdf'], 'catalog_pdf' => ['İlan broşürü (PDF)', 'pdf'],
         ]],
         'classes' => ['label' => 'Ders programı', 'singular' => 'Ders', 'path' => 'dersler', 'icon' => 'calendar-days', 'relations' => ['people' => 'Eğitmen'], 'request' => 'Ders başvurusu', 'capacity' => true, 'fields' => [
             'starts_at' => ['Başlangıç', 'date', true], 'duration' => ['Süre (dakika)', 'integer'], 'level' => ['Seviye', ['baslangic' => 'Başlangıç', 'orta' => 'Orta', 'ileri' => 'İleri', 'herkes' => 'Tüm seviyeler']], 'location' => ['Stüdyo', 'text'], 'capacity' => ['Kontenjan', 'integer', true],
@@ -37,7 +45,7 @@ class SectorCatalog
             'reference' => ['Belge veya karar numarası', 'text'],
         ]],
         'documents' => ['label' => 'Belge arşivi', 'singular' => 'Belge', 'path' => 'belgeler', 'icon' => 'document-text', 'fields' => [
-            'reference' => ['Belge numarası', 'text'], 'document_url' => ['Yayımlanan belge bağlantısı', 'url', true],
+            'reference' => ['Belge numarası', 'text'], 'document_url' => ['Yayımlanan belge bağlantısı', 'url'], 'document_pdf' => ['Belge (PDF)', 'pdf'],
         ]],
         'events_program' => ['label' => 'Etkinlikler', 'singular' => 'Etkinlik', 'path' => 'etkinlikler', 'icon' => 'calendar-days', 'request' => 'Etkinlik başvurusu', 'capacity' => true, 'fields' => [
             'starts_at' => ['Başlangıç', 'date', true], 'location' => ['Yer', 'text'], 'capacity' => ['Kontenjan', 'integer'],
@@ -48,8 +56,9 @@ class SectorCatalog
         'slots' => ['label' => 'Randevu saatleri', 'singular' => 'Randevu saati', 'path' => 'randevu', 'icon' => 'clock', 'relations' => ['treatments' => 'Hizmet', 'people' => 'Uzman'], 'request' => 'Randevu talebi', 'capacity' => true, 'fields' => [
             'starts_at' => ['Randevu saati', 'date', true], 'duration' => ['Süre (dakika)', 'integer', true],
         ]],
-        'supplies' => ['label' => 'Tedarik kataloğu', 'singular' => 'Katalog ürünü', 'path' => 'katalog', 'icon' => 'cube', 'relations' => ['topics' => 'Ürün grubu'], 'request' => 'Ürün teklif talebi', 'fields' => [
+        'supplies' => ['label' => 'Tedarik kataloğu', 'singular' => 'Katalog ürünü', 'path' => 'katalog', 'icon' => 'cube', 'relations' => ['topics' => 'Ürün grubu'], 'request' => 'Ürün teklif talebi', 'gallery' => true, 'specifications' => true, 'fields' => [
             'sku' => ['Ürün kodu', 'text', true], 'price' => ['Birim fiyat (TL)', 'money'], 'stock' => ['Stok adedi', 'integer'], 'minimum' => ['Asgari alım adedi', 'integer'],
+            'spec_pdf' => ['Teknik şartname (PDF)', 'pdf'],
         ]],
         'courses' => ['label' => 'Eğitimler', 'singular' => 'Eğitim', 'path' => 'egitimler', 'icon' => 'academic-cap', 'relations' => ['topics' => 'Kategori', 'people' => 'Eğitmen'], 'request' => 'Eğitim başvurusu', 'capacity' => true, 'fields' => [
             'starts_at' => ['Başlangıç', 'date'], 'format' => ['Katılım biçimi', ['yerinde' => 'Yüz yüze', 'online' => 'Çevrimiçi', 'hibrit' => 'Hibrit']], 'location' => ['Eğitim yeri', 'text'], 'capacity' => ['Kontenjan', 'integer'], 'price' => ['Fiyat (TL)', 'money'],
@@ -85,12 +94,20 @@ class SectorCatalog
     {
         if ($module === 'people') {
             return match ($profile) {
-                'haber' => 'Yazarlar', 'emlak' => 'Danışmanlar', 'dans', 'akademi' => 'Eğitmenler',
-                'oda' => 'Kurul ve ekip', 'salon' => 'Uzmanlar', default => self::MODULES['people']['label'],
+                'haber' => 'Yazarlar', 'emlak', 'yapi' => 'Danışmanlar', 'dans', 'akademi', 'egitim' => 'Eğitmenler',
+                'oda' => 'Yönetim kurulu', 'salon', 'danismanlik' => 'Uzmanlar', 'saglik' => 'Hekim ve uzman kadrosu', default => self::MODULES['people']['label'],
             };
+        }
+        if ($module === 'events_program' && $profile === 'sanayi') {
+            return 'Fuar ve etkinlikler';
         }
 
         return self::MODULES[$module]['label'];
+    }
+
+    public static function style(?string $stored, ?string $profile): ?string
+    {
+        return isset(SectorPortfolio::STYLES[$stored]) ? $stored : (self::PROFILES[$profile]['style'] ?? null);
     }
 
     public static function publicModules(Tenant $site): array

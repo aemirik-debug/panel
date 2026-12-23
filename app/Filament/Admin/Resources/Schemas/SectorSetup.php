@@ -5,9 +5,11 @@ namespace App\Filament\Admin\Resources\Schemas;
 use App\Models\Tenant;
 use App\Support\MoonPikStudio;
 use App\Support\SectorCatalog;
+use App\Support\SectorPortfolio;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
@@ -31,7 +33,16 @@ class SectorSetup
                     ->afterStateUpdated(function (Get $get, Set $set, ?string $old, ?string $state): void {
                         $package = $get('package') ?: 'baslangic';
                         $set('modules', self::moveSelection($get('modules'), SectorCatalog::defaults($package, $old), SectorCatalog::defaults($package, $state)));
+                        if ($get('sector_style') === SectorCatalog::style(null, $old) || blank($get('sector_style'))) {
+                            $set('sector_style', SectorCatalog::style(null, $state));
+                        }
                     }),
+                Select::make('sector_style')
+                    ->label('Tasarım dili')
+                    ->placeholder('Sektörün varsayılan tasarımı')
+                    ->options(SectorPortfolio::STYLES)
+                    ->visible(fn (Get $get) => isset(SectorCatalog::PROFILES[$get('sector_profile')]))
+                    ->native(false),
                 Radio::make('package')
                     ->label('Paket türü')
                     ->options(fn (?Tenant $record) => ['baslangic' => 'Başlangıç', 'kurumsal' => 'Kurumsal', 'pro' => 'Pro']
@@ -62,6 +73,10 @@ class SectorSetup
                     ->helperText('Kapatılan modüllerin kayıtları saklanır. Modülü yeniden açtığınızda erişilebilir.')
                     ->columns(['md' => 3])
                     ->searchable(),
+                Toggle::make('sector_drafts')
+                    ->label('Örnek içerikleri taslak olarak ekle')
+                    ->visible(fn (Get $get, ?Tenant $record) => ! $record && isset(SectorPortfolio::PROFILES[$get('sector_profile')]))
+                    ->helperText('Kayıtlar yönetim panelinde düzenlenebilir. Yayın zamanını siz seçersiniz.'),
             ]);
     }
 

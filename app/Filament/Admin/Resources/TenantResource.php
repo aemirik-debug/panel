@@ -9,6 +9,7 @@ use App\Filament\Admin\Resources\Schemas\SectorSetup;
 use App\Models\Tenant;
 use App\Support\MoonPikStudio;
 use App\Support\SectorCatalog;
+use App\Support\SectorPortfolio;
 use App\Support\SiteTheme;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Tabs;
@@ -169,11 +170,11 @@ class TenantResource extends Resource
 
                 TextColumn::make('theme')
                     ->label('Tema')
-                    ->formatStateUsing(fn (string $state, Tenant $record): string => MoonPikStudio::active($record) ? 'MoonPik Teknoloji' : match ($state) {
+                    ->formatStateUsing(fn (string $state, Tenant $record): string => MoonPikStudio::active($record) ? 'MoonPik Teknoloji' : (SectorPortfolio::STYLES[SectorCatalog::style($record->sector_style, $record->sectorProfile())] ?? match ($state) {
                         SiteTheme::CORPORATE => 'Modern Kurumsal',
                         SiteTheme::CLASSIC => 'Klasik Kurumsal',
                         default => 'Mevcut tema',
-                    })
+                    }))
                     ->toggleable(),
 
                 TextColumn::make('created_at')

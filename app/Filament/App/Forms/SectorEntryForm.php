@@ -6,9 +6,11 @@ use App\Models\SectorEntry;
 use App\Support\SectorCatalog;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,6 +34,9 @@ class SectorEntryForm
                 $type === 'integer' => TextInput::make($name)->integer()->minValue($key === 'stock' ? 0 : 1)->maxValue(1_000_000),
                 $type === 'money' => TextInput::make($name)->numeric()->minValue(0)->maxValue(10_000_000_000),
                 $type === 'url' => TextInput::make($name)->url()->rule('url:http,https')->maxLength(1000),
+                $type === 'textarea' => Textarea::make($name)->rows(3)->maxLength(1000),
+                $type === 'pdf' => self::privateUpload($name, ['application/pdf'], 'pdf'),
+                $type === 'image' => self::privateUpload($name, ['image/jpeg', 'image/png', 'image/webp'], 'images'),
                 default => TextInput::make($name)->maxLength(160),
             };
             if ($key === 'capacity') {
@@ -46,6 +51,23 @@ class SectorEntryForm
             }
         }
 
+        if ($definition['gallery'] ?? false) {
+            $fields[] = FileUpload::make('details.gallery')->label('Fotoğraf galerisi')->multiple()->reorderable()->maxFiles(12)
+                ->image()->disk('public')->directory('sector-media/'.tenant('id'))->visibility('public')
+                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(8192)->preventFilePathTampering()->columnSpanFull();
+        }
+        if ($definition['specifications'] ?? false) {
+            $fields[] = KeyValue::make('details.specifications')->label('Teknik özellik tablosu')
+                ->keyLabel('Özellik')->valueLabel('Değer')->reorderable()->columnSpanFull();
+        }
+        if ($definition['publicationConsent'] ?? false) {
+            $fields[] = Toggle::make('details.publication_consent')->label('İçeriğin yayımlanması için izin ve yayın uygunluğu doğrulandı')
+                ->helperText('İzin kaydı veya yayın uygunluğu teyit edilene kadar bu içeriği taslakta tutun.')
+                ->columnSpanFull();
+        }
+
+        $canTranslate = $module !== 'locales' && tenant()->hasModule('locales');
+
         return array_values(array_filter([
             Section::make('İçerik')->schema([
                 TextInput::make('title')->label('Başlık')->required()->maxLength(160)
@@ -58,14 +80,27 @@ class SectorEntryForm
                 Textarea::make('body')->label('Ayrıntılar')->maxLength(30_000)->rows(9),
             ]),
             $fields ? Section::make('Sektöre özel bilgiler')->schema($fields)->columns(['md' => 2]) : null,
+            $canTranslate ? Section::make('İngilizce içerik')->collapsed()->schema([
+                TextInput::make('details.en.title')->label('İngilizce başlık')->maxLength(160),
+                Textarea::make('details.en.summary')->label('İngilizce özet')->maxLength(600)->rows(2),
+                Textarea::make('details.en.body')->label('İngilizce ayrıntılar')->maxLength(30_000)->rows(6),
+            ]) : null,
             Section::make('Görsel ve yayın')->schema([
                 FileUpload::make('image')->label('Kapak fotoğrafı')->image()->disk('public')->directory('sector-media')
-                    ->visibility('public')->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(8192),
+                    ->visibility('public')->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(8192)
+                    ->preventFilePathTampering()->visible(! ($definition['publicationConsent'] ?? false)),
                 DateTimePicker::make('published_at')->label('Yayın zamanı (Türkiye)')
                     ->seconds(false)->timezone('Europe/Istanbul')
                     ->helperText('Boş bırakırsanız taslak kalır. Gelecek bir tarih seçerseniz saat geldiğinde yayımlanır.'),
             ]),
         ]));
+    }
+
+    private static function privateUpload(string $name, array $types, string $directory): FileUpload
+    {
+        return FileUpload::make($name)->disk('local')->directory('sector-files/'.tenant('id').'/'.$directory)
+            ->visibility('private')->acceptedFileTypes($types)->maxSize(10_240)
+            ->preventFilePathTampering()->previewable(false)->openable(false);
     }
 
     private static function relation(string $module, string $label): Select

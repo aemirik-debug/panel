@@ -11,6 +11,7 @@ export default defineConfig({
                 'resources/css/filament/moonpik.css',
                 'resources/css/corporate.css',
                 'resources/css/sector-portal.css',
+                'resources/js/sector-qr.js',
                 'resources/css/studio.css',
                 'resources/js/studio.js',
                 'resources/css/moonpik-stitch.css',

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Admin\Resources\Pages\CreateTenant;
+use App\Filament\Admin\Resources\Pages\EditTenant;
 use App\Filament\App\Pages\SectorModule;
 use App\Models\SectorEntry;
 use App\Models\SectorRequest;
@@ -10,11 +11,13 @@ use App\Models\Setting;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\SectorCatalog;
+use App\Support\SectorPortfolio;
 use App\Support\SiteTheme;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -87,6 +90,95 @@ class SectorSaasTest extends TestCase
             $this->assertSame('Örnek Emlak', Setting::query()->sole()->site_name);
             $this->assertSame(User::ROLE_SITE_MANAGER, User::query()->sole()->role);
         });
+    }
+
+    public function test_examples_open_for_all_sectors_and_can_switch_style_and_language(): void
+    {
+        $studio = $this->site('kurumsal');
+        $studio->domains()->create(['domain' => 'moonpik.com']);
+        $root = 'http://moonpik.com/ornek-siteler';
+        foreach (SectorPortfolio::PROFILES as $key => $preset) {
+            $module = $preset['modules'][0];
+            $path = SectorCatalog::MODULES[$module]['path'];
+            $this->get("$root/$key")->assertOk()->assertSee($preset['name'])->assertSee('sector-style-'.$preset['style'], false);
+            $this->get("$root/$key/$path")->assertOk()->assertSee(SectorCatalog::moduleLabel($module, $key));
+        }
+        $this->get("$root/sanayi/katalog/ax-40-cnc-isleme-hucresi?dil=en&stil=dark")
+            ->assertOk()->assertSee('AX-40 CNC machining cell')->assertSee('Technical specifications')
+            ->assertSee('sector-style-dark', false)->assertSee('lang="en"', false);
+        $this->get("$root/yapi/ilanlar?deal=kiralik")->assertOk()->assertSee('Alsancak’ta çalışma stüdyosu')->assertDontSee('Urla’da avlulu 3+1');
+        $this->get("$root/turizm/menu")->assertOk()->assertSee('Masa için QR menüyü aç');
+        $this->get("$root/saglik/basvuru")->assertOk()->assertSee('Bu örnek form veri göndermez');
+    }
+
+    public function test_paid_addon_controls_the_panel_and_public_route_without_erasing_content(): void
+    {
+        $site = $this->site('otomotiv');
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_SUPER_ADMIN]));
+        $panel = Livewire::test(EditTenant::class, ['record' => $site->id]);
+        $panel->callAction('module', data: ['key' => 'dining', 'enabled' => true, 'price' => '220.50'])->assertHasNoActionErrors();
+        $this->assertTrue($site->fresh()->hasModule('dining'));
+        $this->assertSame(22050, $site->fresh()->addonTotal());
+        $site->run(fn () => SectorEntry::create([
+            'module' => 'dining', 'title' => 'Servis kafesi', 'slug' => 'servis-kafesi', 'published_at' => now()->subDay(),
+        ]));
+        $this->get('http://otomotiv.test/portal/menu')->assertOk()->assertSee('Servis kafesi');
+        tenancy()->end();
+        $this->get(rtrim(config('app.url'), '/').'/admin')->assertOk();
+        Livewire::test(EditTenant::class, ['record' => $site->id])
+            ->callAction('module', data: ['key' => 'dining', 'enabled' => false, 'price' => '220.50'])->assertHasNoActionErrors();
+        $this->assertSame(0, $site->fresh()->addonTotal());
+        $this->withExceptionHandling()->get('http://otomotiv.test/portal/menu')->assertNotFound();
+        $site->run(fn () => $this->assertSame(1, SectorEntry::where('module', 'dining')->count()));
+    }
+
+    public function test_clinic_language_and_media_follow_publication_and_tenant_boundaries(): void
+    {
+        Storage::fake('local');
+        $site = $this->site('saglik');
+        $other = $this->site('sanayi');
+        $path = 'sector-files/saglik/pdf/review.pdf';
+        Storage::disk('local')->put($path, '%PDF-sample');
+        $site->run(function (): void {
+            SectorEntry::create(['module' => 'locales', 'slug' => 'english', 'title' => 'English', 'published_at' => now()->subMinute(), 'details' => [
+                'hero_title' => 'Your clinic', 'hero_intro' => 'Request an appointment.',
+            ]]);
+            SectorEntry::create(['module' => 'patient_reviews', 'slug' => 'taslak-yorum', 'title' => 'İzinsiz yorum', 'published_at' => now()->subMinute()]);
+            SectorEntry::create(['module' => 'clinical_services', 'slug' => 'muayene', 'title' => 'Muayene', 'published_at' => now()->subMinute(), 'details' => [
+                'en' => ['title' => 'Consultation'],
+            ]]);
+        });
+        foreach ([$site, $other] as $candidate) {
+            if (! $candidate->hasModule('documents')) {
+                $candidate->update(['modules' => [...$candidate->activeModules(), 'documents']]);
+            }
+            $candidate->run(fn () => SectorEntry::create(['module' => 'documents', 'slug' => 'spec', 'title' => 'Belge', 'published_at' => now()->subMinute(), 'details' => ['document_pdf' => $path]]));
+        }
+        $this->get('http://saglik.test/?dil=en')->assertOk()->assertSee('Your clinic')->assertSee('Consultation')->assertDontSee('İzinsiz yorum');
+        $this->get('http://saglik.test/portal/belgeler/spec/dosya/document_pdf')->assertOk()->assertDownload('spec-document_pdf.pdf');
+        $this->withExceptionHandling()->get('http://sanayi.test/portal/belgeler/spec/dosya/document_pdf')->assertNotFound();
+        $this->post('http://saglik.test/portal/tedaviler/muayene/talep', ['name' => 'Test', 'email' => 'test@example.test', 'message' => 'Sağlık verisi'])->assertSessionHasErrors('message');
+        $this->post('http://saglik.test/portal/tedaviler/muayene/talep?dil=en', ['name' => 'Test', 'email' => 'test@example.test'])->assertRedirect('http://saglik.test/portal/tedaviler/muayene?dil=en#basvuru');
+        $site->run(fn () => $this->assertSame('Randevu talebi', SectorRequest::query()->sole()->kind));
+    }
+
+    public function test_lodging_requests_capture_a_valid_stay_and_site_style_can_be_selected(): void
+    {
+        $site = $this->site('turizm');
+        $site->update(['sector_style' => 'dark']);
+        $site->run(fn () => SectorEntry::create([
+            'module' => 'rooms', 'slug' => 'avlu', 'title' => 'Avlu odası', 'published_at' => now()->subMinute(),
+        ]));
+        $url = 'http://turizm.test/portal/konaklama/avlu';
+        $this->get($url)->assertOk()->assertSee('sector-style-dark', false)->assertSee('name="arrival"', false)->assertSee('name="departure"', false);
+        $this->withExceptionHandling()->post($url.'/talep', [
+            'name' => 'Test', 'email' => 'test@example.test', 'arrival' => now()->addDays(3)->toDateString(), 'departure' => now()->addDays(2)->toDateString(),
+        ])->assertSessionHasErrors('departure');
+        $this->post($url.'/talep', [
+            'name' => 'Test', 'email' => 'test@example.test', 'arrival' => now()->addDays(3)->toDateString(), 'departure' => now()->addDays(5)->toDateString(),
+        ])->assertRedirect($url.'#basvuru');
+        $site->run(fn () => $this->assertStringContainsString('Giriş: '.now()->addDays(3)->toDateString(), SectorRequest::query()->sole()->message));
     }
 
     public function test_public_records_are_filtered_scoped_and_reappear_when_module_is_reenabled(): void

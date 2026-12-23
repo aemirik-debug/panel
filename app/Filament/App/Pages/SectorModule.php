@@ -5,6 +5,7 @@ namespace App\Filament\App\Pages;
 use App\Filament\App\Forms\SectorEntryForm;
 use App\Models\SectorEntry;
 use App\Support\SectorCatalog;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -16,6 +17,7 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 
 use function Filament\Support\original_request;
@@ -107,6 +109,10 @@ class SectorModule extends Page implements HasTable
                     }),
             ])
             ->headerActions([
+                Action::make('qr')
+                    ->label('QR menüyü aç')->icon('heroicon-o-qr-code')->color('gray')
+                    ->url(fn () => route('sector.index', ['menu']).'#qr-menu', shouldOpenInNewTab: true)
+                    ->visible($this->module === 'dining'),
                 CreateAction::make()->label($definition['singular'].' ekle')->schema(fn () => SectorEntryForm::schema($this->module))
                     ->mutateDataUsing(fn (array $data) => $this->prepareData($data))->createAnother(false),
             ])
@@ -121,6 +127,10 @@ class SectorModule extends Page implements HasTable
     {
         $this->checkModule();
         $data['module'] = $this->module;
+        if ((SectorCatalog::MODULES[$this->module]['publicationConsent'] ?? false)
+            && filled($data['published_at'] ?? null) && empty($data['details']['publication_consent'])) {
+            throw ValidationException::withMessages(['data.details.publication_consent' => 'Yayımlamadan önce izin ve yayın uygunluğunu doğrulayın.']);
+        }
         foreach (SectorCatalog::MODULES[$this->module]['fields'] as $key => $definition) {
             if (isset($data['details'][$key])) {
                 $data['details'][$key] = match ($definition[1]) {

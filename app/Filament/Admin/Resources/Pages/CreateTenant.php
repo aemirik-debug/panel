@@ -4,17 +4,22 @@ namespace App\Filament\Admin\Resources\Pages;
 
 use App\Filament\Admin\Resources\TenantResource;
 use App\Models\User;
+use App\Support\SectorExamples;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Resources\Pages\CreateRecord\Concerns\HasWizard;
 use Filament\Schemas\Components\Wizard\Step;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
 
 class CreateTenant extends CreateRecord
 {
     use HasWizard;
 
     protected static string $resource = TenantResource::class;
+
+    #[Locked]
+    public bool $includeSectorDrafts = false;
 
     public function getTitle(): string
     {
@@ -32,6 +37,8 @@ class CreateTenant extends CreateRecord
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         $data['module_management'] = true;
+        $this->includeSectorDrafts = (bool) ($data['sector_drafts'] ?? false);
+        unset($data['sector_drafts']);
 
         return $data;
     }
@@ -44,12 +51,17 @@ class CreateTenant extends CreateRecord
         $email = "admin@{$tenantId}.com";
         $password = Str::password(24);
 
-        $tenant->run(fn () => User::create([
-            'name' => 'Site Yöneticisi',
-            'email' => $email,
-            'role' => User::ROLE_SITE_MANAGER,
-            'password' => $password,
-        ]));
+        $tenant->run(function () use ($tenant, $email, $password): void {
+            User::create([
+                'name' => 'Site Yöneticisi',
+                'email' => $email,
+                'role' => User::ROLE_SITE_MANAGER,
+                'password' => $password,
+            ]);
+            if ($this->includeSectorDrafts) {
+                SectorExamples::installDrafts($tenant);
+            }
+        });
 
         Notification::make()
             ->title('Müşteri paneli oluşturuldu')

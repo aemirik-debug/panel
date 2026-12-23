@@ -15,6 +15,7 @@
         "vite": "^7.0.7"
     },
     "dependencies": {
+        "qrcode": "^1.5.4",
         "three": "0.188.0"
     }
 }

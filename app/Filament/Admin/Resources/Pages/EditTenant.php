@@ -3,7 +3,16 @@
 namespace App\Filament\Admin\Resources\Pages;
 
 use App\Filament\Admin\Resources\TenantResource;
+use App\Models\Tenant;
+use App\Support\MoonPikStudio;
+use App\Support\SectorCatalog;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Resources\Pages\EditRecord;
 
 class EditTenant extends EditRecord
@@ -22,6 +31,40 @@ class EditTenant extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('module')
+                ->label('Modül ve fiyat ayarla')
+                ->icon('heroicon-o-puzzle-piece')
+                ->visible(fn (): bool => TenantResource::canEdit($this->record) && ! MoonPikStudio::active($this->record))
+                ->modalDescription(fn (): string => 'Etkin modüllerin toplam ek bedeli '.number_format($this->record->addonTotal() / 100, 2, ',', '.').' TL.')
+                ->schema([
+                    Select::make('key')->label('Modül')->options(SectorCatalog::moduleOptions())->searchable()->required()->live()
+                        ->afterStateUpdated(function (Set $set, ?string $state): void {
+                            $set('enabled', $this->record->hasModule((string) $state));
+                            $set('price', ($this->record->modulePrices()[$state] ?? 0) / 100);
+                        }),
+                    Toggle::make('enabled')->label('Sitede ve müşteri panelinde etkinleştir')->default(true),
+                    TextInput::make('price')->label('Ek bedel (TL)')->numeric()->rules(['decimal:0,2'])
+                        ->minValue(0)->maxValue(10_000_000)->default(0)->required(),
+                ])
+                ->modalSubmitActionLabel('Uygula')
+                ->action(function (array $data): void {
+                    abort_unless(TenantResource::canEdit($this->record) && ! MoonPikStudio::active($this->record), 403);
+                    $key = $data['key'];
+                    abort_unless(array_key_exists($key, SectorCatalog::moduleOptions()), 422);
+                    $this->record->getConnection()->transaction(function () use ($data, $key): void {
+                        $site = Tenant::query()->lockForUpdate()->findOrFail($this->record->getKey());
+                        $modules = array_values(array_diff($site->activeModules(), [$key]));
+                        $prices = $site->modulePrices();
+                        $prices[$key] = (int) round((float) $data['price'] * 100);
+                        $site->update([
+                            'modules' => $data['enabled'] ? [...$modules, $key] : $modules,
+                            'module_prices' => $prices,
+                            'module_management' => true,
+                        ]);
+                    });
+                    $this->refreshFormData(['modules']);
+                    Notification::make()->success()->title('Modül ayarı güncellendi')->send();
+                }),
             DeleteAction::make(),
         ];
     }

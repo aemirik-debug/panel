@@ -103,6 +103,16 @@ class Tenant extends BaseTenant implements TenantWithDatabase
         return in_array($module, $this->activeModules(), true);
     }
 
+    public function modulePrices(): array
+    {
+        return (array) $this->getAttribute('module_prices');
+    }
+
+    public function addonTotal(): int
+    {
+        return array_sum(array_intersect_key($this->modulePrices(), array_flip($this->activeModules())));
+    }
+
     public function publishesModule(string $module): bool
     {
         return (! $this->sectorProfile() && ! $this->getAttribute('module_management')) || $this->hasModule($module);

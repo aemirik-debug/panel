@@ -40,7 +40,15 @@ Route::middleware([
         Route::post('/basvuru', [SectorSiteController::class, 'submit'])->middleware('throttle:8,1')->name('sector.apply.store');
         Route::get('/{catalog}', [SectorSiteController::class, 'index'])->name('sector.index');
         Route::get('/{catalog}/{slug}', [SectorSiteController::class, 'show'])->name('sector.show');
+        Route::get('/{catalog}/{slug}/dosya/{field}', [SectorSiteController::class, 'file'])->name('sector.file');
         Route::post('/{catalog}/{slug}/talep', [SectorSiteController::class, 'submit'])->middleware('throttle:8,1')->name('sector.request');
+    });
+
+    Route::prefix('ornek-siteler/{profile}')->name('sector.demo.')->group(function () {
+        Route::get('/', [SectorSiteController::class, 'demo'])->name('home');
+        Route::get('/basvuru', [SectorSiteController::class, 'demoApply'])->name('apply');
+        Route::get('/{catalog}', [SectorSiteController::class, 'demo'])->name('index');
+        Route::get('/{catalog}/{slug}', [SectorSiteController::class, 'demo'])->name('show');
     });
 
     // ANA SAYFA

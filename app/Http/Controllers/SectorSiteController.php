@@ -6,16 +6,24 @@ use App\Models\Menu;
 use App\Models\SectorEntry;
 use App\Models\SectorRequest;
 use App\Models\Setting;
+use App\Models\SocialMedia;
 use App\Support\MoonPikStudio;
 use App\Support\SectorCatalog;
+use App\Support\SectorExamples;
+use App\Support\SectorPortfolio;
+use App\Support\SectorPortal;
 use App\Support\SiteTheme;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\Response;
 
 class SectorSiteController
 {
@@ -45,24 +53,28 @@ class SectorSiteController
         $module = $this->resolveModule($catalog);
         $definition = SectorCatalog::MODULES[$module];
         $data = $this->context();
-        $filters = $request->validate([
-            'q' => 'nullable|string|max:120',
-            'location' => 'nullable|string|max:120',
-            'deal' => ['nullable', Rule::in(['satilik', 'kiralik'])],
-            'max_price' => 'nullable|integer|min:0|max:10000000000',
-            'topic' => 'nullable|integer|min:1',
-            'person' => 'nullable|integer|min:1',
-        ]);
+        $filters = $this->filters($request);
 
         $query = $this->catalogQuery($module);
         if (filled($filters['q'] ?? null)) {
             $term = '%'.$filters['q'].'%';
-            $query->where(fn (Builder $row) => $row->whereLike('title', $term)->orWhereLike('summary', $term));
+            $query->where(function (Builder $row) use ($term, $data): void {
+                $row->whereLike('title', $term)->orWhereLike('summary', $term);
+                if ($data['language'] === 'en') {
+                    $row->orWhereLike('details->en->title', $term)->orWhereLike('details->en->summary', $term);
+                }
+            });
         }
         if ($module === 'properties') {
+            $priceColumn = $query->getQuery()->getGrammar()->wrap('details->price');
             $query->when(filled($filters['location'] ?? null), fn (Builder $row) => $row->whereLike('details->location', '%'.$filters['location'].'%'))
-                ->when(filled($filters['deal'] ?? null), fn (Builder $row) => $row->where('details->deal', $filters['deal']))
-                ->when(isset($filters['max_price']), fn (Builder $row) => $row->whereNotNull('details->price')->where('details->price', '<=', (int) $filters['max_price']));
+                ->when(isset($filters['max_price']), fn (Builder $row) => $row->whereNotNull('details->price')
+                    ->whereRaw("CAST({$priceColumn} AS DECIMAL(18, 2)) <= ?", [(int) $filters['max_price']]));
+        }
+        foreach ($this->selectFilters($module) as $key => $options) {
+            if (isset($options[$filters[$key] ?? ''])) {
+                $query->where('details->'.$key, $filters[$key]);
+            }
         }
         $topics = $this->filterOptions($definition, 'topics');
         $people = $this->filterOptions($definition, 'people');
@@ -72,12 +84,74 @@ class SectorSiteController
         if ($people->has((int) ($filters['person'] ?? 0))) {
             $query->where('person_id', $filters['person']);
         }
+        $month = $this->calendarMonth($module, $filters);
+        $calendar = [];
+        if ($month) {
+            $calendar = $this->dayCounts((clone $query)->whereBetween('starts_at', $this->calendarBounds($month))->pluck('starts_at'));
+            if ($day = $filters['gun'] ?? null) {
+                $query->whereBetween('starts_at', $this->calendarBounds(Carbon::parse($day, 'Europe/Istanbul'), day: true));
+            } elseif (filled($filters['ay'] ?? null)) {
+                $query->whereBetween('starts_at', $this->calendarBounds($month));
+            }
+        }
 
         return view('themes.sector.index', $data + [
             'module' => $module, 'filters' => $filters, 'topics' => $topics, 'people' => $people,
+            'selectFilters' => $this->selectFilters($module),
+            'month' => $month, 'calendar' => $calendar,
             'records' => $query->paginate(12)->withQueryString(),
-            'title' => SectorCatalog::moduleLabel($module, $data['profile']),
+            'title' => $data['navigation'][$module]['label'],
         ]);
+    }
+
+    private function filters(Request $request): array
+    {
+        return $request->validate([
+            'q' => 'nullable|string|max:120',
+            'location' => 'nullable|string|max:120',
+            'deal' => ['nullable', Rule::in(['satilik', 'kiralik'])],
+            'stage' => ['nullable', Rule::in(['ongoing', 'completed'])],
+            'segment' => ['nullable', Rule::in(['passenger', 'commercial', 'heavy'])],
+            'max_price' => 'nullable|integer|min:0|max:10000000000',
+            'topic' => 'nullable|integer|min:1',
+            'person' => 'nullable|integer|min:1',
+            'ay' => 'nullable|date_format:Y-m',
+            'gun' => 'nullable|date_format:Y-m-d',
+        ]);
+    }
+
+    private function calendarMonth(string $module, array $filters): ?Carbon
+    {
+        if (! isset(SectorCatalog::MODULES[$module]['fields']['starts_at'])) {
+            return null;
+        }
+
+        return Carbon::parse($filters['gun'] ?? (isset($filters['ay']) ? $filters['ay'].'-01' : 'today'), 'Europe/Istanbul')->startOfMonth();
+    }
+
+    private function calendarBounds(Carbon $date, bool $day = false): array
+    {
+        $end = $day ? $date->copy()->endOfDay() : $date->copy()->endOfMonth();
+
+        return [$date->copy()->timezone(config('app.timezone')), $end->timezone(config('app.timezone'))];
+    }
+
+    private function dayCounts(Collection $dates): array
+    {
+        return $dates->filter()->countBy(fn ($date) => Carbon::parse($date)->timezone('Europe/Istanbul')->toDateString())->all();
+    }
+
+    private function selectFilters(string $module): array
+    {
+        $filters = [];
+        foreach (['deal', 'stage', 'segment'] as $key) {
+            $field = SectorCatalog::MODULES[$module]['fields'][$key] ?? null;
+            if ($field !== null) {
+                $filters[$key] = $field[1];
+            }
+        }
+
+        return $filters;
     }
 
     public function show(string $catalog, string $slug): View
@@ -89,9 +163,32 @@ class SectorSiteController
 
         return view('themes.sector.detail', $data + [
             'record' => $record, 'module' => $module, 'definition' => $definition,
-            'title' => $record->title, 'description' => $record->summary,
+            'title' => SectorPortal::copy($record, 'title'), 'description' => SectorPortal::copy($record, 'summary'),
             'requestLabel' => $data['requestsEnabled'] ? ($definition['request'] ?? null) : null,
         ]);
+    }
+
+    public function file(string $catalog, string $slug, string $field): Response
+    {
+        $module = $this->resolveModule($catalog);
+        $type = SectorCatalog::MODULES[$module]['fields'][$field][1] ?? null;
+        abort_unless(in_array($type, ['pdf', 'image'], true), 404);
+        $record = $this->records($module)->where('slug', $slug)->firstOrFail();
+        $path = $record->details[$field] ?? null;
+        $directory = $type === 'pdf' ? 'pdf' : 'images';
+        $prefix = 'sector-files/'.tenant('id').'/'.$directory.'/';
+        abort_unless(is_string($path) && str_starts_with($path, $prefix) && basename($path) === substr($path, strlen($prefix)), 404);
+        $disk = Storage::disk('local');
+        abort_unless($disk->exists($path), 404);
+        $headers = ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff'];
+        if ($type === 'pdf') {
+            return $disk->download($path, $record->slug.'-'.$field.'.pdf', $headers + ['Content-Type' => 'application/pdf']);
+        }
+
+        $mime = $disk->mimeType($path);
+        abort_unless(in_array($mime, ['image/jpeg', 'image/webp', 'image/png'], true), 404);
+
+        return $disk->response($path, headers: $headers + ['Content-Type' => $mime]);
     }
 
     public function application(): View
@@ -99,7 +196,7 @@ class SectorSiteController
         $data = $this->context();
         abort_unless($data['requestsEnabled'] && $data['profile'], 404);
 
-        return view('themes.sector.application', $data + ['title' => $this->applicationLabel()]);
+        return view('themes.sector.application', $data + ['title' => $data['applicationLabel']]);
     }
 
     public function submit(Request $request, ?string $catalog = null, ?string $slug = null): RedirectResponse
@@ -108,31 +205,39 @@ class SectorSiteController
         $module = $catalog ? $this->resolveModule($catalog) : null;
         $record = $module ? $this->records($module)->where('slug', $slug)->firstOrFail() : null;
         $profile = tenant()->sectorProfile();
-        $kind = $module ? (SectorCatalog::MODULES[$module]['request'] ?? null) : ($profile ? $this->applicationLabel() : null);
+        $definition = SectorCatalog::MODULES[$module] ?? [];
+        $kind = $module ? ($definition['request'] ?? null) : ($profile ? $this->applicationLabel($profile) : null);
         abort_unless($kind, 404);
 
         if ($record && ! $record->bookable()) {
             return back()->withErrors(['entry' => 'Bu kayıt şu anda başvuruya açık değil.']);
         }
 
+        $this->context();
+        $reservation = $definition['reservation'] ?? false;
         $validated = $request->validate([
             'name' => 'required|string|max:120',
             'email' => 'required|email:rfc|max:254',
             'phone' => 'nullable|string|max:40',
-            'message' => 'nullable|string|max:4000',
+            'message' => $profile === 'saglik' ? 'prohibited' : 'nullable|string|max:3500',
             'quantity' => $module === 'supplies' ? 'required|integer|min:'.max(1, $record->details['minimum'] ?? 1).'|max:1000000' : 'prohibited',
             'website' => 'prohibited',
+            'arrival' => $reservation ? 'required|date_format:Y-m-d|after_or_equal:today' : 'prohibited',
+            'departure' => $reservation ? 'required|date_format:Y-m-d|after:arrival' : 'prohibited',
         ]);
 
+        if ($reservation) {
+            $validated['message'] = 'Giriş: '.$validated['arrival'].' · Çıkış: '.$validated['departure']."\n".($validated['message'] ?? '');
+        }
         $entry = new SectorRequest(collect($validated)->only(['name', 'email', 'phone', 'message', 'quantity'])->all() + ['kind' => $kind]);
         if ($record) {
             $entry->entry()->associate($record);
         }
         $entry->save();
 
-        $url = $record ? route('sector.show', [$catalog, $record->slug]) : route('sector.apply');
+        $url = $record ? SectorPortal::url('show', [$catalog, $record->slug]) : SectorPortal::url('apply');
 
-        return redirect($url.'#basvuru')->with('sector_success', 'Talebiniz alındı. Ekibimiz başvurunuzu inceleyecek.');
+        return redirect($url.'#basvuru')->with('sector_success', SectorPortal::text('success'));
     }
 
     private function resolveModule(string $catalog): string
@@ -150,6 +255,9 @@ class SectorSiteController
     private function records(string $module): Builder
     {
         $query = SectorEntry::query()->where('module', $module)->published();
+        if (SectorCatalog::MODULES[$module]['publicationConsent'] ?? false) {
+            $query->where('details->publication_consent', true);
+        }
         $relations = ['topics' => 'topic', 'people' => 'person', 'treatments' => 'service'];
         foreach (array_keys(SectorCatalog::MODULES[$module]['relations'] ?? []) as $key) {
             if (tenant()->hasModule($key)) {
@@ -182,9 +290,12 @@ class SectorSiteController
         $site = tenant();
         $profile = $site->sectorProfile();
         $preset = SectorCatalog::PROFILES[$profile] ?? ['label' => 'Kurumsal', 'title' => '', 'intro' => '', 'image' => null, 'modules' => []];
+        $style = SectorCatalog::style($site->sector_style, $profile);
+        $english = $site->hasModule('locales') ? SectorEntry::query()->where('module', 'locales')->published()->latest('published_at')->first()?->details : null;
+        $language = $this->setLanguage($english);
         $navigation = [];
         foreach (SectorCatalog::publicModules($site) as $module => $label) {
-            $navigation[$module] = ['label' => $label, 'url' => route('sector.index', SectorCatalog::MODULES[$module]['path'])];
+            $navigation[$module] = ['label' => $this->publicLabel($module, $label), 'url' => SectorPortal::url('index', [SectorCatalog::MODULES[$module]['path']])];
         }
         $links = $site->hasModule('menus')
             ? Menu::query()->with('page')->whereNull('parent_id')->where('is_active', true)->orderBy('order')->limit(12)->get()
@@ -195,13 +306,15 @@ class SectorSiteController
         $siteName = $settings?->site_name ?: ($site->site_label ?: Str::headline($site->id));
         $requestsEnabled = $site->hasModule('requests');
         $contactEnabled = $site->hasModule('contacts');
+        $whatsapp = $site->hasModule('social_media') ? $this->whatsapp(SocialMedia::query()->value('whatsapp_number')) : null;
+        $applicationLabel = $language === 'en' ? SectorPortal::text('apply') : $this->applicationLabel($profile);
 
-        return compact('settings', 'siteName', 'profile', 'preset', 'navigation', 'links', 'requestsEnabled', 'contactEnabled');
+        return compact('settings', 'siteName', 'profile', 'preset', 'style', 'navigation', 'links', 'requestsEnabled', 'contactEnabled', 'whatsapp', 'english', 'language', 'applicationLabel');
     }
 
-    private function applicationLabel(): string
+    private function applicationLabel(?string $profile): string
     {
-        return match (tenant()->sectorProfile()) {
+        return SectorPortfolio::PROFILES[$profile]['request'] ?? match ($profile) {
             'oda' => 'Üyelik veya hizmet başvurusu',
             'dans' => 'Deneme dersi başvurusu',
             'salon' => 'Randevu talebi',
@@ -210,5 +323,118 @@ class SectorSiteController
             'akademi' => 'Eğitim başvurusu',
             default => 'Başvuru',
         };
+    }
+
+    private function setLanguage(?array $english): string
+    {
+        $language = $english && request()->query('dil') === 'en' ? 'en' : 'tr';
+        request()->attributes->set('sector.language', $language);
+
+        return $language;
+    }
+
+    private function publicLabel(string $module, string $label): string
+    {
+        $translation = SectorPortal::text('modules.'.$module);
+
+        return str_starts_with($translation, 'sector.modules.') ? $label : $translation;
+    }
+
+    private function whatsapp(?string $phone): ?string
+    {
+        $digits = preg_replace('/\D/', '', $phone ?? '');
+        if (preg_match('/\A0?([2-5][0-9]{9})\z/', $digits, $parts)) {
+            $digits = '90'.$parts[1];
+        }
+
+        return preg_match('/\A[1-9][0-9]{10,14}\z/', $digits) ? 'https://wa.me/'.$digits : null;
+    }
+
+    public function demo(Request $request, string $profile, ?string $catalog = null, ?string $slug = null): View
+    {
+        $data = $this->demoContext($request, $profile);
+        if ($catalog === null) {
+            $groups = [];
+            foreach ($data['navigation'] as $module => $link) {
+                $groups[$module] = SectorExamples::records($profile, $module);
+            }
+
+            return view('themes.sector.home', $data + ['groups' => $groups, 'headline' => null]);
+        }
+
+        $module = collect(array_keys($data['navigation']))->first(fn (string $key) => SectorCatalog::MODULES[$key]['path'] === $catalog);
+        abort_unless($module, 404);
+        $records = SectorExamples::records($profile, $module);
+        $definition = SectorCatalog::MODULES[$module];
+        if ($slug !== null) {
+            $record = $records->firstWhere('slug', $slug);
+            abort_unless($record, 404);
+
+            return view('themes.sector.detail', $data + [
+                'module' => $module, 'record' => $record, 'definition' => $definition,
+                'title' => SectorPortal::copy($record, 'title'), 'description' => SectorPortal::copy($record, 'summary'),
+                'requestLabel' => $definition['request'] ?? null,
+            ]);
+        }
+
+        $filters = $this->filters($request);
+        $selectFilters = $this->selectFilters($module);
+        $month = $this->calendarMonth($module, $filters);
+        $records = $records->filter(function (SectorEntry $record) use ($filters, $selectFilters): bool {
+            foreach (array_keys($selectFilters) as $key) {
+                if (filled($filters[$key] ?? null) && ($record->details[$key] ?? null) !== $filters[$key]) {
+                    return false;
+                }
+            }
+
+            return (blank($filters['q'] ?? null) || Str::contains(SectorPortal::copy($record, 'title').' '.SectorPortal::copy($record, 'summary'), $filters['q'], ignoreCase: true))
+                && (blank($filters['location'] ?? null) || Str::contains($record->details['location'] ?? '', $filters['location'], ignoreCase: true))
+                && (! isset($filters['max_price']) || ($record->details['price'] ?? INF) <= $filters['max_price']);
+        });
+        $calendar = $month ? $this->dayCounts($records->pluck('starts_at')) : [];
+        if ($month && (filled($filters['ay'] ?? null) || filled($filters['gun'] ?? null))) {
+            $records = $records->filter(fn (SectorEntry $record) => $record->starts_at?->copy()->timezone('Europe/Istanbul')
+                ->format(isset($filters['gun']) ? 'Y-m-d' : 'Y-m') === ($filters['gun'] ?? $filters['ay']));
+        }
+
+        return view('themes.sector.index', $data + [
+            'module' => $module, 'filters' => $filters, 'selectFilters' => $selectFilters, 'month' => $month, 'calendar' => $calendar, 'topics' => collect(), 'people' => collect(),
+            'records' => new LengthAwarePaginator($records, $records->count(), 12),
+            'title' => $data['navigation'][$module]['label'],
+        ]);
+    }
+
+    public function demoApply(Request $request, string $profile): View
+    {
+        $data = $this->demoContext($request, $profile);
+
+        return view('themes.sector.application', $data + ['title' => $data['applicationLabel']]);
+    }
+
+    private function demoContext(Request $request, string $profile): array
+    {
+        abort_unless(MoonPikStudio::active() && isset(SectorPortfolio::PROFILES[$profile]), 404);
+        $preset = SectorPortfolio::PROFILES[$profile];
+        $style = SectorCatalog::style(is_string($request->query('stil')) ? $request->query('stil') : null, $profile);
+        $request->attributes->set('sector.demo', $profile);
+        $request->attributes->set('sector.style', $style);
+        $english = match ($profile) {
+            'saglik' => ['hero_title' => 'A team for your dental care.', 'hero_intro' => 'Explore our services, meet the team and request an appointment.'],
+            'sanayi' => ['hero_title' => 'Find the right solution for your production line.', 'hero_intro' => 'Explore technical specifications, quality documentation and request a quote.'],
+            default => null,
+        };
+        $language = $this->setLanguage($english);
+        $navigation = [];
+        foreach ($preset['modules'] as $module) {
+            if ($path = SectorCatalog::MODULES[$module]['path'] ?? null) {
+                $navigation[$module] = ['label' => $this->publicLabel($module, SectorCatalog::moduleLabel($module, $profile)), 'url' => SectorPortal::url('index', [$path])];
+            }
+        }
+        $applicationLabel = $language === 'en' ? SectorPortal::text('apply') : $preset['request'];
+
+        return compact('profile', 'preset', 'style', 'navigation', 'english', 'language', 'applicationLabel') + [
+            'demo' => true, 'settings' => null, 'siteName' => $preset['name'], 'links' => collect(),
+            'requestsEnabled' => true, 'contactEnabled' => false, 'whatsapp' => null,
+        ];
     }
 }
