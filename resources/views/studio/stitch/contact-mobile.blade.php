@@ -45,8 +45,9 @@
 @csrf
 <input type="hidden" name="_studio_quote" value="1">
 @include('studio.stitch.form-feedback')
-<input type="hidden" name="subject" value="Web ve SaaS">
+<input type="hidden" name="subject" value="{{ old('subject', $quoteSubject ?: 'Web ve SaaS') }}">
         <div>
+          @if ($quoteSubject)<p class="mb-2 font-body text-body-sm text-light-on-surface-variant">Teklif konusu <span>{{ $quoteSubject }}</span></p>@endif
           <span class="block font-label text-label-md text-light-on-surface uppercase mb-2">1. Proje Türü</span>
           <div class="flex flex-wrap gap-2">
             <button type="button" data-mp-action="action-2" class="scope-chip rounded-full border border-moonpik-teal bg-moonpik-teal px-3 py-1.5 font-body text-body-sm text-light-on-primary">Web &amp; SaaS</button>

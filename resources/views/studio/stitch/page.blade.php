@@ -10,6 +10,10 @@
         $companyPhone = $settings?->phone;
         $companyPhoneLink = preg_replace('/[^0-9+]/', '', (string) $companyPhone);
         $companyAddress = $settings?->address;
+        if ($screen === 'contact') {
+            $topic = request()->query('konu');
+            $quoteSubject = is_string($topic) ? \Illuminate\Support\Str::limit(trim($topic), 255, '') : '';
+        }
         $headline = $settings?->hero_title;
         if (blank($headline) || $headline === \App\Support\MoonPikStudio::TITLE) {
             $headline = $screen === 'home' ? 'İşinize özel yazılım sistemleri üretiyoruz.' : $headline;

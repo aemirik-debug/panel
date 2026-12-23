@@ -247,7 +247,7 @@ export default function init(root, byId, listen) {
           const statusEl = byId('case-status');
           statusEl.hidden = project.status !== 'soon';
 
-          byId('case-title').textContent = item.title;
+          byId('case-title').textContent = project.title || item.title;
           byId('case-summary').textContent = project.summary || item.summary;
 
           byId('case-metrics').innerHTML = item.metrics.map((m, i) => `

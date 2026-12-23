@@ -197,11 +197,11 @@ class PanelWorkspaceTest extends TestCase
     {
         $this->moonpik();
         $root = 'http://moonpik.com';
-        $this->get($root.'/')->assertOk()->assertSee('Fikirden ürüne')->assertSee('BerberGo Store')
-            ->assertSee('Geliştirme aşamasında')->assertSee('CRM ve satış yönetimi')
-            ->assertSee('href="https://berbergo.com.tr/"', false)
-            ->assertSee('data-site="https://store.berbergo.com.tr/"', false)
-            ->assertSee('src="/studio/berbergo-store-app.webp"', false);
+        $this->get($root.'/')->assertOk()->assertSee('İşinize özel yazılım sistemleri üretiyoruz.')->assertSee('BerberGo Store')
+            ->assertSee('Geliştirme aşamasında')->assertSee('CRM ve işletme yönetimi')
+            ->assertSee('href="https://berbergo.com.tr"', false)
+            ->assertSee('href="https://store.berbergo.com.tr"', false)
+            ->assertSee('src="/studio/stitch/store-app.png"', false);
         $this->get($root.'/hizmetler')->assertOk()->assertSee('Mobil oyunlar');
         $this->get($root.'/projeler')->assertOk()->assertSee('MoonPik Web Yönetim Sistemi');
         foreach (\App\Support\MoonPikStudio::SERVICES as $slug => $row) {

@@ -1,6 +1,6 @@
 @php
     $records = $featureProjects->map(function ($record) {
-        $story = \App\Support\ProjectStory::unpack($record->description);
+        $story = $record->story();
         return [
             'title' => $record->title,
             'summary' => trim(strip_tags((string) ($story['description'] ?? ''))),

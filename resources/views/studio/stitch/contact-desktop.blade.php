@@ -109,7 +109,8 @@
                   Kurumsal Dönüşüm
                 </button>
               </div>
-              <input name="subject" type="hidden" id="selected-project-type" data-mp-id="selected-project-type" value="Web Platformu / Portal">
+              <input name="subject" type="hidden" id="selected-project-type" data-mp-id="selected-project-type" value="{{ old('subject', $quoteSubject ?: 'Web Platformu / Portal') }}">
+              @if ($quoteSubject)<p class="font-body text-body-sm text-light-on-surface-variant">Teklif konusu <span>{{ $quoteSubject }}</span></p>@endif
             </div>
 
             <!-- İletişim Alanları -->
