@@ -91,6 +91,13 @@
 .moonpik-showcase-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1rem, 2.5vw, 2.2rem); align-items: center; }
 .moonpik-showcase-title { margin: 0; color: #fff; font: 500 clamp(1.48rem, 2.6vw, 2.25rem)/1.2 Bitter, Georgia, serif; letter-spacing: -.02em; }
 .moonpik-showcase-title > span { display: block; }
+.moonpik-slide-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
+.moonpik-slide-features > div { display: grid; align-content: center; gap: .18rem; min-height: 3.35rem; min-width: 0; padding: .5rem; }
+.moonpik-slide-features > div span:first-child { font-size: clamp(.66rem, .83vw, .74rem); line-height: 1.25; }
+.moonpik-slide-features > div span:last-child { font-size: clamp(.7rem, 1.03vw, .86rem); line-height: 1.25; }
+.moonpik-slide-features > div span, .moonpik-mobile-features > div > span { white-space: nowrap; }
+.moonpik-mobile-features > div > span:first-child { font-size: clamp(.95rem, 4.1vw, 1.14rem); line-height: 1.35; }
+.moonpik-mobile-features > div > span:last-child { font-size: clamp(.66rem, 3vw, .75rem); line-height: 1.4; }
 
 .moonpik-project-stage {
     position: relative;

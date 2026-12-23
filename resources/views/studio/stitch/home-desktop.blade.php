@@ -128,18 +128,18 @@
                 </p>
               </div>
 
-              <div class="grid grid-cols-3 gap-gutter-sm">
+              <div class="moonpik-slide-features">
                 <div class="rounded-lg border border-light-on-primary/20 bg-light-on-primary/5 p-gutter-sm">
                   <span class="font-label text-label-sm text-light-on-primary-container block">Yönetim</span>
-                  <span class="font-body text-label-lg text-light-on-primary">Randevu &amp; Seans</span>
+                  <span class="font-body text-label-lg text-light-on-primary">Seans takibi</span>
                 </div>
                 <div class="rounded-lg border border-light-on-primary/20 bg-light-on-primary/5 p-gutter-sm">
                   <span class="font-label text-label-sm text-light-on-primary-container block">Büyüme</span>
-                  <span class="font-body text-label-lg text-light-on-primary">Keşfet &amp; Hikâye</span>
+                  <span class="font-body text-label-lg text-light-on-primary">Keşfet</span>
                 </div>
                 <div class="rounded-lg border border-light-on-primary/20 bg-light-on-primary/5 p-gutter-sm">
                   <span class="font-label text-label-sm text-light-on-primary-container block">Finans</span>
-                  <span class="font-body text-label-lg text-light-on-primary">Gelir-Gider</span>
+                  <span class="font-body text-label-lg text-light-on-primary">Gelir-gider</span>
                 </div>
               </div>
 
@@ -179,18 +179,18 @@
                 </p>
               </div>
 
-              <div class="grid grid-cols-3 gap-gutter-sm">
+              <div class="moonpik-slide-features">
                 <div class="rounded-lg border border-light-on-primary/20 bg-light-on-primary/5 p-gutter-sm">
                   <span class="font-label text-label-sm text-light-on-primary-container block">Platform</span>
-                  <span class="font-body text-label-lg text-light-on-primary">Android Store</span>
+                  <span class="font-body text-label-lg text-light-on-primary">Android</span>
                 </div>
                 <div class="rounded-lg border border-light-on-primary/20 bg-light-on-primary/5 p-gutter-sm">
-                  <span class="font-label text-label-sm text-light-on-primary-container block">Fiyatlandırma</span>
-                  <span class="font-body text-label-lg text-light-on-primary">Premium Özel</span>
+                  <span class="font-label text-label-sm text-light-on-primary-container block">Üyelik</span>
+                  <span class="font-body text-label-lg text-light-on-primary">Premium</span>
                 </div>
                 <div class="rounded-lg border border-light-on-primary/20 bg-light-on-primary/5 p-gutter-sm">
                   <span class="font-label text-label-sm text-light-on-primary-container block">Sipariş</span>
-                  <span class="font-body text-label-lg text-light-on-primary">Toptan Tedarik</span>
+                  <span class="font-body text-label-lg text-light-on-primary">Toptan</span>
                 </div>
               </div>
 
@@ -229,18 +229,18 @@
                 </p>
               </div>
 
-              <div class="grid grid-cols-3 gap-gutter-sm">
+              <div class="moonpik-slide-features">
                 <div class="rounded-lg border border-light-on-primary/20 bg-light-on-primary/5 p-gutter-sm">
                   <span class="font-label text-label-sm text-light-on-primary-container block">Mimari</span>
-                  <span class="font-body text-label-lg text-light-on-primary">Çok Kiracılı</span>
+                  <span class="font-body text-label-lg text-light-on-primary">Çok kiracılı</span>
                 </div>
                 <div class="rounded-lg border border-light-on-primary/20 bg-light-on-primary/5 p-gutter-sm">
                   <span class="font-label text-label-sm text-light-on-primary-container block">Alan Adı</span>
-                  <span class="font-body text-label-lg text-light-on-primary">Özel Domain</span>
+                  <span class="font-body text-label-lg text-light-on-primary">Özel alan adı</span>
                 </div>
                 <div class="rounded-lg border border-light-on-primary/20 bg-light-on-primary/5 p-gutter-sm">
                   <span class="font-label text-label-sm text-light-on-primary-container block">Kurulum</span>
-                  <span class="font-body text-label-lg text-light-on-primary">Sektör Paketi</span>
+                  <span class="font-body text-label-lg text-light-on-primary">Sektör paketi</span>
                 </div>
               </div>
 
@@ -276,18 +276,18 @@
                 </p>
               </div>
 
-              <div class="grid grid-cols-3 gap-gutter-sm">
+              <div class="moonpik-slide-features">
                 <div class="rounded-lg border border-light-on-primary/20 bg-light-on-primary/5 p-gutter-sm">
                   <span class="font-label text-label-sm text-light-on-primary-container block">Web</span>
-                  <span class="font-body text-label-lg text-light-on-primary">Kurumsal Portal</span>
+                  <span class="font-body text-label-lg text-light-on-primary">Portal</span>
                 </div>
                 <div class="rounded-lg border border-light-on-primary/20 bg-light-on-primary/5 p-gutter-sm">
                   <span class="font-label text-label-sm text-light-on-primary-container block">Mobil</span>
-                  <span class="font-body text-label-lg text-light-on-primary">iOS &amp; Android</span>
+                  <span class="font-body text-label-lg text-light-on-primary">iOS ve Android</span>
                 </div>
                 <div class="rounded-lg border border-light-on-primary/20 bg-light-on-primary/5 p-gutter-sm">
                   <span class="font-label text-label-sm text-light-on-primary-container block">İletişim</span>
-                  <span class="font-body text-label-lg text-light-on-primary">Üye Duyuruları</span>
+                  <span class="font-body text-label-lg text-light-on-primary">Duyurular</span>
                 </div>
               </div>
 

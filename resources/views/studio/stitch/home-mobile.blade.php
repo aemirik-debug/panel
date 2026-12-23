@@ -75,7 +75,7 @@
 
             @include('studio.stitch.project-stage', ['kind' => 'phone-panel', 'art' => '/studio/stitch/beauty-app.png', 'alt' => 'BerberGo Beauty işletme paneli ekranı', 'caption' => 'BerberGo Beauty uygulamasından'])
 
-            <div class="grid grid-cols-2 gap-gutter-sm border-t border-light-on-primary-container/20 pt-gutter-md">
+            <div class="grid grid-cols-2 gap-gutter-sm border-t border-light-on-primary-container/20 pt-gutter-md moonpik-mobile-features">
               <div>
                 <span id="mobile-m-slide-stat1-val" data-mp-id="m-slide-stat1-val" class="block font-headline text-headline-md text-light-on-primary tabular-nums">7/24</span>
                 <span id="mobile-m-slide-stat1-lbl" data-mp-id="m-slide-stat1-lbl" class="font-label text-label-sm text-light-on-primary-container">Online Randevu</span>
