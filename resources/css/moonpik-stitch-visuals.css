@@ -1,0 +1,200 @@
+.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .hero-luminous-stage {
+      background:
+        radial-gradient(circle at 82% 20%, rgba(249, 88, 56, 0.24), transparent 44%),
+        radial-gradient(circle at 18% 82%, rgba(198, 250, 255, 0.16), transparent 48%),
+        linear-gradient(145deg, #034145 0%, #00292C 100%);
+      position: relative;
+    }
+    .hero-grid-overlay {
+      background-image: radial-gradient(rgba(198, 250, 255, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .device-spotlight-halo {
+      background: radial-gradient(circle at 50% 50%, rgba(198, 250, 255, 0.22) 0%, rgba(249, 88, 56, 0.14) 42%, transparent 72%);
+    }
+    .cta-luminous-band {
+      background:
+        radial-gradient(circle at 90% 20%, rgba(249, 88, 56, 0.26), transparent 42%),
+        linear-gradient(135deg, #034145 0%, #00292C 100%);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .hero-luminous-stage {
+      position: relative;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(249, 88, 56, 0.22), transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(198, 250, 255, 0.14), transparent 50%),
+        linear-gradient(145deg, #034145 0%, #00292C 100%);
+    }
+    .hero-grid-overlay {
+      background-image: radial-gradient(rgba(198, 250, 255, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .cta-luminous-band {
+      background:
+        radial-gradient(circle at 90% 20%, rgba(249, 88, 56, 0.26), transparent 42%),
+        linear-gradient(135deg, #034145 0%, #00292C 100%);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .hero-luminous-stage {
+      position: relative;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(249, 88, 56, 0.22), transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(198, 250, 255, 0.14), transparent 50%),
+        linear-gradient(145deg, #034145 0%, #00292C 100%);
+    }
+    .hero-grid-overlay {
+      background-image: radial-gradient(rgba(198, 250, 255, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .hero-luminous-stage {
+      position: relative;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(249, 88, 56, 0.24), transparent 48%),
+        radial-gradient(circle at 15% 85%, rgba(198, 250, 255, 0.14), transparent 52%),
+        linear-gradient(145deg, #034145 0%, #00292C 100%);
+    }
+    .hero-grid-overlay {
+      background-image: radial-gradient(rgba(198, 250, 255, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .cta-luminous-band {
+      background:
+        radial-gradient(circle at 90% 20%, rgba(249, 88, 56, 0.26), transparent 45%),
+        linear-gradient(135deg, #034145 0%, #00292C 100%);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .hero-luminous-stage {
+      position: relative;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(249, 88, 56, 0.24), transparent 48%),
+        radial-gradient(circle at 15% 85%, rgba(198, 250, 255, 0.14), transparent 52%),
+        linear-gradient(145deg, #034145 0%, #00292C 100%);
+    }
+    .cta-luminous-band {
+      background:
+        radial-gradient(circle at 90% 20%, rgba(249, 88, 56, 0.26), transparent 45%),
+        linear-gradient(135deg, #034145 0%, #00292C 100%);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .hero-luminous-stage {
+      position: relative;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(249, 88, 56, 0.24), transparent 48%),
+        radial-gradient(circle at 15% 85%, rgba(198, 250, 255, 0.14), transparent 52%),
+        linear-gradient(145deg, #034145 0%, #00292C 100%);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }

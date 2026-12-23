@@ -1,0 +1,16 @@
+@import 'tailwindcss' source(none);
+@import './moonpik-stitch-visuals.css';
+@config './moonpik-stitch.config.cjs';
+@source '../views/studio/stitch';
+@source '../js/moonpik-stitch';
+
+[data-mp-device='mobile'] { display: none; }
+[data-mp-id], [data-mp-anchor] { scroll-margin-top: 5rem; }
+[data-mp-root] dialog { margin: auto; max-height: 90dvh; }
+[data-mp-root] dialog[data-mp-id='mobile-nav-drawer'] { margin: 0 0 0 auto; max-height: none; }
+.material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-feature-settings: 'liga'; }
+
+@media (max-width: 767px) {
+    [data-mp-device='desktop'] { display: none; }
+    [data-mp-device='mobile'] { display: block; }
+}

@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\MoonPikSiteController;
 use App\Http\Controllers\SiteImageController;
+use App\Support\MoonPikStudio;
 use App\Support\SiteTheme;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -62,7 +64,11 @@ Route::middleware([
             ->orderBy('created_at', 'desc')
             ->get();
         
-        $home = \App\Support\MoonPikStudio::active() ? 'studio.home' : "themes.{$theme}.pages.welcome";
+        if (MoonPikStudio::active()) {
+            return MoonPikSiteController::screen('home', $settings);
+        }
+
+        $home = "themes.{$theme}.pages.welcome";
 
         return view($home, compact('services', 'sliders', 'settings', 'homeAlbums', 'references', 'posts'));
     });
@@ -106,7 +112,7 @@ Route::middleware([
         if (\App\Support\MoonPikStudio::active()) {
             $offers = \App\Support\MoonPikStudio::items($services, \App\Models\Service::class);
 
-            return view('studio.catalog', compact('offers', 'settings'));
+            return MoonPikSiteController::screen('services', $settings, compact('offers'));
         }
 
         $serviceAlbums = \App\Models\Album::where('is_active', true)
@@ -268,13 +274,14 @@ Route::middleware([
     Route::get('/projeler/{projectSlug}', function (string $projectSlug) {
         abort_unless(\App\Support\MoonPikStudio::active(), 404);
         $projects = \App\Support\MoonPikStudio::projects();
-        $position = $projects->search(fn ($entry) => $entry->slug === $projectSlug);
-        abort_if($position === false, 404);
-        $project = $projects[$position];
-        $next = $projects->count() > 1 ? $projects[($position + 1) % $projects->count()] : null;
+        $project = $projects->firstWhere('slug', $projectSlug);
+        abort_unless($project, 404);
         $settings = \App\Models\Setting::first();
 
-        return view('studio.case', compact('project', 'settings', 'next'));
+        return MoonPikSiteController::screen('projects', $settings, [
+            'activeProject' => $project,
+            'screenTitle' => $project->title,
+        ]);
     })->name('studio.case');
 
     // İLETİŞİM
@@ -282,6 +289,11 @@ Route::middleware([
         $theme = SiteTheme::resolve(tenant()?->theme);
         
         $settings = \App\Models\Setting::first();
+
+        if (MoonPikStudio::active()) {
+            return MoonPikSiteController::screen('contact', $settings);
+        }
+
         $maps = collect();
 
         if (\Illuminate\Support\Facades\Schema::hasTable('maps')) {
@@ -306,6 +318,20 @@ Route::middleware([
         ]);
 
         $validated['form_name'] = 'İletişim Formu';
+        if (MoonPikStudio::active() && request()->boolean('_studio_quote')) {
+            $extras = request()->validate([
+                'company' => 'nullable|string|max:255',
+                'timeline' => 'nullable|string|max:255',
+                'message' => 'required|string|max:5000',
+            ]);
+            $details = array_filter([
+                filled($extras['company'] ?? null) ? 'Firma: '.$extras['company'] : null,
+                filled($extras['timeline'] ?? null) ? 'Hedeflenen süre: '.$extras['timeline'] : null,
+                $validated['message'],
+            ]);
+            $validated['message'] = implode("\n\n", $details);
+            $validated['form_name'] = 'Proje Teklifi';
+        }
         
         $contact = \App\Models\Contact::create($validated);
 
@@ -334,6 +360,10 @@ Route::middleware([
     // ÖZEL SAYFALAR (Menüden bağlanan içerik sayfaları)
     Route::get('/{slug}', function (string $slug) {
         $theme = SiteTheme::resolve(tenant()?->theme);
+
+        if (MoonPikStudio::active() && in_array($slug, ['hakkimizda', 'sektorler'], true)) {
+            return MoonPikSiteController::screen($slug === 'hakkimizda' ? 'about' : 'sectors');
+        }
 
         if (!\Illuminate\Support\Facades\Schema::hasTable('pages')) {
             abort(404);

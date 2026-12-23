@@ -12,6 +12,8 @@ export default defineConfig({
                 'resources/css/corporate.css',
                 'resources/css/studio.css',
                 'resources/js/studio.js',
+                'resources/css/moonpik-stitch.css',
+                'resources/js/moonpik-stitch/main.js',
             ],
             refresh: true,
         }),

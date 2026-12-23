@@ -143,6 +143,42 @@ class ModernCorporateSiteTest extends TestCase
         $this->get(str_replace('modern.test', 'other.test', $signed))->assertForbidden();
     }
 
+    public function test_moonpik_stitch_pages_and_quotes_are_isolated_to_the_moonpik_site(): void
+    {
+        $site = $this->site('studio', SiteTheme::CORPORATE);
+        $site->domains()->create(['domain' => 'moonpik.com']);
+        $other = $this->site('other', SiteTheme::CORPORATE);
+        $site->run(fn () => Setting::create([
+            'site_name' => 'MoonPik Teknoloji',
+            'hero_title' => 'Site yönetiminden düzenlenen başlık',
+            'email' => 'studio@example.test',
+        ]));
+
+        foreach (['/', '/hizmetler', '/projeler', '/projeler/berbergo-store', '/sektorler', '/hakkimizda', '/iletisim'] as $path) {
+            $this->get('http://moonpik.com'.$path)->assertOk()
+                ->assertSee('data-mp-device="desktop"', false)
+                ->assertSee('data-mp-device="mobile"', false)
+                ->assertDontSee('merhaba@moonpik.com')
+                ->assertDontSee('cdn.tailwindcss.com');
+        }
+
+        $this->get('http://moonpik.com/')->assertSee('Site yönetiminden düzenlenen başlık');
+        $this->get('http://other.test/')->assertOk()->assertDontSee('data-mp-device', false);
+        $this->from('http://moonpik.com/iletisim')->post('http://moonpik.com/iletisim', [
+            '_studio_quote' => '1',
+            'name' => 'Örnek Ziyaretçi',
+            'email' => 'contact@example.test',
+            'company' => 'Örnek Kurum',
+            'subject' => 'Mobil uygulama',
+            'message' => 'Mobil proje özeti.',
+        ])->assertRedirect('http://moonpik.com/iletisim');
+
+        $quote = $site->run(fn () => Contact::query()->sole());
+        $this->assertSame('Proje Teklifi', $quote->form_name);
+        $this->assertStringContainsString('Örnek Kurum', $quote->message);
+        $this->assertSame(0, $other->run(fn () => Contact::count()));
+    }
+
     private function site(string $name, string $theme): Tenant
     {
         $tenant = Tenant::create(['id' => $name, 'theme' => $theme, 'package' => 'kurumsal']);

@@ -247,10 +247,7 @@ Route::post('/iletisim', function () {
 // 6. PROJELER
 Route::get('/projeler', function () {
     if (\App\Support\MoonPikStudio::active()) {
-        return view('studio.projects', [
-            'projects' => \App\Support\MoonPikStudio::projects(),
-            'settings' => \App\Models\Setting::first(),
-        ]);
+        return \App\Http\Controllers\MoonPikSiteController::screen('projects');
     }
 
     $theme = SiteTheme::resolve(tenant()?->theme);
@@ -269,6 +266,10 @@ Route::get('/projeler', function () {
 
 // 7. REFERANSLAR
 Route::get('/referanslar', function () {
+    if (\App\Support\MoonPikStudio::active()) {
+        return redirect()->route('portfolio.index', status: 301);
+    }
+
     $theme = SiteTheme::resolve(tenant()?->theme);
     
     $clients = \App\Models\Gallery::where('is_active', true)

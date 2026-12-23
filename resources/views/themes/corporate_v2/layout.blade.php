@@ -3,6 +3,7 @@
     use Illuminate\Support\Str;
 
     $studio = \App\Support\MoonPikStudio::active();
+    $stitch = $studio && $__env->hasSection('moonpik_stitch');
     if ($studio) {
         $settings ??= new \App\Models\Setting;
         foreach (\App\Support\MoonPikStudio::COPY as $key => $value) {
@@ -79,18 +80,28 @@
         <link rel="icon" href="{{ $publicDisk->url($settings->favicon) }}">
     @endif
     <script type="application/ld+json">{!! json_encode($structuredData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!}</script>
-    <link rel="stylesheet" href="{{ asset('fonts/filament/filament/inter/index.css') }}">
-    @vite('resources/css/corporate.css')
+    @if ($stitch)
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,400;0,500;0,600;1,400&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block">
+        @vite(['resources/css/moonpik-stitch.css', 'resources/js/moonpik-stitch/main.js'])
+    @else
+        <link rel="stylesheet" href="{{ asset('fonts/filament/filament/inter/index.css') }}">
+        @vite('resources/css/corporate.css')
+    @endif
     @if ($studio)
         @if (! $settings?->favicon)<link rel="icon" href="/studio/mark.svg" type="image/svg+xml">@endif
         <meta property="og:image" content="{{ $shareImage ?? ($settings?->hero_background ? url($publicDisk->url($settings->hero_background)) : url('/studio/lunar-orbit.webp')) }}">
-        <meta name="theme-color" content="#060613">
-        @vite(['resources/css/studio.css', 'resources/js/studio.js'])
+        <meta name="theme-color" content="{{ $stitch ? '#F9F9F9' : '#060613' }}">
+        @unless ($stitch) @vite(['resources/css/studio.css', 'resources/js/studio.js']) @endunless
     @endif
 </head>
-<body class="min-h-screen {{ $studio ? 'studio' : '' }}" @if ($accent) style="{{ $studio ? '--violet: '.$accent : '--site-action: color-mix(in srgb, #152a20 66%, '.$accent.')' }}" @endif>
+<body id="top" class="min-h-screen {{ $stitch ? 'bg-light-surface text-light-on-surface font-body antialiased' : ($studio ? 'studio' : '') }}" @if ($accent && ! $stitch) style="{{ $studio ? '--violet: '.$accent : '--site-action: color-mix(in srgb, #152a20 66%, '.$accent.')' }}" @endif>
     <a class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-4 focus:rounded-lg focus:bg-white focus:p-3" href="#icerik">İçeriğe geç</a>
-    @if ($studio)
+    @if ($stitch)
+        @yield('content')
+    @elseif ($studio)
         @include('studio.header')
         <main id="icerik">@yield('content')</main>
         @include('studio.footer')
