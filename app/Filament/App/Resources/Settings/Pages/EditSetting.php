@@ -5,6 +5,7 @@ namespace App\Filament\App\Resources\Settings\Pages;
 use App\Filament\App\Resources\Settings\SettingResource;
 use App\Models\Setting;
 use App\Support\MoonPikStudio;
+use App\Support\SectorCatalog;
 use Filament\Resources\Pages\EditRecord;
 
 class EditSetting extends EditRecord
@@ -29,14 +30,18 @@ class EditSetting extends EditRecord
 
             return $data;
         }
-        $data['home_sections'] = Setting::normalizeHomeSections($data['home_sections'] ?? null);
+        $data['home_sections'] = tenant()?->sectorProfile()
+            ? SectorCatalog::homeSections(tenant(), $data['home_sections'] ?? null)
+            : array_values(array_filter(Setting::normalizeHomeSections($data['home_sections'] ?? null), fn (array $item) => isset(Setting::HOME_SECTION_DEFINITIONS[$item['key']])));
 
         return $data;
     }
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        $data['home_sections'] = Setting::normalizeHomeSections($data['home_sections'] ?? null);
+        $selected = collect($data['home_sections'] ?? [])->keyBy('key');
+        $stored = collect($this->record->home_sections ?? [])->keyBy('key');
+        $data['home_sections'] = Setting::normalizeHomeSections($selected->union($stored)->values()->all());
 
         return $data;
     }

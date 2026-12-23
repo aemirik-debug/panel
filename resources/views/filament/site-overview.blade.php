@@ -43,7 +43,7 @@
                             <th scope="row"><a href="{{ $item['url'] }}">{{ $item['title'] }}</a></th>
                             <td>{{ $item['type'] }}</td>
                             <td>{{ $item['date']?->format('d.m.Y') }}</td>
-                            <td><span @class(['mp-tag', 'mp-published' => $item['live']])>{{ $item['live'] ? 'Yayında' : 'Taslak' }}</span></td>
+                            <td><span @class(['mp-tag', 'mp-published' => $item['live']])>{{ $item['status'] ?? ($item['live'] ? 'Yayında' : 'Taslak') }}</span></td>
                         </tr>
                     @endforeach
                 </tbody>

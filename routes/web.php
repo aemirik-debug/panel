@@ -262,6 +262,7 @@ Route::get('/projeler', function () {
 })->middleware([
     \Stancl\Tenancy\Middleware\InitializeTenancyByDomain::class,
     \Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains::class,
+    \App\Http\Middleware\RequirePublicSiteModule::class,
 ])->name('portfolio.index');
 
 // 7. REFERANSLAR
@@ -286,6 +287,7 @@ Route::get('/referanslar', function () {
 })->middleware([
     \Stancl\Tenancy\Middleware\InitializeTenancyByDomain::class,
     \Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains::class,
+    \App\Http\Middleware\RequirePublicSiteModule::class,
 ])->name('references.index');
 
 // Tenant API fallback routes (announcement widget)

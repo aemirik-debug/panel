@@ -1,0 +1,193 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Admin\Resources\Pages\CreateTenant;
+use App\Filament\App\Pages\SectorModule;
+use App\Models\SectorEntry;
+use App\Models\SectorRequest;
+use App\Models\Setting;
+use App\Models\Tenant;
+use App\Models\User;
+use App\Support\SectorCatalog;
+use App\Support\SiteTheme;
+use Filament\Actions\Testing\TestAction;
+use Filament\Facades\Filament;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class SectorSaasTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private string $directory;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->directory = storage_path('framework/testing/tenants/'.Str::uuid());
+        config(['tenancy.database.sqlite_path' => $this->directory, 'tenancy.filesystem.disks' => []]);
+        $this->withoutVite();
+        $this->withoutExceptionHandling();
+    }
+
+    protected function tearDown(): void
+    {
+        tenancy()->end();
+        File::deleteDirectory($this->directory);
+        parent::tearDown();
+    }
+
+    public function test_every_sector_installs_its_own_home_and_work_modules(): void
+    {
+        foreach (SectorCatalog::PROFILES as $key => $profile) {
+            $site = $this->site($key);
+            $main = $profile['modules'][0];
+            $path = SectorCatalog::MODULES[$main]['path'];
+            $site->run(function () use ($main): void {
+                $this->assertNotNull(Setting::first());
+                SectorEntry::create(['module' => $main, 'title' => 'Canlı sektör kaydı', 'slug' => 'ilk', 'published_at' => now()->subDay(), 'starts_at' => now()->addDay()]);
+            });
+            $this->assertFileExists($this->directory.DIRECTORY_SEPARATOR.$site->database()->getName());
+            $this->get("http://{$key}.test/")->assertOk()->assertSee('sector-'.$key, false)
+                ->assertSee($profile['title'])->assertSee('Canlı sektör kaydı');
+            $this->get("http://{$key}.test/portal/{$path}/ilk")->assertOk()->assertSee('Canlı sektör kaydı');
+            tenancy()->end();
+        }
+    }
+
+    public function test_super_admin_wizard_presets_modules_and_creates_a_tenant_manager(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_SUPER_ADMIN]));
+
+        $form = Livewire::test(CreateTenant::class)
+            ->set('data.sector_profile', 'emlak')
+            ->set('data.package', 'kurumsal');
+        $modules = $form->get('data.modules');
+        $this->assertContains('properties', $modules);
+        $this->assertContains('posts', $modules);
+
+        $domain = array_key_first($form->get('data.domains'));
+        $form->fillForm([
+            'id' => 'portfoy', 'site_label' => 'Örnek Emlak',
+            'modules' => array_values(array_diff($modules, ['people'])),
+            'domains' => [$domain => ['domain' => 'portfoy.test']],
+        ])->call('create')->assertHasNoFormErrors();
+
+        $site = Tenant::findOrFail('portfoy');
+        $this->assertSame('emlak', $site->sectorProfile());
+        $this->assertFalse($site->hasModule('people'));
+        $this->assertTrue($site->hasModule('properties'));
+        $site->run(function () {
+            $this->assertSame('Örnek Emlak', Setting::query()->sole()->site_name);
+            $this->assertSame(User::ROLE_SITE_MANAGER, User::query()->sole()->role);
+        });
+    }
+
+    public function test_public_records_are_filtered_scoped_and_reappear_when_module_is_reenabled(): void
+    {
+        $site = $this->site('emlak');
+        $other = $this->site('haber');
+        $site->run(function (): void {
+            SectorEntry::create([
+                'module' => 'properties', 'title' => 'Satılık Çankaya dairesi', 'slug' => 'satilik',
+                'published_at' => now()->subHour(), 'details' => ['location' => 'Çankaya', 'deal' => 'satilik', 'price' => 120000],
+            ]);
+            SectorEntry::create([
+                'module' => 'properties', 'title' => 'Kiralık Çankaya ofisi', 'slug' => 'kiralik',
+                'published_at' => now()->subHour(), 'details' => ['location' => 'Çankaya', 'deal' => 'kiralik', 'price' => 20000],
+            ]);
+        });
+        $other->run(function (): void {
+            SectorEntry::create(['module' => 'news', 'title' => 'Yarın yayımlanacak', 'slug' => 'gelecek', 'published_at' => now()->addDay()]);
+            SectorEntry::create(['module' => 'news', 'title' => 'Yayın dışı taslak', 'slug' => 'taslak']);
+        });
+
+        $this->withExceptionHandling();
+        $this->get('http://emlak.test/portal/ilanlar?deal=satilik&max_price=130000&location=%C3%87ankaya')
+            ->assertOk()->assertSee('Satılık Çankaya dairesi')->assertDontSee('Kiralık Çankaya ofisi');
+        $this->get('http://emlak.test/portal/ilanlar?max_price=30000')->assertOk()->assertDontSee('Satılık Çankaya dairesi');
+        $this->get('http://haber.test/portal/haberler')->assertOk()->assertDontSee('Yarın yayımlanacak')->assertDontSee('Yayın dışı taslak');
+        $this->get('http://haber.test/portal/haberler/gelecek')->assertNotFound();
+        $this->get('http://haber.test/portal/ilanlar/satilik')->assertNotFound();
+
+        tenancy()->end();
+        $active = $site->activeModules();
+        $site->update(['modules' => array_values(array_diff($active, ['properties']))]);
+        $this->get('http://emlak.test/portal/ilanlar/satilik')->assertNotFound();
+        tenancy()->end();
+        $site->update(['modules' => $active]);
+        $this->get('http://emlak.test/portal/ilanlar/satilik')->assertOk();
+        Setting::query()->firstOrFail()->update(['home_sections' => [['key' => 'sector_properties', 'is_visible' => false]]]);
+        $this->get('http://emlak.test/')->assertOk()->assertDontSee('Satılık Çankaya dairesi');
+        $this->get('http://emlak.test/portal/ilanlar/satilik')->assertOk()->assertSee('Satılık Çankaya dairesi');
+    }
+
+    public function test_sector_requests_use_tenant_data_and_capacity_remains_consistent(): void
+    {
+        $site = $this->site('dans');
+        $other = $this->site('salon');
+        $site->run(fn () => SectorEntry::create([
+            'module' => 'classes', 'title' => 'Temel dans dersi', 'slug' => 'temel-dans',
+            'published_at' => now()->subHour(), 'starts_at' => now()->addDay(), 'capacity' => 1,
+        ]));
+        foreach (['bir@example.test', 'iki@example.test'] as $email) {
+            $this->post('http://dans.test/portal/dersler/temel-dans/talep', ['name' => 'Örnek Öğrenci', 'email' => $email])
+                ->assertRedirect('http://dans.test/portal/dersler/temel-dans#basvuru');
+        }
+        tenancy()->end();
+
+        $site->run(function (): void {
+            [$first, $second] = SectorRequest::orderBy('id')->get();
+            $first->review('approved', null);
+            try {
+                $second->review('approved', null);
+                $this->fail('Kontenjan sınırı aşılmamalı.');
+            } catch (ValidationException) {
+                $this->assertSame('new', $second->fresh()->status);
+                $this->assertSame(1, $first->entry()->firstOrFail()->confirmed_count);
+            }
+            $first->fresh()->review('cancelled', null);
+            $second->fresh()->review('approved', null);
+            $this->assertSame(1, $second->entry()->firstOrFail()->confirmed_count);
+        });
+        $other->run(fn () => $this->assertSame(0, SectorRequest::count()));
+    }
+
+    public function test_tenant_editor_routes_obey_module_access(): void
+    {
+        $site = $this->site('emlak');
+        tenancy()->initialize($site);
+        Filament::setCurrentPanel(Filament::getPanel('app'));
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_SITE_MANAGER]));
+        $entry = SectorEntry::create(['module' => 'properties', 'title' => 'Yönetilen ilan', 'slug' => 'yonetilen']);
+
+        Livewire::test(SectorModule::class, ['module' => 'properties'])
+            ->assertCanSeeTableRecords([$entry])
+            ->callAction(TestAction::make('create')->table(), data: [
+                'title' => 'Panelden yeni ilan', 'slug' => 'panelden-yeni',
+                'details' => ['deal' => 'satilik', 'location' => 'Ankara', 'price' => '850000'],
+                'published_at' => now()->subMinute()->timezone('Europe/Istanbul')->format('Y-m-d H:i:s'),
+            ])->assertHasNoActionErrors();
+        $this->assertSame(850000, (int) SectorEntry::where('slug', 'panelden-yeni')->firstOrFail()->details['price']);
+        $this->get('http://emlak.test/yonetim/sektor/properties')->assertOk()->assertSee('Yönetilen ilan');
+        $this->withExceptionHandling();
+        $this->get('http://emlak.test/yonetim/sektor/news')->assertNotFound();
+    }
+
+    private function site(string $profile): Tenant
+    {
+        $site = Tenant::create([
+            'id' => $profile, 'package' => 'baslangic', 'theme' => SiteTheme::CORPORATE,
+            'sector_profile' => $profile,
+        ]);
+        $site->domains()->create(['domain' => $profile.'.test']);
+
+        return $site;
+    }
+}

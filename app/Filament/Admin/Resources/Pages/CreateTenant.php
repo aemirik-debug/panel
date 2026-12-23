@@ -29,6 +29,13 @@ class CreateTenant extends CreateRecord
         );
     }
 
+    protected function mutateFormDataBeforeCreate(array $data): array
+    {
+        $data['module_management'] = true;
+
+        return $data;
+    }
+
     protected function afterCreate(): void
     {
         $tenant = $this->record;

@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Filament\Admin\Resources\Schemas;
+
+use App\Models\Tenant;
+use App\Support\MoonPikStudio;
+use App\Support\SectorCatalog;
+use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\Select;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+
+class SectorSetup
+{
+    public static function make(): Section
+    {
+        return Section::make('Sektör, paket ve modüller')
+            ->description('Site türü tasarımı ve iş araçlarını hazırlar. Paketin ortak araçları aşağıdaki seçimlere eklenir.')
+            ->schema([
+                Select::make('sector_profile')
+                    ->label('Site türü')
+                    ->options(SectorCatalog::profileOptions())
+                    ->native(false)
+                    ->default('kurumsal')
+                    ->afterStateHydrated(fn (Select $component, $state) => $component->state($state ?: 'kurumsal'))
+                    ->disabled(fn (?Tenant $record) => $record && MoonPikStudio::active($record))
+                    ->required()
+                    ->live()
+                    ->afterStateUpdated(function (Get $get, Set $set, ?string $old, ?string $state): void {
+                        $package = $get('package') ?: 'baslangic';
+                        $set('modules', self::moveSelection($get('modules'), SectorCatalog::defaults($package, $old), SectorCatalog::defaults($package, $state)));
+                    }),
+                Radio::make('package')
+                    ->label('Paket türü')
+                    ->options(fn (?Tenant $record) => ['baslangic' => 'Başlangıç', 'kurumsal' => 'Kurumsal', 'pro' => 'Pro']
+                        + ($record?->package === 'profesyonel' ? ['profesyonel' => 'Pro (eski kayıt)'] : []))
+                    ->descriptions([
+                        'baslangic' => 'Temel site ve içerik yönetimi.',
+                        'kurumsal' => 'Ek olarak projeler, referanslar ve yayın araçları.',
+                        'pro' => 'Ek olarak standart ürün kataloğu ve kategorileri.',
+                    ])
+                    ->default('baslangic')
+                    ->required()
+                    ->live()
+                    ->afterStateUpdated(function (Get $get, Set $set, ?string $old, ?string $state): void {
+                        $profile = $get('sector_profile');
+                        $set('modules', self::moveSelection(
+                            $get('modules'), SectorCatalog::defaults($old ?: 'baslangic', $profile), SectorCatalog::defaults($state ?: 'baslangic', $profile),
+                        ));
+                    }),
+                CheckboxList::make('modules')
+                    ->label('Etkin modüller')
+                    ->options(SectorCatalog::moduleOptions())
+                    ->default(SectorCatalog::defaults('baslangic', null))
+                    ->afterStateHydrated(function (CheckboxList $component, ?Tenant $record): void {
+                        if ($record) {
+                            $component->state($record->activeModules());
+                        }
+                    })
+                    ->helperText('Kapatılan modüllerin kayıtları saklanır. Modülü yeniden açtığınızda erişilebilir.')
+                    ->columns(['md' => 3])
+                    ->searchable(),
+            ]);
+    }
+
+    private static function moveSelection(?array $selection, array $before, array $after): array
+    {
+        $selection ??= $before;
+
+        return array_values(array_unique(array_merge(
+            array_diff($after, array_diff($before, $selection)),
+            array_diff($selection, $before),
+        )));
+    }
+}

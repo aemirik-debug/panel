@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\SectorCatalog;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Stancl\Tenancy\Database\Models\Tenant as BaseTenant;
 use Stancl\Tenancy\Contracts\TenantWithDatabase;
 use Stancl\Tenancy\Database\Concerns\HasDatabase;
@@ -11,7 +13,7 @@ class Tenant extends BaseTenant implements TenantWithDatabase
 {
     use HasDatabase, HasDomains;
 
-protected $casts = [
+    protected $casts = [
         'modules' => 'array',
     ];
 
@@ -84,6 +86,56 @@ protected $casts = [
         };
     }
 
+    public function sectorProfile(): ?string
+    {
+        $profile = $this->getAttribute('sector_profile');
+
+        return is_string($profile) && isset(SectorCatalog::PROFILES[$profile]) ? $profile : null;
+    }
+
+    public function activeModules(): array
+    {
+        return $this->modules ?? SectorCatalog::defaults($this->package ?? 'baslangic', $this->sectorProfile());
+    }
+
+    public function hasModule(string $module): bool
+    {
+        return in_array($module, $this->activeModules(), true);
+    }
+
+    public function publishesModule(string $module): bool
+    {
+        return (! $this->sectorProfile() && ! $this->getAttribute('module_management')) || $this->hasModule($module);
+    }
+
+    public function allowsPublicPath(string $url): bool
+    {
+        if (! str_starts_with($url, '/') || str_starts_with($url, '//')) {
+            return true;
+        }
+        $path = trim((string) parse_url($url, PHP_URL_PATH), '/');
+        [$root, $segment] = array_pad(explode('/', $path, 3), 2, null);
+        if ($root === 'portal') {
+            if ($segment === 'basvuru') {
+                return $this->sectorProfile() !== null && $this->hasModule('requests');
+            }
+            foreach (SectorCatalog::MODULES as $key => $definition) {
+                if ($definition['path'] && $definition['path'] === $segment) {
+                    return $this->hasModule($key);
+                }
+            }
+
+            return false;
+        }
+        $module = match ($root) {
+            'hizmetler', 'servis' => 'services', 'blog' => 'posts',
+            'foto-galeri' => 'galleries', 'urunler' => 'products', 'iletisim' => 'contacts',
+            'projeler', 'portfolyo' => 'portfolios', 'referanslar' => 'comments', '' => null, default => 'pages',
+        };
+
+        return $module === null || $this->publishesModule($module);
+    }
+
     /**
      * Paket etiketleri
      */
@@ -97,8 +149,8 @@ protected $casts = [
         };
     }
     
-public function domains(): \Illuminate\Database\Eloquent\Relations\HasMany
-{
-    return $this->hasMany(\Stancl\Tenancy\Database\Models\Domain::class);
-}
+    public function domains(): HasMany
+    {
+        return $this->hasMany(\Stancl\Tenancy\Database\Models\Domain::class);
+    }
 }

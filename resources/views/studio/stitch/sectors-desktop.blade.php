@@ -233,6 +233,8 @@
       </div>
     </section>
 
+    @include('studio.stitch.sector-packages')
+
     <!-- Kapanış CTA Şeridi -->
     <section class="mx-auto max-w-7xl px-page-margin py-section-lg">
       <div class="cta-luminous-band rounded-xl p-gutter-xl lg:p-section-sm text-light-on-primary flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-xl">

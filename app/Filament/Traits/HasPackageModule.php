@@ -2,9 +2,6 @@
 
 namespace App\Filament\Traits;
 
-use App\Models\Tenant;
-use Illuminate\Support\Facades\Cache;
-
 trait HasPackageModule
 {
     /**
@@ -18,18 +15,7 @@ trait HasPackageModule
             return true;
         }
 
-        // Tenant'ı al
-        $tenant = tenant();
-        
-        if (!$tenant) {
-            return false;
-        }
-
-        // Tenant'ın paketine göre aktif modülleri al
-        $activeModules = $tenant->modules ?? Tenant::getPackageModules($tenant->package ?? 'baslangic');
-
-        // Bu modül aktif mi?
-        return in_array(static::$packageModule, $activeModules);
+        return tenant()?->hasModule(static::$packageModule) ?? false;
     }
 
     /**

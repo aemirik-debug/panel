@@ -121,6 +121,8 @@
       </div>
     </section>
 
+    @include('studio.stitch.sector-packages')
+
     <!-- Kapanış CTA -->
     <section class="px-gutter-md py-section-sm">
       <div class="cta-luminous-band rounded-xl p-gutter-lg text-light-on-primary flex flex-col gap-gutter-md">

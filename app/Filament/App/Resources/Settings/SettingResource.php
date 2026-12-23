@@ -6,6 +6,7 @@ use App\Filament\App\Resources\Settings\Pages;
 use App\Filament\Traits\HasPackageModule;
 use App\Models\Setting;
 use App\Support\MoonPikStudio;
+use App\Support\SectorCatalog;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
@@ -56,6 +57,8 @@ class SettingResource extends Resource
     public static function form(Schema $schema): Schema
     {
         $studio = MoonPikStudio::active();
+        $preset = SectorCatalog::PROFILES[tenant()?->sectorProfile()] ?? null;
+        $sectorSections = $preset ? SectorCatalog::homeSections(tenant()) : [];
 
         return $schema
             ->components([
@@ -149,8 +152,8 @@ class SettingResource extends Resource
                                     ->description($studio ? 'MoonPik açılışını buradan düzenleyin. Kapak yüklemezseniz ay manzarası kullanılır.' : 'Modern Kurumsal temanın başlığını, görselini ve ana bağlantısını düzenleyin.')
                                     ->collapsible()
                                     ->schema([
-                                        TextInput::make('hero_title')->default($studio ? MoonPikStudio::COPY['hero_title'] : null)->label('Ana başlık')->maxLength(255),
-                                        Textarea::make('hero_subtitle')->default($studio ? MoonPikStudio::COPY['hero_subtitle'] : null)->label('Kısa tanıtım')->rows(3),
+                                        TextInput::make('hero_title')->default($studio ? MoonPikStudio::COPY['hero_title'] : null)->placeholder($preset['title'] ?? null)->label('Ana başlık')->maxLength(255),
+                                        Textarea::make('hero_subtitle')->default($studio ? MoonPikStudio::COPY['hero_subtitle'] : null)->placeholder($preset['intro'] ?? null)->label('Kısa tanıtım')->rows(3),
                                         TextInput::make('hero_button_text')->default($studio ? MoonPikStudio::COPY['hero_button_text'] : null)->label('Düğme metni')->maxLength(255),
                                         TextInput::make('hero_button_link')->default($studio ? MoonPikStudio::COPY['hero_button_link'] : null)->label('Düğme bağlantısı')->maxLength(255)
                                             ->helperText('Örnek: /iletisim veya https://ornek.com'),
@@ -164,7 +167,7 @@ class SettingResource extends Resource
                                     ->schema([
                                         Repeater::make('home_sections')
                                             ->label('Ana sayfa bölümleri')
-                                            ->default($studio ? MoonPikStudio::sections(null) : Setting::getDefaultHomeSections())
+                                            ->default($studio ? MoonPikStudio::sections(null) : ($preset ? $sectorSections : Setting::getDefaultHomeSections()))
                                             ->reorderableWithDragAndDrop()
                                             ->reorderableWithButtons()
                                             ->addable(false)
@@ -177,7 +180,7 @@ class SettingResource extends Resource
 
                                                 Select::make('key')
                                                     ->label('Bölüm')
-                                                    ->options($studio ? MoonPikStudio::SECTIONS : Setting::HOME_SECTION_DEFINITIONS)
+                                                    ->options($studio ? MoonPikStudio::SECTIONS : ($preset ? array_column($sectorSections, 'label', 'key') : Setting::HOME_SECTION_DEFINITIONS))
                                                     ->native(false)
                                                     ->disabled()
                                                     ->dehydrated(true),
@@ -191,7 +194,11 @@ class SettingResource extends Resource
                                         Placeholder::make('section_preview')
                                             ->label('Görünür bölümler')
                                             ->content(fn (Get $get) => view('filament.section-order', [
-                                                'sections' => $studio ? MoonPikStudio::sections($get('home_sections')) : Setting::normalizeHomeSections($get('home_sections')),
+                                                'sections' => match (true) {
+                                                    $studio => MoonPikStudio::sections($get('home_sections')),
+                                                    $preset !== null => SectorCatalog::homeSections(tenant(), $get('home_sections')),
+                                                    default => array_filter(Setting::normalizeHomeSections($get('home_sections')), fn (array $item) => isset(Setting::HOME_SECTION_DEFINITIONS[$item['key']])),
+                                                },
                                             ]))
                                             ->columnSpanFull(),
                                     ]),

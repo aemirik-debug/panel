@@ -60,6 +60,7 @@ class AppPanelProvider extends PanelProvider
                     ->visible(fn () => SettingResource::canAccess()),
             ])
             ->navigationGroups([
+                'Sektör modülleri',
                 'İçerik',
                 'Görseller',
                 'Ürünler',

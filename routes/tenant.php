@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\MoonPikSiteController;
+use App\Http\Controllers\SectorSiteController;
 use App\Http\Controllers\SiteImageController;
+use App\Http\Middleware\RequirePublicSiteModule;
 use App\Support\MoonPikStudio;
 use App\Support\SiteTheme;
 use Illuminate\Support\Facades\Route;
@@ -33,36 +35,49 @@ Route::middleware([
         ->middleware('signed')
         ->name('site.image');
 
+    Route::prefix('portal')->group(function () {
+        Route::get('/basvuru', [SectorSiteController::class, 'application'])->name('sector.apply');
+        Route::post('/basvuru', [SectorSiteController::class, 'submit'])->middleware('throttle:8,1')->name('sector.apply.store');
+        Route::get('/{catalog}', [SectorSiteController::class, 'index'])->name('sector.index');
+        Route::get('/{catalog}/{slug}', [SectorSiteController::class, 'show'])->name('sector.show');
+        Route::post('/{catalog}/{slug}/talep', [SectorSiteController::class, 'submit'])->middleware('throttle:8,1')->name('sector.request');
+    });
+
     // ANA SAYFA
     Route::get('/', function () {
+        if (! MoonPikStudio::active() && tenant()->sectorProfile()) {
+            return app(SectorSiteController::class)->home();
+        }
+
         $theme = SiteTheme::resolve(tenant()?->theme);
         
-        $services = \App\Models\Service::where('is_active', true)
+        $site = tenant();
+        $services = $site->publishesModule('services') ? \App\Models\Service::where('is_active', true)
             ->orderBy('order', 'asc')
-            ->get();
+            ->get() : collect();
         
-        $sliders = \App\Models\Slider::where('is_active', true)
+        $sliders = $site->publishesModule('sliders') ? \App\Models\Slider::where('is_active', true)
             ->orderBy('order', 'asc')
-            ->get();
+            ->get() : collect();
         
         $settings = \App\Models\Setting::first();
         
-        $homeAlbums = \App\Models\Album::where('is_active', true)
+        $homeAlbums = $site->publishesModule('galleries') ? \App\Models\Album::where('is_active', true)
             ->whereJsonContains('show_on', 'home')
             ->orderBy('order', 'asc')
-            ->get();
+            ->get() : collect();
 
-        $references = \App\Models\Portfolio::where('is_active', true)
+        $references = $site->publishesModule('portfolios') ? \App\Models\Portfolio::where('is_active', true)
             ->orderBy('order', 'asc')
-            ->get();
+            ->get() : collect();
         
         $hasActivePosts = Schema::hasColumn('posts', 'is_active');
-        $posts = \App\Models\Post::query()
+        $posts = $site->publishesModule('posts') ? \App\Models\Post::query()
             ->when($hasActivePosts, fn ($query) => $query->where('is_active', true))
             ->when($theme === SiteTheme::CORPORATE || ! $hasActivePosts, fn ($query) => $query->where('is_published', true))
             ->when($theme === SiteTheme::CORPORATE, fn ($query) => $query->limit(3))
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->get() : collect();
         
         if (MoonPikStudio::active()) {
             return MoonPikSiteController::screen('home', $settings);
@@ -103,7 +118,7 @@ Route::middleware([
         $services = \App\Models\Service::where('is_active', true)->get();
         
         return view("themes.{$theme}.pages.service-detail", compact('service', 'settings', 'services'));
-    })->name('service.detail');
+    })->middleware(RequirePublicSiteModule::class)->name('service.detail');
     
     // HİZMETLER LİSTESİ
     Route::get('/hizmetler', function () {
@@ -127,7 +142,7 @@ Route::middleware([
             ->get();
 
         return view("themes.{$theme}.pages.services", compact('services', 'settings', 'serviceAlbums'));
-    })->name('services.index');
+    })->middleware(RequirePublicSiteModule::class)->name('services.index');
 
     Route::get('/foto-galeri', function () {
         $theme = SiteTheme::resolve(tenant()?->theme);
@@ -150,7 +165,7 @@ Route::middleware([
         $settings = \App\Models\Setting::first();
 
         return view("themes.{$theme}.pages.photo-gallery", compact('albums', 'selectedAlbum', 'settings'));
-    })->name('photo-gallery.index');
+    })->middleware(RequirePublicSiteModule::class)->name('photo-gallery.index');
 
     // URUNLER LISTESI
     Route::get('/urunler', function () {
@@ -196,7 +211,7 @@ Route::middleware([
         $settings = \App\Models\Setting::first();
 
         return view("themes.{$theme}.pages.products", compact('products', 'categories', 'activeCategorySlug', 'settings'));
-    })->name('products.index');
+    })->middleware(RequirePublicSiteModule::class)->name('products.index');
 
     // URUN DETAY
     Route::get('/urunler/{slug}', function ($slug) {
@@ -231,7 +246,7 @@ Route::middleware([
         $settings = \App\Models\Setting::first();
 
         return view("themes.{$theme}.pages.product-detail", compact('product', 'relatedProducts', 'categories', 'activeCategorySlug', 'reviews', 'averageRating', 'settings'));
-    })->name('products.show');
+    })->middleware(RequirePublicSiteModule::class)->name('products.show');
     
     // BLOG LİSTESİ
     Route::get('/blog', function () {
@@ -255,7 +270,7 @@ Route::middleware([
         $settings = \App\Models\Setting::first();
         
         return view("themes.{$theme}.pages.blog", compact('posts', 'recentPosts', 'settings'));
-    })->name('blog.index');
+    })->middleware(RequirePublicSiteModule::class)->name('blog.index');
     
     // BLOG DETAY
     Route::get('/blog/{slug}', function ($slug) {
@@ -274,7 +289,7 @@ Route::middleware([
         $settings = \App\Models\Setting::first();
         
         return view("themes.{$theme}.pages.blog-detail", compact('post', 'recentPosts', 'settings'));
-    })->name('blog.detail');
+    })->middleware(RequirePublicSiteModule::class)->name('blog.detail');
     
     // PORTFOLYO
     Route::get('/projeler/{projectSlug}', function (string $projectSlug) {
@@ -311,7 +326,7 @@ Route::middleware([
         }
         
         return view("themes.{$theme}.pages.contact", compact('settings', 'maps'));
-    })->name('contact.index');
+    })->middleware(RequirePublicSiteModule::class)->name('contact.index');
     
     // İLETİŞİM FORM
     Route::post('/iletisim', function () {
@@ -361,7 +376,7 @@ Route::middleware([
         }
         
         return back()->with('success', 'Mesajınız başarıyla gönderildi!');
-    })->name('contact.store');
+    })->middleware(RequirePublicSiteModule::class)->name('contact.store');
 
     // ÖZEL SAYFALAR (Menüden bağlanan içerik sayfaları)
     Route::get('/{slug}', function (string $slug) {
@@ -390,7 +405,8 @@ Route::middleware([
         }
 
         return view("themes.{$theme}.pages.custom-page", compact('page', 'settings', 'aboutAlbums'));
-    })->where('slug', '^(?!admin|panel|storage|projeler|referanslar|hizmetler|servis|blog|iletisim|urunler|foto-galeri)[^/]+$')->name('pages.show');
+    })->where('slug', '^(?!admin|panel|storage|projeler|referanslar|hizmetler|servis|blog|iletisim|urunler|foto-galeri)[^/]+$')
+        ->middleware(RequirePublicSiteModule::class)->name('pages.show');
 });
 
 // API ROUTES (Duyurular, İçerik, vb.)

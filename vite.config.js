@@ -10,6 +10,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/css/filament/moonpik.css',
                 'resources/css/corporate.css',
+                'resources/css/sector-portal.css',
                 'resources/css/studio.css',
                 'resources/js/studio.js',
                 'resources/css/moonpik-stitch.css',

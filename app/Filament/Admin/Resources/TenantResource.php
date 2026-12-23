@@ -5,8 +5,10 @@ namespace App\Filament\Admin\Resources;
 use App\Filament\Admin\Resources\Pages\CreateTenant;
 use App\Filament\Admin\Resources\Pages\EditTenant;
 use App\Filament\Admin\Resources\Pages\ListTenants;
+use App\Filament\Admin\Resources\Schemas\SectorSetup;
 use App\Models\Tenant;
 use App\Support\MoonPikStudio;
+use App\Support\SectorCatalog;
 use App\Support\SiteTheme;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Tabs;
@@ -22,12 +24,8 @@ use Filament\Forms\Components\Repeater;
 use Filament\Schemas\Components\Section; // V4'te Schemas namespace'inde
 use Filament\Tables\Columns\TextColumn;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Placeholder;
-use Filament\Forms\Components\Radio;
-use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Validation\Rule;
 use Illuminate\Database\Eloquent\Builder;
 use BackedEnum;
@@ -75,71 +73,15 @@ class TenantResource extends Resource
                             ->regex('/\A[a-z0-9][a-z0-9-]*\z/')
                             ->unique(ignoreRecord: true)
                             ->dehydrated(fn ($record) => $record === null), // Sadece yeni kayıtta gönder
+                        TextInput::make('site_label')
+                            ->label('Site veya işletme adı')
+                            ->helperText('Yeni sektör sitesinin başlangıç adı.')
+                            ->maxLength(160),
                     ])
                     ->columns(1),
             ]],
             ['label' => 'Paket ve Görünüm', 'icon' => 'heroicon-o-squares-2x2', 'fields' => [
-                Section::make('Paket ve modüller')
-                    ->description('Paket seçiminiz müşterinin panelde göreceği araçları belirler.')
-                    ->schema([
-                        Radio::make('package')
-                            ->label('Paket Türü')
-                            ->options([
-                                'baslangic' => 'Başlangıç',
-                                'kurumsal' => 'Kurumsal',
-                                'pro' => 'Pro',
-                            ])
-                            ->descriptions([
-                                'baslangic' => 'Sayfalar, hizmetler, görseller, iletişim ve temel site yönetimi.',
-                                'kurumsal' => 'Başlangıç paketine ek olarak referanslar, projeler, blog, duyurular ve etkinlikler.',
-                                'pro' => 'Kurumsal pakete ek olarak ürün kataloğu ve kategoriler.',
-                            ])
-                            ->default('baslangic')
-                            ->required()
-                            ->reactive()
-                            ->afterStateUpdated(function (Set $set, $state) {
-                                // Paket seçildiğinde modülleri otomatik doldur
-                                $modules = Tenant::getPackageModules($state);
-                                $set('modules', $modules);
-                            }),
-
-                        Placeholder::make('module_info')
-                            ->label('Pakete dahil modüller')
-                            ->content(function (Get $get) {
-                                $package = $get('package') ?? 'baslangic';
-                                $modules = Tenant::getPackageModules($package);
-
-                                $moduleLabels = [
-                                    'announcements' => 'Duyurular',
-                                    'services' => 'Hizmetler',
-                                    'contacts' => 'İletişim Formları',
-                                    'galleries' => 'Galeriler',
-                                    'sliders' => 'Görsel vitrin',
-                                    'social_media' => 'Sosyal Medya',
-                                    'settings' => 'Site Ayarları',
-                                    'menus' => 'Menü Yönetimi',
-                                    'posts' => 'Blog/İçerik',
-                                    'categories' => 'Ürün Kategorileri',
-                                    'comments' => 'Referanslar',
-                                    'events' => 'Etkinlikler',
-                                    'maps' => 'Haritalar',
-                                    'products' => 'Ürünler',
-                                    'users' => 'Kullanıcı Yönetimi',
-                                    'pages' => 'Sayfalar',
-                                    'portfolios' => 'Projeler',
-                                ];
-
-                                $list = collect($modules)
-                                    ->map(fn($m) => $moduleLabels[$m] ?? $m)
-                                    ->implode(' • ');
-
-                                return $list ?: 'Modül seçilmedi';
-                            }),
-
-                        // Hidden field to store modules array
-                        Hidden::make('modules'),
-                    ])
-                    ->columns(1),
+                SectorSetup::make(),
 
                 Section::make('Tema ve görünüm')
                     ->schema([
@@ -149,6 +91,8 @@ class TenantResource extends Resource
                                 ? [$record->theme => 'MoonPik Teknoloji']
                                 : SiteTheme::options($record?->theme))
                             ->disabled(fn (?Tenant $record) => $record && MoonPikStudio::active($record))
+                            ->visible(fn (Get $get) => ! isset(SectorCatalog::PROFILES[$get('sector_profile')]))
+                            ->dehydratedWhenHidden()
                             ->default(SiteTheme::CORPORATE)
                             ->required(),
 
@@ -196,6 +140,10 @@ class TenantResource extends Resource
                     ->searchable()
                     ->sortable(),
                 
+                TextColumn::make('sector_profile')
+                    ->label('Sektör')
+                    ->state(fn (Tenant $record) => SectorCatalog::profileOptions()[$record->sectorProfile() ?? 'kurumsal'])
+                    ->badge(),
                 TextColumn::make('package')
                     ->label('Paket')
                     ->badge()

@@ -4,6 +4,8 @@ namespace App\Filament;
 
 use App\Filament\Admin\Resources\SupportTicketCentralResource;
 use App\Filament\Admin\Resources\TenantResource;
+use App\Filament\App\Pages\SectorModule;
+use App\Filament\App\Pages\SectorRequests;
 use App\Filament\App\Resources\Contacts\ContactResource;
 use App\Filament\App\Resources\CustomPages\CustomPageResource;
 use App\Filament\App\Resources\Galleries\GalleryResource;
@@ -14,8 +16,11 @@ use App\Filament\App\Resources\ProductResource;
 use App\Filament\App\Resources\Services\ServiceResource;
 use App\Filament\App\Resources\Settings\SettingResource;
 use App\Filament\App\Resources\SupportTickets\SupportTicketResource;
+use App\Models\SectorEntry;
+use App\Models\SectorRequest;
 use App\Models\SupportTicket;
 use App\Support\MoonPikStudio;
+use App\Support\SectorCatalog;
 use Filament\Facades\Filament;
 use Filament\Pages\Dashboard as BaseDashboard;
 
@@ -156,6 +161,36 @@ class Dashboard extends BaseDashboard
         }
         if ($hasContentModules) {
             $metrics[] = ['Toplam içerik', $totalContent, 'rectangle-stack', '#son-duzenlenenler', 'İçeriklere git'];
+        }
+
+        $sectorProfile = tenant()->sectorProfile();
+        $sectorModules = array_intersect(array_keys(SectorCatalog::MODULES), tenant()->activeModules());
+        if ($sectorModules) {
+            $entries = SectorEntry::query()->whereIn('module', $sectorModules);
+            $sectorActions = [];
+            foreach ($sectorModules as $module) {
+                $sectorActions[] = [
+                    SectorCatalog::moduleLabel($module, $sectorProfile), SectorCatalog::MODULES[$module]['icon'], SectorModule::getUrl(['module' => $module]),
+                ];
+            }
+            $actions = array_merge($sectorActions, $actions);
+            $metrics = [
+                ['Yayındaki sektör kayıtları', (clone $entries)->published()->count(), 'rectangle-stack', $sectorActions[0][2], 'Sektör modüllerini aç'],
+                ['Planlı yayınlar', (clone $entries)->where('published_at', '>', now())->count(), 'calendar-days', $sectorActions[0][2], 'Yayınları incele'],
+                ['Taslak sektör kayıtları', (clone $entries)->whereNull('published_at')->count(), 'document-text', '#son-duzenlenenler', 'İçeriklere git'],
+                ...array_slice($metrics, 0, 1),
+            ];
+            if (SectorRequests::canAccess()) {
+                $metrics[3] = ['Yeni başvurular', SectorRequest::query()->where('status', 'new')->count(), 'inbox-stack', SectorRequests::getUrl(), 'Başvuruları incele'];
+            }
+            foreach ($entries->latest('updated_at')->limit(5)->get() as $entry) {
+                $recent->push([
+                    'title' => $entry->title, 'type' => SectorCatalog::moduleLabel($entry->module, $sectorProfile), 'date' => $entry->updated_at,
+                    'live' => $entry->published_at?->isPast() ?? false,
+                    'status' => $entry->published_at?->isFuture() ? 'Planlandı' : null,
+                    'url' => SectorModule::getUrl(['module' => $entry->module, 'tableSearch' => $entry->title]),
+                ]);
+            }
         }
 
         $recent = $recent->sortByDesc('date')->take(5);

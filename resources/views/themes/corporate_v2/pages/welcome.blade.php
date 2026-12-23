@@ -6,9 +6,10 @@
         $title = $settings?->hero_title ?: $name;
         $lead = $settings?->hero_subtitle ?: $settings?->meta_description;
         $contactLink = \App\Support\SiteTheme::safeLink($settings?->hero_button_link) ?: '/iletisim';
+        $contactLink = tenant()->allowsPublicPath($contactLink) ? $contactLink : null;
         $homeSections = \App\Models\Setting::normalizeHomeSections($settings?->home_sections);
         $albumCards = $homeAlbums->filter(fn ($album) => filled($album->cover_image))->take(3);
-        $announcements = \Illuminate\Support\Facades\Schema::hasTable('announcements')
+        $announcements = tenant()->publishesModule('announcements') && \Illuminate\Support\Facades\Schema::hasTable('announcements')
             ? \App\Models\Announcement::active()->latest()->limit(tenant()->package === 'baslangic' ? 1 : 3)->get()
             : collect();
         $slides = $sliders->flatMap(function ($slider) {
@@ -30,7 +31,9 @@
                 <h1 class="site-title max-w-[16ch] lg:text-[4.5rem]">{{ $title }}</h1>
                 @if ($lead)<p class="site-description">{{ $lead }}</p>@endif
                 <div class="mt-7 flex flex-wrap gap-3">
-                    <a class="site-button site-button-primary" href="{{ $contactLink }}">{{ $settings?->hero_button_text ?: 'İletişime geçin' }} <span aria-hidden="true">↗</span></a>
+                    @if ($contactLink)
+                        <a class="site-button site-button-primary" href="{{ $contactLink }}">{{ $settings?->hero_button_text ?: 'İletişime geçin' }} <span aria-hidden="true">↗</span></a>
+                    @endif
                     @if ($services->isNotEmpty())
                         <a class="site-button site-button-outline" href="/hizmetler">Hizmetleri inceleyin</a>
                     @endif
@@ -131,7 +134,7 @@
                 @endif
                 @break
             @case('cta')
-                @if ($settings?->cta_title || $settings?->cta_description)
+                @if (tenant()->allowsPublicPath('/iletisim') && ($settings?->cta_title || $settings?->cta_description))
                     <section class="site-shell py-10" id="iletisim">
                         <div class="flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-ink p-7 text-white md:p-11">
                             <div>

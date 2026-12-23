@@ -53,8 +53,8 @@ Liste tamamen boşken hazır hizmetler ve referanslar veritabanına yazılmadan 
 
 Veritabanı şeması, yeni müşteri sitesi oluşturma işlemi ve müşteri veritabanı ayrımı korunur. Ayrıntılı proje alanları sürümlü bir belge olarak mevcut açıklama alanında saklanır. Düz metin kayıtlar okunmaya devam eder. Eski koda geri dönerken yeni formatta kaydedilen açıklamaların metin olarak açılması gerekebilir. Önce yedek alın ve yeni biçimi okuyabilen bir sürüme dönün.
 
-Kapak fotoğrafı, hizmet illüstrasyonları ve örnek ekranlar temsili çalışmalardır. Müşteri veya kullanıcı verisi içermez. Sonraki aşamada doğrulanmış ekran görüntüleri panelden yüklenebilir. Sektör sayfaları hizmet tanıtımıdır. Ayrı ayrı kurulacak haber, emlak ve okul şablonları bu sürümde devreye alınmaz.
+Kapak fotoğrafı, hizmet illüstrasyonları ve örnek ekranlar temsili çalışmalardır. Müşteri veya kullanıcı verisi içermez. Doğrulanmış ekran görüntüleri panelden yüklenebilir. Sektör sitelerinin kurulum yolu ve modül seçenekleri [sektörel SaaS rehberinde](SEKTOREL-SAAS.md) yer alır.
 
 ## Sonraki aşama
 
-Emlak ilanı, dans dersi takvimi ve haber masası gibi özel modüller ayrı iş akışları gerektirir. Her biri için kullanıcı görevleri ve yetkiler belirlendikten sonra yalnız ilgili sitelere açılmalı. Canlı erişim takibi için alan adı, TLS ve HTTP ölçümleri ayrıca tasarlanmalı. Bu işlerin hiçbiri panel düzenlemesinin parçası olarak etkinleştirilmez.
+Canlı erişim takibi için alan adı, TLS ve HTTP ölçümleri ayrı bir çalışma olarak ele alınır.

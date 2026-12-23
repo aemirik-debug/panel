@@ -112,9 +112,13 @@ class TenancyServiceProvider extends ServiceProvider
         \Stancl\Tenancy\Events\TenantCreated::class,
         function (\Stancl\Tenancy\Events\TenantCreated $event) {
             $event->tenant->run(function ($tenant) {
-                $activeModules = $tenant->modules ?? \App\Models\Tenant::getPackageModules($tenant->package ?? 'baslangic');
+                if ($tenant->sectorProfile()) {
+                    \App\Models\Setting::firstOrCreate([], [
+                        'site_name' => $tenant->site_label ?: \Illuminate\Support\Str::headline($tenant->id),
+                    ]);
+                }
 
-                if (in_array('maps', $activeModules, true)) {
+                if (! $tenant->sectorProfile() && $tenant->hasModule('maps')) {
                     \App\Models\Map::firstOrCreate(
                         ['page' => 'iletisim', 'title' => 'Merkez Ofis'],
                         [

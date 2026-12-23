@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\SectorCatalog;
 use Illuminate\Database\Eloquent\Model;
 use Stancl\Tenancy\Database\Concerns\TenantConnection;
 
@@ -113,6 +114,9 @@ class Setting extends Model
             ->diff($orderedKnownKeys)
             ->values();
 
+        $sectorSections = $sections->filter(fn (array $row) => str_starts_with($row['key'], 'sector_') && isset(SectorCatalog::MODULES[substr($row['key'], 7)]))
+            ->unique('key')->values();
+
         return $orderedKnownKeys
             ->merge($missingKeys)
             ->map(fn (string $key): array => [
@@ -120,6 +124,7 @@ class Setting extends Model
                 'label' => self::HOME_SECTION_DEFINITIONS[$key],
                 'is_visible' => (bool) ($keyToVisible->get($key) ?? true),
             ])
+            ->concat($sectorSections)
             ->values()
             ->all();
     }
