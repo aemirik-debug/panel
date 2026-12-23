@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Models\Service; 
+use App\Support\SiteTheme;
 
 
 Route::get('/blog', function () {
@@ -245,7 +246,7 @@ Route::post('/iletisim', function () {
 
 // 6. PROJELER
 Route::get('/projeler', function () {
-    $theme = 'theme_1';
+    $theme = SiteTheme::resolve(tenant()?->theme);
     
     $portfolios = \App\Models\Portfolio::where('is_active', true)
         ->orderBy('order', 'asc')
@@ -254,11 +255,14 @@ Route::get('/projeler', function () {
     $settings = \App\Models\Setting::first();
     
     return view("themes.{$theme}.pages.projeler", compact('portfolios', 'settings'));
-})->name('portfolio.index');
+})->middleware([
+    \Stancl\Tenancy\Middleware\InitializeTenancyByDomain::class,
+    \Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains::class,
+])->name('portfolio.index');
 
 // 7. REFERANSLAR
 Route::get('/referanslar', function () {
-    $theme = 'theme_1';
+    $theme = SiteTheme::resolve(tenant()?->theme);
     
     $clients = \App\Models\Gallery::where('is_active', true)
         ->orderBy('order', 'asc')
@@ -271,7 +275,10 @@ Route::get('/referanslar', function () {
     $settings = \App\Models\Setting::first();
     
     return view("themes.{$theme}.pages.references", compact('clients', 'testimonials', 'settings'));
-})->name('references.index');
+})->middleware([
+    \Stancl\Tenancy\Middleware\InitializeTenancyByDomain::class,
+    \Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains::class,
+])->name('references.index');
 
 // Tenant API fallback routes (announcement widget)
 Route::middleware([

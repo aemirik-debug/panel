@@ -89,7 +89,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Frontend görünümlerine ortak verileri tek noktadan enjekte et.
         // NOT: Filament admin panelinde bu verileri kullanmıyoruz, sadece frontend'te lazım
-        View::composer(['themes.*', 'layouts.*', 'partials.*'], function ($view) {
+        View::composer(['themes.theme_1.*', 'themes.corporate_v2.layout', 'layouts.*', 'partials.*'], function ($view) {
             try {
                 // Filament panelinde bu composer'ı çalıştırma
                 if (str_contains(request()->route()?->getPrefix() ?? '', 'yonetim')) {

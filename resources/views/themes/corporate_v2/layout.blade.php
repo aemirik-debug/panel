@@ -1,0 +1,135 @@
+@php
+    use App\Support\SiteTheme;
+    use Illuminate\Support\Str;
+
+    $siteName = $settings?->site_name ?: Str::headline((string) tenant('id'));
+    $pageTitle = trim($__env->yieldContent('title')) ?: ($settings?->meta_title ?: $siteName);
+    $pageDescription = trim($__env->yieldContent('meta_description')) ?: ($settings?->meta_description ?: $settings?->hero_subtitle);
+    $pageDescription = Str::limit(trim(strip_tags((string) $pageDescription)), 160, '');
+    $canonical = request()->url();
+    $publicDisk = \Illuminate\Support\Facades\Storage::disk('public');
+    $logo = filled($settings?->logo) ? $publicDisk->url($settings->logo) : null;
+    $accent = preg_match('/\A#[a-f0-9]{6}\z/i', (string) $settings?->primary_color) ? $settings->primary_color : null;
+    $social = \App\Models\SocialMedia::first();
+    $phone = preg_replace('/[^0-9+]/', '', (string) $settings?->phone);
+    $whatsapp = preg_replace('/\D/', '', (string) $social?->whatsapp_number);
+    $socialLinks = array_filter([
+        'Instagram' => SiteTheme::safeLink($social?->instagram),
+        'LinkedIn' => SiteTheme::safeLink($social?->linkedin),
+        'Facebook' => SiteTheme::safeLink($social?->facebook),
+        'X' => SiteTheme::safeLink($social?->twitter),
+        'WhatsApp' => $whatsapp ? 'https://wa.me/'.$whatsapp.($social?->whatsapp_message ? '?'.http_build_query(['text' => $social->whatsapp_message]) : '') : null,
+    ]);
+    $organization = array_filter([
+        '@type' => 'Organization',
+        '@id' => url('/').'#kurum',
+        'name' => $siteName,
+        'url' => url('/'),
+        'description' => $settings?->meta_description,
+        'logo' => $logo ? url($logo) : null,
+        'telephone' => $phone,
+        'email' => $settings?->email,
+        'sameAs' => array_values(array_filter($socialLinks, fn ($url) => str_starts_with($url, 'https://'))),
+    ]);
+    $structuredData = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            $organization,
+            array_filter([
+                '@type' => trim($__env->yieldContent('schema_type')) ?: 'WebPage',
+                '@id' => $canonical.'#sayfa',
+                'url' => $canonical,
+                'name' => $pageTitle,
+                'description' => $pageDescription,
+                'inLanguage' => 'tr',
+                'publisher' => ['@id' => $organization['@id']],
+                'datePublished' => trim($__env->yieldContent('schema_date')),
+            ]),
+        ],
+    ];
+@endphp
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $pageTitle }}</title>
+    @if ($pageDescription)
+        <meta name="description" content="{{ $pageDescription }}">
+        <meta property="og:description" content="{{ $pageDescription }}">
+    @endif
+    <link rel="canonical" href="{{ $canonical }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:url" content="{{ $canonical }}">
+    <meta property="og:site_name" content="{{ $siteName }}">
+    <meta property="og:type" content="{{ trim($__env->yieldContent('schema_type')) === 'Article' ? 'article' : 'website' }}">
+    @if (filled($settings?->favicon))
+        <link rel="icon" href="{{ $publicDisk->url($settings->favicon) }}">
+    @endif
+    <script type="application/ld+json">{!! json_encode($structuredData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!}</script>
+    <link rel="stylesheet" href="{{ asset('fonts/filament/filament/inter/index.css') }}">
+    @vite('resources/css/corporate.css')
+</head>
+<body class="min-h-screen" @if ($accent) style="--site-action: color-mix(in srgb, #152a20 66%, {{ $accent }})" @endif>
+    <a class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-4 focus:rounded-lg focus:bg-white focus:p-3" href="#icerik">İçeriğe geç</a>
+    <header class="relative z-10 border-b border-line bg-white">
+        <div class="site-shell flex min-h-18 items-center justify-between gap-4 py-3">
+            <a href="/" class="flex min-w-0 items-center gap-3 text-lg font-semibold tracking-tight sm:text-xl">
+                @if ($logo)
+                    <img src="{{ $logo }}" alt="" class="h-10 w-auto max-w-20 object-contain" decoding="async">
+                @endif
+                <span class="break-words">{{ $siteName }}</span>
+            </a>
+            <nav aria-label="Ana menü" class="hidden lg:block">
+                @include('themes.corporate_v2.partials.navigation')
+            </nav>
+            <details class="shrink-0 lg:hidden">
+                <summary class="site-button site-button-outline cursor-pointer list-none">Menü</summary>
+                <nav aria-label="Mobil ana menü" class="absolute inset-x-0 top-full border-b border-line bg-white px-5 py-4 shadow-lg">
+                    @include('themes.corporate_v2.partials.navigation')
+                </nav>
+            </details>
+        </div>
+    </header>
+
+    <main id="icerik">
+        @yield('content')
+    </main>
+
+    <footer class="mt-8 bg-ink text-white">
+        <div class="site-shell grid gap-9 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr] lg:py-16">
+            <div>
+                <a href="/" class="text-2xl font-semibold tracking-tight">{{ $siteName }}</a>
+                @if (filled($settings?->footer_text))
+                    <p class="mt-4 max-w-sm text-sm leading-relaxed text-emerald-50/80">{{ strip_tags($settings->footer_text) }}</p>
+                @endif
+            </div>
+            <div>
+                <h2 class="text-sm font-semibold">İletişim</h2>
+                <address class="mt-3 space-y-2 text-sm not-italic text-emerald-50/80">
+                    @if ($settings?->address)<p>{{ $settings->address }}</p>@endif
+                    @if ($phone)<p><a class="hover:underline" href="tel:{{ $phone }}">{{ $settings->phone }}</a></p>@endif
+                    @if ($settings?->email)<p><a class="break-words hover:underline" href="mailto:{{ $settings->email }}">{{ $settings->email }}</a></p>@endif
+                    <p><a class="hover:underline" href="/iletisim">İletişim formu</a></p>
+                </address>
+            </div>
+            @if ($socialLinks)
+                <nav aria-label="Sosyal medya bağlantıları">
+                    <h2 class="text-sm font-semibold">Bizi takip edin</h2>
+                    <ul class="mt-3 grid gap-2 text-sm text-emerald-50/80">
+                        @foreach ($socialLinks as $label => $link)
+                            <li><a href="{{ $link }}" rel="noopener noreferrer" class="hover:underline">{{ $label }}</a></li>
+                        @endforeach
+                    </ul>
+                </nav>
+            @endif
+        </div>
+        <div class="border-t border-white/15">
+            <div class="site-shell flex flex-wrap justify-between gap-3 py-5 text-xs text-emerald-50/80">
+                <span>© {{ now()->year }} {{ $siteName }}</span>
+                @if (filled(tenant()?->footer_credit_text))<span>{{ strip_tags(tenant()->footer_credit_text) }}</span>@endif
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

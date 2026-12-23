@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\SiteImageController;
+use App\Support\SiteTheme;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 
@@ -23,10 +26,14 @@ Route::middleware([
     InitializeTenancyByDomain::class,
     PreventAccessFromCentralDomains::class,
 ])->group(function () {
+    Route::get('/site-image/{width}.webp', SiteImageController::class)
+        ->whereIn('width', ['480', '960', '1440'])
+        ->middleware('signed')
+        ->name('site.image');
+
     // ANA SAYFA
     Route::get('/', function () {
-        $tenant = tenant();
-        $theme = $tenant->theme ?? 'theme_1';
+        $theme = SiteTheme::resolve(tenant()?->theme);
         
         $services = \App\Models\Service::where('is_active', true)
             ->orderBy('order', 'asc')
@@ -47,8 +54,11 @@ Route::middleware([
             ->orderBy('order', 'asc')
             ->get();
         
-        // Posts (opsiyonel)
-        $posts = \App\Models\Post::where('is_active', true)
+        $hasActivePosts = Schema::hasColumn('posts', 'is_active');
+        $posts = \App\Models\Post::query()
+            ->when($hasActivePosts, fn ($query) => $query->where('is_active', true))
+            ->when($theme === SiteTheme::CORPORATE || ! $hasActivePosts, fn ($query) => $query->where('is_published', true))
+            ->when($theme === SiteTheme::CORPORATE, fn ($query) => $query->limit(3))
             ->orderBy('created_at', 'desc')
             ->get();
         
@@ -57,8 +67,7 @@ Route::middleware([
     
     // SERVİS DETAY
     Route::get('/servis/{slug}', function ($slug) {
-        $tenant = tenant();
-        $theme = $tenant->theme ?? 'theme_1';
+        $theme = SiteTheme::resolve(tenant()?->theme);
         
         $service = \App\Models\Service::where('slug', $slug)
             ->where('is_active', true)
@@ -72,8 +81,7 @@ Route::middleware([
     
     // HİZMETLER LİSTESİ
     Route::get('/hizmetler', function () {
-        $tenant = tenant();
-        $theme = $tenant->theme ?? 'theme_1';
+        $theme = SiteTheme::resolve(tenant()?->theme);
         
         $services = \App\Models\Service::where('is_active', true)
             ->orderBy('order', 'asc')
@@ -90,8 +98,7 @@ Route::middleware([
     })->name('services.index');
 
     Route::get('/foto-galeri', function () {
-        $tenant = tenant();
-        $theme = $tenant->theme ?? 'theme_1';
+        $theme = SiteTheme::resolve(tenant()?->theme);
 
         $albums = \App\Models\Album::where('is_active', true)
             ->orderBy('order', 'asc')
@@ -115,8 +122,7 @@ Route::middleware([
 
     // URUNLER LISTESI
     Route::get('/urunler', function () {
-        $tenant = tenant();
-        $theme = $tenant->theme ?? 'theme_1';
+        $theme = SiteTheme::resolve(tenant()?->theme);
 
         $activeCategorySlug = request('category');
 
@@ -162,8 +168,7 @@ Route::middleware([
 
     // URUN DETAY
     Route::get('/urunler/{slug}', function ($slug) {
-        $tenant = tenant();
-        $theme = $tenant->theme ?? 'theme_1';
+        $theme = SiteTheme::resolve(tenant()?->theme);
 
         $product = \App\Models\Product::query()
             ->where('slug', $slug)
@@ -198,8 +203,7 @@ Route::middleware([
     
     // BLOG LİSTESİ
     Route::get('/blog', function () {
-        $tenant = tenant();
-        $theme = $tenant->theme ?? 'theme_1';
+        $theme = SiteTheme::resolve(tenant()?->theme);
         
         $query = \App\Models\Post::where('is_published', true);
         
@@ -223,8 +227,7 @@ Route::middleware([
     
     // BLOG DETAY
     Route::get('/blog/{slug}', function ($slug) {
-        $tenant = tenant();
-        $theme = $tenant->theme ?? 'theme_1';
+        $theme = SiteTheme::resolve(tenant()?->theme);
         
         $post = \App\Models\Post::where('slug', $slug)
             ->where('is_published', true)
@@ -246,8 +249,7 @@ Route::middleware([
 
     // İLETİŞİM
     Route::get('/iletisim', function () {
-        $tenant = tenant();
-        $theme = $tenant->theme ?? 'theme_1';
+        $theme = SiteTheme::resolve(tenant()?->theme);
         
         $settings = \App\Models\Setting::first();
         $maps = collect();
@@ -301,8 +303,7 @@ Route::middleware([
 
     // ÖZEL SAYFALAR (Menüden bağlanan içerik sayfaları)
     Route::get('/{slug}', function (string $slug) {
-        $tenant = tenant();
-        $theme = $tenant->theme ?? 'theme_1';
+        $theme = SiteTheme::resolve(tenant()?->theme);
 
         if (!\Illuminate\Support\Facades\Schema::hasTable('pages')) {
             abort(404);

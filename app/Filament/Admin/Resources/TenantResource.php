@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\Pages\CreateTenant;
 use App\Filament\Admin\Resources\Pages\EditTenant;
 use App\Filament\Admin\Resources\Pages\ListTenants;
 use App\Models\Tenant;
+use App\Support\SiteTheme;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -139,12 +140,8 @@ class TenantResource extends Resource
                                 ->schema([
                                     Select::make('theme')
                                         ->label('Web Sitesi Teması')
-                                        ->options([
-                                            'theme_1' => '🎨 Modern Kurumsal - (Koyu mavi tonlar, profesyonel)',
-                                            'theme_2' => '🎨 Minimalist Ajans - (Temiz, sade çizgiler)',
-                                            'theme_3' => '🎨 Kreatif Portfolyo - (Renkli, dinamik)',
-                                        ])
-                                        ->default('theme_1')
+                                        ->options(fn (?Tenant $record) => SiteTheme::options($record?->theme))
+                                        ->default(SiteTheme::CORPORATE)
                                         ->required(),
 
                                     Textarea::make('footer_credit_text')
@@ -218,10 +215,9 @@ class TenantResource extends Resource
                 TextColumn::make('theme')
                     ->label('Tema')
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'theme_1' => '🎨 Modern',
-                        'theme_2' => '🎨 Minimal',
-                        'theme_3' => '🎨 Kreatif',
-                        default => $state,
+                        SiteTheme::CORPORATE => 'Modern Kurumsal',
+                        SiteTheme::CLASSIC => 'Klasik Kurumsal',
+                        default => 'Mevcut tema',
                     })
                     ->toggleable(),
 

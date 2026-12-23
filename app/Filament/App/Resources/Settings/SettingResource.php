@@ -139,6 +139,20 @@ class SettingResource extends Resource
 
                         Tab::make('Ana Sayfa')
                             ->schema([
+                                Section::make('Açılış Alanı')
+                                    ->description('Modern Kurumsal temanın başlığını, görselini ve ana bağlantısını düzenleyin.')
+                                    ->collapsible()
+                                    ->schema([
+                                        TextInput::make('hero_title')->label('Ana başlık')->maxLength(255),
+                                        Textarea::make('hero_subtitle')->label('Kısa tanıtım')->rows(3),
+                                        TextInput::make('hero_button_text')->label('Düğme metni')->maxLength(255),
+                                        TextInput::make('hero_button_link')->label('Düğme bağlantısı')->maxLength(255)
+                                            ->helperText('Örnek: /iletisim veya https://ornek.com'),
+                                        FileUpload::make('hero_background')->label('Kapak görseli')
+                                            ->image()->disk('public')->directory('site-hero')->maxSize(8192)
+                                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                            ->columnSpanFull(),
+                                    ])->columns(['md' => 2]),
                                 Section::make('Ana Sayfa Alan Sirasi ve Gorunurluk')
                                     ->description('Slider her zaman 0. siradadir. Asagidaki alanlari surukleyerek siralayip gorunurlugu acip kapatabilirsiniz.')
                                     ->schema([
