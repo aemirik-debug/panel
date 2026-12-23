@@ -46,3 +46,13 @@ export function enableProjectDetails(root, byId) {
         byId('case-modal-services').textContent = record.platform;
     });
 }
+const showcaseAnimations = new WeakMap();
+
+export function animateShowcase(element, direction) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    showcaseAnimations.get(element)?.cancel();
+    showcaseAnimations.set(element, element.animate([
+        { opacity: .62, transform: `translateX(${direction * 14}px) translateY(5px)` },
+        { opacity: 1, transform: 'translate(0)' },
+    ], { duration: 360, easing: 'cubic-bezier(.22, 1, .36, 1)' }));
+}

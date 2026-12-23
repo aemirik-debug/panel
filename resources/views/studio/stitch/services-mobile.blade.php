@@ -178,30 +178,7 @@
 </main>
 
   <!-- Alt Bilgi -->
-  <footer class="border-t border-light-outline-variant bg-light-surface-container-low">
-    <div class="mx-auto max-w-md px-gutter-md py-section-sm flex flex-col gap-gutter-lg">
-      <div class="flex flex-col gap-gutter-sm">
-        <img src="/studio/stitch/moonpik.svg" alt="MoonPik Teknoloji" class="h-7 w-auto self-start" loading="lazy" decoding="async">
-        <p class="font-body text-body-sm text-light-on-surface-variant">
-          Kendi SaaS ve mobil ürünlerini üreten, kurumlara özel yazılım sistemleri geliştiren teknoloji şirketi.
-        </p>
-      </div>
-      <div class="grid grid-cols-2 gap-gutter-lg border-b border-light-outline-variant pb-gutter-lg">
-        <div class="flex flex-col gap-gutter-sm">
-          <span class="font-label text-label-md text-light-on-surface uppercase">Gezinme</span>
-          <a href="/projeler" class="font-body text-body-sm text-light-on-surface-variant">Projeler</a>
-          <a href="/hizmetler" class="font-body text-body-sm text-light-on-surface-variant">Hizmetler</a>
-          <a href="/sektorler" class="font-body text-body-sm text-light-on-surface-variant">Sektörler</a>
-          <a href="/hakkimizda" class="font-body text-body-sm text-light-on-surface-variant">Hakkımızda</a>
-        </div>
-        @include('studio.stitch.footer-contact', ['wideFooter' => false])
-      </div>
-      <div class="flex items-center justify-between gap-gutter-sm">
-        <span class="font-body text-body-sm text-light-on-surface-variant">© {{ now()->year }} MoonPik Teknoloji.</span>
-        <a href="#top" class="font-body text-body-sm text-light-on-surface-variant">Yukarı Dön</a>
-      </div>
-    </div>
-  </footer>
+  @include('studio.stitch.footer')
 
   <!-- Mobil Gezinme Çekmecesi -->
   <dialog id="mobile-mobile-nav-drawer" data-mp-id="mobile-nav-drawer" aria-labelledby="mobile-mobile-nav-title" class="m-0 ml-auto h-full max-h-none w-80 max-w-full border-l border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl text-light-on-surface backdrop:bg-light-on-surface/50">

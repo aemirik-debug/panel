@@ -43,6 +43,10 @@ document.addEventListener('click', (event) => {
 
     event.preventDefault();
     if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    if (link.hash === '#top') {
+        window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+        return;
+    }
     target.scrollIntoView();
     if (target.matches('[tabindex]')) target.focus({ preventScroll: true });
 });

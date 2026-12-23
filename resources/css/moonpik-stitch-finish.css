@@ -1,0 +1,98 @@
+.moonpik-footer {
+    margin-top: auto;
+    border-top: 1px solid #ffffff22;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    color: #e3f3f1;
+    background: radial-gradient(ellipse at 85% 0%, #164b4b, transparent 58%), #00292c;
+}
+
+.moonpik-footer-inner { width: min(100%, 80rem); margin-inline: auto; padding-inline: clamp(1rem, 4vw, 3rem); }
+.moonpik-footer-grid { display: grid; grid-template-columns: 1.25fr .7fr .9fr 1fr; gap: clamp(1.25rem, 4vw, 3rem); padding-block: clamp(2rem, 5vw, 4rem); }
+.moonpik-footer-brand { min-width: 0; }
+.moonpik-footer-brand > a { display: inline-flex; align-items: center; max-width: 100%; padding: .65rem .85rem; background: #fff; border-radius: .55rem; }
+.moonpik-footer-brand img { max-width: 100%; height: auto; }
+.moonpik-footer-brand p { max-width: 27ch; margin-top: 1rem; }
+.moonpik-footer p, .moonpik-footer small, .moonpik-footer-group a { color: #c0d8d6; font-size: .9rem; line-height: 1.55; }
+.moonpik-footer-group { display: flex; min-width: 0; flex-direction: column; align-items: start; gap: .48rem; font-style: normal; overflow-wrap: anywhere; }
+.moonpik-footer-group h2 { margin-bottom: .3rem; font-weight: 650; color: #fff; }
+.moonpik-footer-group a:hover, .moonpik-footer-group a:focus-visible { color: #fff; text-decoration: underline; text-underline-offset: .2em; }
+.moonpik-footer-contact p { max-width: 36ch; }
+.moonpik-footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; border-top: 1px solid #ffffff28; padding-top: 1.2rem; }
+.moonpik-footer-bottom a {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    min-height: 44px;
+    padding: .3rem .38rem .3rem .95rem;
+    border: 1px solid #b0dad77d;
+    border-radius: 999px;
+    color: #f5ffff;
+    background: #ffffff12;
+    box-shadow: 0 4px 16px #00191b4d;
+    font-size: .875rem;
+    font-weight: 650;
+    transition: border-color 200ms, color 200ms, background 200ms, box-shadow 200ms;
+}
+.moonpik-footer-bottom a .material-symbols-outlined {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: #c6faff;
+    color: #034145;
+    transition: transform 200ms, background 200ms;
+}
+.moonpik-footer-bottom a:hover, .moonpik-footer-bottom a:focus-visible { border-color: #f9c5b6; background: #ffffff21; box-shadow: 0 5px 20px #00191b70; }
+.moonpik-footer-bottom a:hover .material-symbols-outlined { transform: translateY(-2px); background: #ffded4; }
+.moonpik-footer :is(a, button):focus-visible { outline: 2px solid #ffcab8; outline-offset: 4px; }
+
+.moonpik-project-stage {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid #b9e3e449;
+    border-radius: 1.15rem;
+    background: radial-gradient(ellipse at 79% 10%, #b76b594f, transparent 48%), radial-gradient(ellipse at 50% 86%, #419a9b62, transparent 75%), #073439;
+    box-shadow: 0 22px 42px #0023265c, inset 0 1px #ffffff18;
+}
+.moonpik-project-window { position: relative; display: grid; height: clamp(16rem, 30vw, 25rem); place-items: center; padding: 1rem; }
+.moonpik-project-window::before { position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(#e6ffff33 1px, transparent 1px); background-size: 19px 19px; mask-image: linear-gradient(135deg, #000, transparent 80%); content: ''; }
+.moonpik-project-window img { max-width: 90%; max-height: 92%; border: 4px solid #154d52; border-radius: .9rem; object-fit: contain; box-shadow: 0 16px 36px #01191da8; transition: opacity 220ms; }
+.moonpik-project-stage[data-project-kind='phone'] img { width: auto; height: 92%; }
+.moonpik-project-stage[data-project-kind='web'] img { width: min(90%, 29rem); height: min(78%, 16rem); padding: 1.75rem; background: #edf6f4; }
+.moonpik-project-window canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; transition: opacity 220ms; }
+.moonpik-project-stage[data-ready] img { opacity: 0; }
+.moonpik-project-stage[data-ready] canvas { opacity: 1; }
+.moonpik-project-stage figcaption { padding: .65rem 1rem; border-top: 1px solid #d8f7f327; color: #c6e6e5; font: .73rem/1.5 'Source Code Pro', monospace; text-align: center; }
+
+[data-mp-root] [role='tab'] { min-width: 0; }
+[data-mp-root] [role='tab']:focus-visible { outline: 2px solid #034145; outline-offset: -3px; border-radius: .35rem; }
+[data-mp-card] { position: relative; }
+[data-mp-card]::after {
+    position: absolute;
+    pointer-events: none;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    background: radial-gradient(ellipse at var(--mp-highlight-x, 50%) var(--mp-highlight-y, 50%), #2a868823, transparent 65%);
+    transition: opacity 200ms;
+    content: '';
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    [data-mp-card]:hover::after { opacity: 1; }
+}
+
+@media (max-width: 850px) {
+    .moonpik-footer-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+@media (max-width: 480px) {
+    .moonpik-footer-brand, .moonpik-footer-contact { grid-column: 1 / -1; }
+    .moonpik-footer-brand p { max-width: 34ch; }
+    .moonpik-project-window { height: 16rem; }
+    .moonpik-project-stage[data-project-kind='phone'] .moonpik-project-window { height: 18.5rem; }
+}

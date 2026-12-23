@@ -1,0 +1,42 @@
+<footer class="moonpik-footer" aria-label="Site alt bilgisi">
+    <div class="moonpik-footer-inner">
+        <div class="moonpik-footer-grid">
+            <div class="moonpik-footer-brand">
+                <a href="/" aria-label="MoonPik Teknoloji ana sayfa">
+                    <img src="{{ $logo ?? '/studio/stitch/moonpik.svg' }}" alt="MoonPik Teknoloji" width="193" height="38" loading="lazy" decoding="async">
+                </a>
+                <p>Web siteleri, mobil uygulamalar ve işletmelere özel yazılımlar geliştiriyoruz.</p>
+            </div>
+
+            <nav class="moonpik-footer-group" aria-label="Alt menü">
+                <h2>Sayfalar</h2>
+                <a href="/hizmetler">Hizmetler</a>
+                <a href="/projeler">Projeler</a>
+                <a href="/sektorler">Sektörler</a>
+                <a href="/hakkimizda">Hakkımızda</a>
+                <a href="/iletisim">İletişim</a>
+            </nav>
+
+            <nav class="moonpik-footer-group" aria-label="Ürünler">
+                <h2>Ürünler</h2>
+                <a href="https://berbergo.com.tr/">BerberGo Beauty</a>
+                <a href="https://store.berbergo.com.tr/">BerberGo Store</a>
+                @if (isset($featureProjects) && $featureProjects->has('moonpik-panel'))
+                    <a href="/projeler/moonpik-panel">MoonPik Web</a>
+                @endif
+            </nav>
+
+            <address class="moonpik-footer-group moonpik-footer-contact">
+                <h2>İletişim</h2>
+                <a href="mailto:{{ $companyEmail }}">{{ $companyEmail }}</a>
+                <a href="tel:{{ $companyPhoneLink }}">{{ $companyPhone }}</a>
+                <p>{{ $companyAddress }}</p>
+            </address>
+        </div>
+
+        <div class="moonpik-footer-bottom">
+            <small>© {{ now()->year }} MoonPik Teknoloji</small>
+            <a href="#top"><span>Yukarı dön</span><span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span></a>
+        </div>
+    </div>
+</footer>

@@ -210,66 +210,8 @@
             </div>
 
             <!-- Sağ: Amiral Gemisi Akıllı Telefon Çerçevesi + Salon Komuta Kartı -->
-            <div class="lg:col-span-7">
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-gutter-lg items-center">
-                <!-- Sol Katman: Salon Komuta & Performans Kartı -->
-                <div class="sm:col-span-6 order-2 sm:order-1 flex flex-col gap-gutter-sm rounded-xl border border-light-on-primary/20 bg-light-surface-container-lowest p-gutter-md text-light-on-surface">
-                  <div class="flex items-center justify-between border-b border-light-outline-variant pb-2">
-                    <span class="font-label text-label-sm text-moonpik-teal uppercase">İŞLETME PANELİ ÖZETİ</span>
-                    <span class="rounded-full bg-light-secondary-container px-2.5 py-0.5 font-label text-label-sm text-light-on-secondary-container">Canlı</span>
-                  </div>
-                  <div class="relative overflow-hidden rounded-lg">
-                    <img src="/studio/salon.webp" alt="BerberGo Beauty salon stüdyosu" class="h-28 w-full object-cover" loading="lazy" decoding="async">
-                    <div class="absolute inset-x-0 bottom-0 bg-moonpik-teal/95 px-3 py-1.5 text-light-on-primary flex items-baseline justify-between">
-                      <span class="font-label text-label-sm">ÖRNEK İŞLETME PANELİ</span>
-                      <span class="font-headline text-title-lg tabular-nums">Gelir ve gider</span>
-                    </div>
-                  </div>
-                  <div class="flex flex-col gap-2">
-                    <div class="flex items-center justify-between rounded-lg border border-light-outline-variant bg-light-surface p-2">
-                      <div>
-                        <span class="font-body text-label-lg text-light-on-surface block">Örnek müşteri</span>
-                        <span class="font-label text-label-sm text-light-on-surface-variant">Lazer Paket · 4 / 8 Kalan Seans</span>
-                      </div>
-                      <span class="font-label text-label-sm text-moonpik-teal tabular-nums">14:30</span>
-                    </div>
-                    <div class="flex items-center justify-between rounded-lg border border-light-outline-variant bg-light-surface p-2">
-                      <div>
-                        <span class="font-body text-label-lg text-light-on-surface block">Keşfet &amp; Kampanya</span>
-                        <span class="font-label text-label-sm text-light-on-surface-variant">Hikâye yayında · 10 bekleyen işlem</span>
-                      </div>
-                      <span class="material-symbols-outlined text-title-lg text-moonpik-coral-dark" aria-hidden="true">campaign</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Sağ Katman: Gerçek Uygulama Ekran Görüntülü Akıllı Telefon -->
-                <div class="sm:col-span-6 order-1 sm:order-2 relative flex justify-center py-1">
-                  <div class="device-spotlight-halo pointer-events-none absolute -inset-3 rounded-full" aria-hidden="true"></div>
-                  <div class="relative w-52 sm:w-56 rounded-xl border-4 border-light-on-surface bg-light-on-surface p-1.5">
-                    <div class="overflow-hidden rounded-lg bg-light-surface-container-lowest">
-                      <!-- Temiz Üst Telefon Durum Çubuğu -->
-                      <div class="flex items-center justify-between bg-light-surface-container-lowest px-2.5 py-1 border-b border-light-outline-variant/40">
-                        <span class="font-label text-label-sm text-light-on-surface tabular-nums">09:41</span>
-                        <div class="h-2.5 w-12 rounded-full bg-light-on-surface" aria-hidden="true"></div>
-                        <div class="flex items-center gap-0.5 text-light-on-surface">
-                          <span class="material-symbols-outlined text-label-md" aria-hidden="true">signal_cellular_alt</span>
-                          <span class="material-symbols-outlined text-label-md" aria-hidden="true">wifi</span>
-                          <span class="material-symbols-outlined text-label-md" aria-hidden="true">battery_full</span>
-                        </div>
-                      </div>
-                      <!-- Kırpılmış ve Hikâyeleri Flu Hale Getirilmiş Gerçek BerberGo Beauty Ekran Görüntüsü -->
-                      <div class="aspect-[9/18] w-full overflow-hidden bg-light-surface-container-lowest">
-                        <img src="/studio/stitch/beauty-app.png" alt="BerberGo Beauty İşletme Paneli mobil uygulama ekranı" class="h-full w-full object-cover object-center" loading="lazy" decoding="async">
-                      </div>
-                      <!-- Temiz Alt Home Göstergesi -->
-                      <div class="flex items-center justify-center bg-light-surface-container-lowest py-1">
-                        <div class="h-1 w-16 rounded-full bg-light-on-surface/25" aria-hidden="true"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+            <div class="lg:col-span-7 min-w-0">
+              @include('studio.stitch.project-stage', ['kind' => 'phone', 'art' => '/studio/stitch/beauty-app.png', 'alt' => 'BerberGo Beauty işletme paneli ekranı', 'caption' => 'BerberGo Beauty uygulamasından'])
             </div>
           </div>
 
@@ -320,52 +262,8 @@
               </div>
             </div>
 
-            <div class="lg:col-span-7">
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center">
-                <!-- Sol Katman: B2B Tedarik & Premium Baremi Kartı -->
-                <div class="sm:col-span-6 order-2 sm:order-1 flex flex-col gap-gutter-sm rounded-xl border border-light-on-primary/20 bg-light-surface-container-lowest p-gutter-md text-light-on-surface">
-                  <div class="flex items-center justify-between border-b border-light-outline-variant pb-2">
-                    <span class="font-label text-label-sm text-moonpik-teal uppercase">B2B TEDARİK ALTYAPISI</span>
-                    <span class="rounded-full bg-moonpik-coral-soft px-2.5 py-0.5 font-label text-label-sm text-moonpik-coral-dark">Esnafa Özel</span>
-                  </div>
-                  <img src="/studio/pazaryeri.webp" alt="BerberGo Store profesyonel bakım ürünleri" class="h-28 w-full rounded-lg object-cover" loading="lazy" decoding="async">
-                  <div class="rounded-lg bg-moonpik-coral-soft p-2.5 border border-moonpik-coral/30">
-                    <span class="font-label text-label-sm text-moonpik-coral-dark block">PREMİUM ÜYE BAREMİ</span>
-                    <span class="font-body text-label-lg text-light-on-surface">Premium Üyelere Özel Fiyatlar</span>
-                  </div>
-                  <div class="flex items-center justify-between rounded-lg border border-light-outline-variant bg-light-surface p-2">
-                    <span class="font-body text-body-sm text-light-on-surface">Aynı Gün Kargo &amp; E-Fatura</span>
-                    <span class="font-label text-label-sm text-moonpik-teal tabular-nums">İlk Görüşme</span>
-                  </div>
-                </div>
-
-                <!-- Sağ Katman: Gerçek BerberGo Store Ekran Görüntülü Akıllı Telefon -->
-                <div class="sm:col-span-6 order-1 sm:order-2 relative flex justify-center py-1">
-                  <div class="device-spotlight-halo pointer-events-none absolute -inset-3 rounded-full" aria-hidden="true"></div>
-                  <div class="relative w-52 sm:w-56 rounded-xl border-4 border-light-on-surface bg-light-on-surface p-1.5">
-                    <div class="overflow-hidden rounded-lg bg-light-surface-container-lowest">
-                      <!-- Temiz Üst Telefon Durum Çubuğu -->
-                      <div class="flex items-center justify-between bg-light-surface-container-lowest px-2.5 py-1 border-b border-light-outline-variant/40">
-                        <span class="font-label text-label-sm text-light-on-surface tabular-nums">09:41</span>
-                        <div class="h-2.5 w-12 rounded-full bg-light-on-surface" aria-hidden="true"></div>
-                        <div class="flex items-center gap-0.5 text-light-on-surface">
-                          <span class="material-symbols-outlined text-label-md" aria-hidden="true">signal_cellular_alt</span>
-                          <span class="material-symbols-outlined text-label-md" aria-hidden="true">wifi</span>
-                          <span class="material-symbols-outlined text-label-md" aria-hidden="true">battery_full</span>
-                        </div>
-                      </div>
-                      <!-- Kırpılmış Gerçek BerberGo Store Ekran Görüntüsü -->
-                      <div class="aspect-[9/18] w-full overflow-hidden bg-light-surface-container-lowest">
-                        <img src="/studio/stitch/store-app.png" alt="BerberGo Store mobil mağaza ana sayfası" class="h-full w-full object-cover object-center" loading="lazy" decoding="async">
-                      </div>
-                      <!-- Temiz Alt Home Göstergesi -->
-                      <div class="flex items-center justify-center bg-light-surface-container-lowest py-1">
-                        <div class="h-1 w-16 rounded-full bg-light-on-surface/25" aria-hidden="true"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+            <div class="lg:col-span-7 min-w-0">
+              @include('studio.stitch.project-stage', ['kind' => 'phone', 'art' => '/studio/stitch/store-app.png', 'alt' => 'BerberGo Store mobil mağaza ekranı', 'caption' => 'BerberGo Store uygulamasından'])
             </div>
           </div>
 
@@ -413,42 +311,8 @@
               </div>
             </div>
 
-            <div class="lg:col-span-7 relative">
-              <div class="device-spotlight-halo pointer-events-none absolute -inset-4 rounded-xl" aria-hidden="true"></div>
-              <div class="relative rounded-xl border-2 border-light-on-primary/30 bg-light-surface-container-lowest overflow-hidden text-light-on-surface">
-                <!-- Tarayıcı Pencere Çerçevesi -->
-                <div class="flex items-center justify-between border-b border-light-outline-variant bg-light-surface-container-low px-gutter-md py-2">
-                  <div class="flex items-center gap-1.5">
-                    <span class="h-2.5 w-2.5 rounded-full bg-moonpik-coral"></span>
-                    <span class="h-2.5 w-2.5 rounded-full bg-light-outline-variant"></span>
-                    <span class="h-2.5 w-2.5 rounded-full bg-moonpik-teal"></span>
-                  </div>
-                  <div class="rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-3 py-0.5 font-label text-label-sm text-light-on-surface-variant">
-                    kontrol.moonpik.com
-                  </div>
-                  <span class="rounded-full bg-light-secondary-container px-2.5 py-0.5 font-label text-label-sm text-light-on-secondary-container tabular-nums">18 Aktif Portal</span>
-                </div>
-                <div class="p-gutter-md">
-                  <img src="/studio/crm.webp" alt="MoonPik Web çok kiracılı SaaS mimarisi" class="h-36 w-full rounded-lg object-cover mb-3" loading="lazy" decoding="async">
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <div class="rounded-lg border border-light-outline-variant bg-light-surface p-2.5">
-                      <p class="font-body text-body-sm font-semibold text-light-on-surface">adamdansakademi.com</p>
-                      <span class="font-label text-label-sm text-light-on-surface-variant block mt-0.5">Dans Okulu · SSL Aktif</span>
-                      <span class="mt-2 inline-block rounded-full bg-light-secondary-container px-2 py-0.5 font-label text-label-sm text-light-on-secondary-container tabular-nums">99.9%</span>
-                    </div>
-                    <div class="rounded-lg border border-light-outline-variant bg-light-surface p-2.5">
-                      <p class="font-body text-body-sm font-semibold text-light-on-surface">kentemlakportali.com</p>
-                      <span class="font-label text-label-sm text-light-on-surface-variant block mt-0.5">Emlak · 142 İlan</span>
-                      <span class="mt-2 inline-block rounded-full bg-light-secondary-container px-2 py-0.5 font-label text-label-sm text-light-on-secondary-container">Yayında</span>
-                    </div>
-                    <div class="rounded-lg border border-light-outline-variant bg-light-surface p-2.5">
-                      <p class="font-body text-body-sm font-semibold text-light-on-surface">kuzeyhaberajansi.com</p>
-                      <span class="font-label text-label-sm text-light-on-surface-variant block mt-0.5">Haber · 6 Editör</span>
-                      <span class="mt-2 inline-block rounded-full bg-moonpik-coral-soft px-2 py-0.5 font-label text-label-sm text-moonpik-coral-dark">Güncel</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+            <div class="lg:col-span-7 min-w-0">
+              @include('studio.stitch.project-stage', ['kind' => 'web', 'art' => '/studio/stitch/moonpik.svg', 'alt' => 'MoonPik Teknoloji logosu', 'caption' => 'MoonPik Web Yönetim Sistemi'])
             </div>
           </div>
 
@@ -496,30 +360,8 @@
               </div>
             </div>
 
-            <div class="lg:col-span-7 relative">
-              <div class="device-spotlight-halo pointer-events-none absolute -inset-4 rounded-xl" aria-hidden="true"></div>
-              <div class="relative rounded-xl border-2 border-light-on-primary/30 bg-light-surface-container-lowest overflow-hidden text-light-on-surface">
-                <div class="flex items-center justify-between border-b border-light-outline-variant bg-light-surface-container-low px-gutter-md py-2">
-                  <div class="flex items-center gap-2">
-                    <img src="/studio/stitch/istanbul-berberler-odasi.png" alt="İEBO" class="h-6 w-auto object-contain" loading="lazy" decoding="async">
-                    <span class="font-label text-label-sm text-moonpik-teal font-semibold">Kurumsal Portal &amp; Üye Uygulaması</span>
-                  </div>
-                  <span class="rounded-full bg-moonpik-coral-soft px-2.5 py-0.5 font-label text-label-sm text-moonpik-coral-dark">Geliştirme aşamasında</span>
-                </div>
-                <div class="p-gutter-md">
-                  <img src="/studio/haber.webp" alt="İstanbul Erkek Berberleri Odası kurumsal portal" class="h-36 w-full rounded-lg object-cover mb-3" loading="lazy" decoding="async">
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div class="rounded-lg border border-light-outline-variant bg-light-surface p-2.5">
-                      <span class="font-label text-label-sm text-moonpik-coral-dark block">RESMİ DUYURULAR</span>
-                      <p class="font-body text-body-sm font-semibold text-light-on-surface mt-0.5">Tarife, Mevzuat ve Eğitim Bildirimleri</p>
-                    </div>
-                    <div class="rounded-lg border border-light-outline-variant bg-light-surface p-2.5">
-                      <span class="font-label text-label-sm text-moonpik-teal block">DİJİTAL HİZMETLER</span>
-                      <p class="font-body text-body-sm font-semibold text-light-on-surface mt-0.5">Üyeye Doğrudan Mobil Erişim</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+            <div class="lg:col-span-7 min-w-0">
+              @include('studio.stitch.project-stage', ['kind' => 'web', 'art' => '/studio/stitch/istanbul-berberler-odasi.png', 'alt' => 'İstanbul Erkek Berberleri Odası logosu', 'caption' => 'Kurumsal web ve mobil uygulama'])
             </div>
           </div>
         </div>
@@ -1041,40 +883,7 @@
   </main>
 
   <!-- Alt Bilgi (Footer) -->
-  <footer class="border-t border-light-outline-variant bg-light-surface-container-low">
-    <div class="mx-auto max-w-7xl px-page-margin py-section-sm">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl pb-section-sm border-b border-light-outline-variant">
-        <div class="md:col-span-5 flex flex-col gap-gutter-md">
-          <img src="/studio/stitch/moonpik.svg" alt="MoonPik Teknoloji" class="h-10 w-auto self-start" loading="lazy" decoding="async">
-          <p class="font-body text-body-md text-light-on-surface-variant max-w-sm" data-design-text-token="body-md">
-            Kendi SaaS ve mobil ürünlerini üreten, kurumlara ve işletmelere özel yazılım sistemleri geliştiren teknoloji şirketi.
-          </p>
-        </div>
-
-        <div class="md:col-span-2 flex flex-col gap-gutter-sm">
-          <span class="font-label text-label-md text-light-on-surface uppercase" data-design-text-token="label-md">Gezinme</span>
-          <a href="{{ $showProjectLinks ? '#projeler' : '/projeler' }}" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">Projeler</a>
-          <a href="{{ $sections->contains('services') ? '#hizmetler' : '/hizmetler' }}" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">Hizmetler</a>
-          <a href="#sektorler" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">Sektörler</a>
-          <a href="/hakkimizda" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">Hakkımızda</a>
-        </div>
-
-        <div class="md:col-span-2 flex flex-col gap-gutter-sm">
-          <span class="font-label text-label-md text-light-on-surface uppercase" data-design-text-token="label-md">Ürünler</span>
-          <a href="https://berbergo.com.tr" target="_blank" rel="noopener noreferrer" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">BerberGo Beauty</a>
-          <a href="https://store.berbergo.com.tr" target="_blank" rel="noopener noreferrer" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">BerberGo Store</a>
-          <a href="{{ $showProjectLinks ? '#projeler' : '/projeler' }}" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">MoonPik Web</a>
-        </div>
-
-        @include('studio.stitch.footer-contact', ['wideFooter' => true])
-      </div>
-
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md pt-gutter-lg">
-        <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">© {{ now()->year }} MoonPik Teknoloji. Tüm hakları saklıdır.</span>
-        <a href="#top" class="font-body text-body-sm text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-sm">Yukarı Dön</a>
-      </div>
-    </div>
-  </footer>
+  @include('studio.stitch.footer')
 
   <!-- Proje Detayı Detay Modalı (Genişletilebilir İç Sayfa Önizlemesi) -->
   <dialog id="case-detail-modal" data-mp-id="case-detail-modal" aria-labelledby="case-modal-title" class="w-full max-w-2xl rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-0 text-light-on-surface backdrop:bg-light-on-surface/50">

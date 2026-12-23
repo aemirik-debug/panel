@@ -24,9 +24,7 @@ class MoonPikSiteController extends Controller
 
         $settings ??= Setting::first();
 
-        if (in_array($page, ['projects', 'home'], true)) {
-            $data['featureProjects'] = MoonPikStudio::projects()->toBase()->keyBy('slug');
-        }
+        $data['featureProjects'] = MoonPikStudio::projects()->toBase()->keyBy('slug');
 
         if ($page === 'services') {
             $data['offers'] ??= MoonPikStudio::items(Service::where('is_active', true)->orderBy('order')->get(), Service::class);

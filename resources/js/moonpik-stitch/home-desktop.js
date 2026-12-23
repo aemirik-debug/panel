@@ -1,12 +1,13 @@
-import { enableProjectDetails, featuredSlugs, projectRecords } from './interactions';
+import { animateShowcase, enableProjectDetails, featuredSlugs, projectRecords } from './interactions';
 
 export default function init(root, byId, listen) {
-    let currentHeroIndex = 0;
+    let currentHeroIndex = null;
     const records = projectRecords(root);
     const tabs = [...root.querySelectorAll('[data-hero-tab]')];
     const visible = tabs.map(tab => Number(tab.dataset.heroTab));
 
         function selectHeroProject(index) {
+          const previous = currentHeroIndex;
           currentHeroIndex = index;
           const counterEl = byId('hero-slide-counter');
           if (counterEl) {
@@ -14,6 +15,7 @@ export default function init(root, byId, listen) {
           }
           root.querySelectorAll('[data-hero-panel]').forEach((panel, idx) => {
             panel.hidden = idx !== index;
+            if (idx === index && previous !== null && previous !== index) animateShowcase(panel, Math.sign(index - previous));
           });
           tabs.forEach((tab) => {
             const idx = Number(tab.dataset.heroTab);

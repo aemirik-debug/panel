@@ -430,40 +430,7 @@
 </main>
 
   <!-- Alt Bilgi (Ana Sayfa ve Hizmet Detay ile Birebir Uyumlu) -->
-  <footer class="border-t border-light-outline-variant bg-light-surface-container-low">
-    <div class="mx-auto max-w-7xl px-page-margin py-section-sm">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl pb-section-sm border-b border-light-outline-variant">
-        <div class="md:col-span-5 flex flex-col gap-gutter-md">
-          <img src="/studio/stitch/moonpik.svg" alt="MoonPik Teknoloji" class="h-10 w-auto self-start" loading="lazy" decoding="async">
-          <p class="font-body text-body-sm text-light-on-surface-variant max-w-sm text-pretty" data-design-text-token="body-sm">
-            Kendi SaaS ve mobil ürünlerini üreten, kurumlara ve işletmelere özel yazılım sistemleri geliştiren teknoloji şirketi.
-          </p>
-        </div>
-
-        <div class="md:col-span-2 flex flex-col gap-gutter-sm">
-          <span class="font-label text-label-md text-light-on-surface uppercase" data-design-text-token="label-md">Gezinme</span>
-          <a href="#vaka-vitrini" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">Projeler</a>
-          <a href="/hizmetler" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">Hizmetler</a>
-          <a href="/sektorler" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">Sektörler</a>
-          <a href="/#surec" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">Süreç</a>
-        </div>
-
-        <div class="md:col-span-2 flex flex-col gap-gutter-sm">
-          <span class="font-label text-label-md text-light-on-surface uppercase" data-design-text-token="label-md">Ürünler</span>
-          <a href="https://berbergo.com.tr" target="_blank" rel="noopener noreferrer" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">BerberGo Beauty</a>
-          <a href="https://store.berbergo.com.tr" target="_blank" rel="noopener noreferrer" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">BerberGo Store</a>
-          <a href="#vaka-vitrini" data-mp-action="action-4" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">MoonPik Web</a>
-        </div>
-
-        @include('studio.stitch.footer-contact', ['wideFooter' => true])
-      </div>
-
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md pt-gutter-lg">
-        <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">© {{ now()->year }} MoonPik Teknoloji. Tüm hakları saklıdır.</span>
-        <a href="#top" class="font-body text-body-sm text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-sm">Yukarı Dön</a>
-      </div>
-    </div>
-  </footer>
+  @include('studio.stitch.footer')
 
   <!-- Mobil Gezinme Çekmecesi -->
   <dialog id="mobile-nav-drawer" data-mp-id="mobile-nav-drawer" aria-labelledby="mobile-nav-title" class="m-0 ml-auto h-full max-h-none w-80 max-w-full border-l border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl text-light-on-surface backdrop:bg-light-on-surface/50">

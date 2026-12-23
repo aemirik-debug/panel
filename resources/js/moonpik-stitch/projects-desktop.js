@@ -114,55 +114,9 @@ export default function init(root, byId, listen) {
             link: '',
             linkText: '',
             mockup: `
-              <div class="relative w-full max-w-md py-1">
-                <div class="device-spotlight-halo pointer-events-none absolute -inset-3 rounded-full" aria-hidden="true"></div>
-                <div class="relative w-full rounded-xl border border-light-on-primary/25 bg-light-surface-container-lowest text-light-on-surface overflow-hidden">
-                  <div class="flex items-center justify-between border-b border-light-outline-variant bg-light-surface-container-low px-gutter-md py-2.5">
-                    <div class="flex items-center gap-1.5">
-                      <span class="h-2.5 w-2.5 rounded-full bg-moonpik-coral" aria-hidden="true"></span>
-                      <span class="h-2.5 w-2.5 rounded-full bg-light-outline" aria-hidden="true"></span>
-                      <span class="h-2.5 w-2.5 rounded-full bg-moonpik-teal" aria-hidden="true"></span>
-                    </div>
-                    <span class="font-label text-label-sm text-light-on-surface-variant">panel.moonpikweb.com</span>
-                    <img src="/studio/stitch/moonpik.svg" alt="MoonPik" class="h-4 w-auto object-contain">
-                  </div>
-                  <div class="relative h-28 w-full overflow-hidden border-b border-light-outline-variant">
-                    <img src="/studio/crm.webp" alt="MoonPik Web çok kiracılı SaaS yönetim ekranı" class="h-full w-full object-cover">
-                    <div class="absolute inset-0 bg-moonpik-teal/65 flex items-end p-gutter-md">
-                      <span class="font-body text-label-lg text-light-on-primary">Merkezi SaaS Kontrol Konsolu · 28 Aktif Site</span>
-                    </div>
-                  </div>
-                  <div class="p-gutter-md flex flex-col gap-gutter-sm">
-                    <div class="grid grid-cols-3 gap-gutter-xs">
-                      <div class="rounded-lg border border-light-outline-variant bg-light-surface p-2.5">
-                        <span class="font-label text-label-sm text-light-on-surface-variant block">Aktif Site</span>
-                        <span class="font-display text-title-lg text-moonpik-teal tabular-nums">28</span>
-                      </div>
-                      <div class="rounded-lg border border-light-outline-variant bg-light-surface p-2.5">
-                        <span class="font-label text-label-sm text-light-on-surface-variant block">SSL Durumu</span>
-                        <span class="font-display text-title-lg text-moonpik-teal tabular-nums">Ayrı</span>
-                      </div>
-                      <div class="rounded-lg border border-light-outline-variant bg-light-surface p-2.5">
-                        <span class="font-label text-label-sm text-light-on-surface-variant block">Kurulum</span>
-                        <span class="font-display text-title-lg text-moonpik-coral-dark tabular-nums">1 Gün</span>
-                      </div>
-                    </div>
-                    <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-sm flex items-center justify-between">
-                      <div>
-                        <span class="font-body text-label-lg text-light-on-surface block">anadoluhaber.com.tr</span>
-                        <span class="font-label text-label-sm text-light-on-surface-variant">Haber Paketi · Editör Paneli Aktif</span>
-                      </div>
-                      <span class="rounded-full bg-light-secondary-container px-2.5 py-0.5 font-label text-label-sm text-light-on-secondary-container">Yayında</span>
-                    </div>
-                    <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-sm flex items-center justify-between">
-                      <div>
-                        <span class="font-body text-label-lg text-light-on-surface block">ritimdansakademi.com</span>
-                        <span class="font-label text-label-sm text-light-on-surface-variant">Dans Okulu Paketi · Seans Takibi</span>
-                      </div>
-                      <span class="rounded-full bg-light-secondary-container px-2.5 py-0.5 font-label text-label-sm text-light-on-secondary-container">Yayında</span>
-                    </div>
-                  </div>
-                </div>
+              <div class="flex w-full max-w-md flex-col items-center gap-gutter-md rounded-xl border border-light-on-primary/25 bg-light-surface-container-lowest p-gutter-xl text-center text-light-on-surface">
+                <img src="/studio/stitch/moonpik.svg" alt="MoonPik Web logosu" class="h-24 w-full max-w-60 object-contain">
+                <p class="font-body text-body-md text-light-on-surface-variant">Merkezi site yönetimi ve müşteriye özel içerik paneli</p>
               </div>
             `,
             pillars: [
@@ -186,45 +140,9 @@ export default function init(root, byId, listen) {
             link: '',
             linkText: '',
             mockup: `
-              <div class="relative w-full max-w-md py-1">
-                <div class="device-spotlight-halo pointer-events-none absolute -inset-3 rounded-full" aria-hidden="true"></div>
-                <div class="relative w-full rounded-xl border border-light-on-primary/25 bg-light-surface-container-lowest text-light-on-surface overflow-hidden">
-                  <div class="flex items-center justify-between border-b border-light-outline-variant bg-moonpik-teal px-gutter-md py-2.5 text-light-on-primary">
-                    <div class="flex items-center gap-2">
-                      <div class="flex h-6 w-7 items-center justify-center rounded bg-light-surface-container-lowest p-0.5">
-                        <img src="/studio/stitch/istanbul-berberler-odasi.png" alt="İEBO" class="h-full w-full object-contain">
-                      </div>
-                      <span class="font-label text-label-sm">İEBO Dijital Portal</span>
-                    </div>
-                    <span class="rounded-full bg-moonpik-coral-soft px-2.5 py-0.5 font-label text-label-sm text-moonpik-coral-dark">Geliştirme aşamasında</span>
-                  </div>
-                  <div class="relative h-28 w-full overflow-hidden border-b border-light-outline-variant">
-                    <img src="/studio/haber.webp" alt="İstanbul Berberler Odası kurumsal portal görseli" class="h-full w-full object-cover">
-                    <div class="absolute inset-0 bg-moonpik-teal/65 flex items-end p-gutter-md">
-                      <span class="font-body text-label-lg text-light-on-primary">1921’den Bugüne Dijital Üye Ekosistemi</span>
-                    </div>
-                  </div>
-                  <div class="p-gutter-md flex flex-col gap-gutter-sm">
-                    <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-sm">
-                      <span class="font-label text-label-sm text-moonpik-coral-dark uppercase block">ÜYE HİZMETLERİ &amp; DUYURU</span>
-                      <span class="font-body text-title-lg text-light-on-surface">Resmi Tarife, Mevzuat ve Eğitim Bildirimleri</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-gutter-xs">
-                      <div class="rounded-lg border border-light-outline-variant bg-light-surface p-gutter-sm">
-                        <span class="font-label text-label-sm text-light-on-surface-variant block">Kurumsal Web</span>
-                        <span class="font-body text-label-lg text-moonpik-teal">Duyuru &amp; Arşiv</span>
-                      </div>
-                      <div class="rounded-lg border border-light-outline-variant bg-light-surface p-gutter-sm">
-                        <span class="font-label text-label-sm text-light-on-surface-variant block">Mobil Uygulama</span>
-                        <span class="font-body text-label-lg text-moonpik-teal">Üyeye Anlık Bildirim</span>
-                      </div>
-                    </div>
-                    <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-sm flex items-center justify-between">
-                      <span class="font-body text-body-sm text-light-on-surface-variant">Oda Yönetim Paneli · Yetkili Yayın Akışı</span>
-                      <span class="material-symbols-outlined text-moonpik-teal" aria-hidden="true">shield_person</span>
-                    </div>
-                  </div>
-                </div>
+              <div class="flex w-full max-w-md flex-col items-center gap-gutter-md rounded-xl border border-light-on-primary/25 bg-light-surface-container-lowest p-gutter-xl text-center text-light-on-surface">
+                <img src="/studio/stitch/istanbul-berberler-odasi.png" alt="İstanbul Erkek Berberleri Odası logosu" class="h-24 w-full max-w-60 object-contain">
+                <p class="font-body text-body-md text-light-on-surface-variant">Kurumsal web ve mobil uygulama · Geliştirme aşamasında</p>
               </div>
             `,
             pillars: [

@@ -1,7 +1,9 @@
-import { featuredSlugs, projectRecords } from './interactions';
+import { animateShowcase, featuredSlugs, projectRecords } from './interactions';
 
 export default function init(root, byId, listen) {
     const records = projectRecords(root);
+    const stage = root.querySelector('[data-project-scene]');
+    let previousIndex = null;
     const mobileSlides = [
           {
             logo: '/studio/brand-berbergo-beauty.png',
@@ -32,10 +34,10 @@ export default function init(root, byId, listen) {
             badge: 'ÇOK KİRACILI SAAS',
             title: 'Sektörlere Özel Hazır Web ve Kurumsal Portal Çekirdeği',
             desc: 'Farklı sektörler için özel alan adlı siteler ve ayrı müşteri panelleri sunan merkezi altyapı.',
-            img: '/studio/crm.webp',
+            img: '/studio/stitch/moonpik.svg',
             isPhone: false,
-            stat1Val: 'Günler',
-            stat1Lbl: 'İçinde Yayın',
+            stat1Val: 'Özel',
+            stat1Lbl: 'Alan Adı',
             stat2Val: 'Merkezi',
             stat2Lbl: 'Site Yönetimi'
           },
@@ -44,12 +46,12 @@ export default function init(root, byId, listen) {
             badge: 'GELİŞTİRME AŞAMASINDA',
             title: 'İstanbul Erkek Berberleri Odası web sitesi ve mobil uygulamaları',
             desc: 'Kurumsal bilgiler, duyurular ve üyeye yönelik dijital hizmetler için geliştirme sürüyor.',
-            img: '/studio/haber.webp',
+            img: '/studio/stitch/istanbul-berberler-odasi.png',
             isPhone: false,
             stat1Val: 'Anlık',
             stat1Lbl: 'Üye Bildirimi',
-            stat2Val: '1921',
-            stat2Lbl: 'Kurumsal Miras'
+            stat2Val: 'Web + Mobil',
+            stat2Lbl: 'Kurumsal Erişim'
           }
         ];
 
@@ -63,19 +65,12 @@ export default function init(root, byId, listen) {
           byId('m-slide-badge').textContent = s.badge;
           byId('m-slide-title').textContent = s.title;
           byId('m-slide-desc').textContent = project.summary || s.desc;
-          const imgEl = byId('m-slide-img');
-          imgEl.src = s.img;
-          imgEl.alt = project.title;
-          const wrap = byId('m-slide-phone-wrap');
-          if (s.isPhone) {
-            wrap.className = 'mx-auto w-52 overflow-hidden rounded-xl border border-light-on-primary-container/25 bg-light-surface-container-lowest p-1.5';
-            imgEl.parentElement.className = 'aspect-[9/18] w-full overflow-hidden rounded-lg bg-light-surface';
-            imgEl.className = 'h-full w-full object-cover object-center scale-105';
-          } else {
-            wrap.className = 'w-full overflow-hidden rounded-xl border border-light-on-primary-container/25 bg-light-surface-container-lowest p-1.5';
-            imgEl.parentElement.className = 'aspect-[16/10] w-full overflow-hidden rounded-lg bg-light-surface';
-            imgEl.className = 'h-full w-full object-cover';
-          }
+          stage.dataset.projectKind = s.isPhone ? 'phone' : 'web';
+          stage.querySelector('[data-project-art]').src = s.img;
+          stage.querySelector('[data-project-art]').alt = project.title;
+          stage.querySelector('figcaption').textContent = s.isPhone ? `${project.title} uygulamasından` : project.title;
+          if (previousIndex !== null && previousIndex !== idx) animateShowcase(stage, Math.sign(idx - previousIndex));
+          previousIndex = idx;
           byId('m-slide-stat1-val').textContent = s.stat1Val;
           byId('m-slide-stat1-lbl').textContent = s.stat1Lbl;
           byId('m-slide-stat2-val').textContent = s.stat2Val;
