@@ -40,7 +40,7 @@
         </div>
     </section>
 
-    @if ($style === 'catalog' && $primary)
+    @if (in_array($style, ['catalog', 'teknoform-sanayi'], true) && $primary)
         <div class="sector-wrap sector-catalog-launch">
             <form class="sector-filters" action="{{ strtok($primary['url'], '?') }}" method="get">
                 @if ($language === 'en')<input type="hidden" name="dil" value="en">@endif
@@ -54,6 +54,14 @@
         </div>
     @endif
 
+    @if ($style === 'anadolu-odasi' && $navigation)
+        <nav class="sector-wrap sector-stitch-shortcuts" aria-label="{{ SectorPortal::text('menu') }}">
+            @foreach (array_intersect_key($navigation, array_flip(['bulletins', 'documents', 'events_program', 'member_updates'])) as $link)
+                <a href="{{ $link['url'] }}">{{ $link['label'] }} <span aria-hidden="true">↗</span></a>
+            @endforeach
+        </nav>
+    @endif
+
     <div class="sector-wrap sector-home-content">
         @foreach ($groups as $module => $records)
             @continue($records->isEmpty())
@@ -62,7 +70,9 @@
                     <h2 id="section-{{ $module }}">{{ $navigation[$module]['label'] }}</h2>
                     <a href="{{ $navigation[$module]['url'] }}">{{ SectorPortal::text('view_all') }} <span aria-hidden="true">↗</span></a>
                 </div>
-                @if ($module === 'news' && ($feature = $headline ?? $records->first()))
+                @if ($stitch && $module === 'faq')
+                    @include('themes.sector.faq', ['faq' => $records])
+                @elseif ($module === 'news' && ($feature = $headline ?? $records->first()))
                     <div class="sector-news-lead">
                         @include('themes.sector.card', ['record' => $feature, 'featured' => true])
                         <div class="sector-news-list">
@@ -81,4 +91,11 @@
             </section>
         @endforeach
     </div>
+
+    @if ($stitch && $requestsEnabled)
+        <aside class="sector-stitch-inquiry"><div class="sector-wrap">
+            <h2>{{ $applicationLabel }}</h2>
+            <a class="sector-action" href="{{ SectorPortal::url('apply') }}">{{ SectorPortal::text('apply') }} <span aria-hidden="true">↗</span></a>
+        </div></aside>
+    @endif
 @endsection

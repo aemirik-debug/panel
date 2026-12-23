@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Menu;
+use App\Models\Page;
 use App\Models\SectorEntry;
 use App\Models\SectorRequest;
 use App\Models\Setting;
@@ -166,6 +167,7 @@ class SectorSiteController
             'record' => $record, 'module' => $module, 'definition' => $definition,
             'title' => SectorPortal::copy($record, 'title'), 'description' => SectorPortal::copy($record, 'summary'),
             'requestLabel' => $data['requestsEnabled'] ? ($definition['request'] ?? null) : null,
+            'relatedRecords' => $data['stitch'] ? $this->catalogQuery($module)->whereKeyNot($record->getKey())->limit(3)->get() : collect(),
         ]);
     }
 
@@ -198,6 +200,20 @@ class SectorSiteController
         abort_unless($data['requestsEnabled'] && $data['profile'], 404);
 
         return view('themes.sector.application', $data + ['title' => $data['applicationLabel']]);
+    }
+
+    public function about(): View
+    {
+        $data = $this->context();
+        abort_unless($data['stitch'] && ! MoonPikStudio::active(), 404);
+        $page = tenant()->publishesModule('pages')
+            ? Page::query()->where('slug', 'hakkimizda')->where('is_active', true)->first() : null;
+
+        return view('themes.sector.about', $data + [
+            'page' => $page, 'title' => $page?->title ?? SectorPortal::text('about'),
+            'people' => isset($data['navigation']['people']) ? $this->catalogQuery('people')->limit(4)->get() : collect(),
+            'faq' => isset($data['navigation']['faq']) ? $this->catalogQuery('faq')->limit(12)->get() : collect(),
+        ]);
     }
 
     public function submit(Request $request, ?string $catalog = null, ?string $slug = null): RedirectResponse
@@ -293,6 +309,7 @@ class SectorSiteController
         $preset = SectorCatalog::PROFILES[$profile] ?? ['label' => 'Kurumsal', 'title' => '', 'intro' => '', 'image' => null, 'modules' => []];
         $theme = SectorCatalog::style($site->sector_style, $profile);
         $style = SectorThemeCatalog::THEMES[$theme]['renderer'] ?? null;
+        $stitch = isset(SectorThemeCatalog::STITCH[$theme]);
         $english = $site->hasModule('locales') ? SectorEntry::query()->where('module', 'locales')->published()->latest('published_at')->first()?->details : null;
         $language = $this->setLanguage($english);
         $navigation = [];
@@ -311,7 +328,7 @@ class SectorSiteController
         $whatsapp = $site->hasModule('social_media') ? $this->whatsapp(SocialMedia::query()->value('whatsapp_number')) : null;
         $applicationLabel = $language === 'en' ? SectorPortal::text('apply') : $this->applicationLabel($profile);
 
-        return compact('settings', 'siteName', 'profile', 'preset', 'theme', 'style', 'navigation', 'links', 'requestsEnabled', 'contactEnabled', 'whatsapp', 'english', 'language', 'applicationLabel');
+        return compact('settings', 'siteName', 'profile', 'preset', 'theme', 'style', 'stitch', 'navigation', 'links', 'requestsEnabled', 'contactEnabled', 'whatsapp', 'english', 'language', 'applicationLabel');
     }
 
     private function applicationLabel(?string $profile): string
@@ -376,6 +393,7 @@ class SectorSiteController
                 'module' => $module, 'record' => $record, 'definition' => $definition,
                 'title' => SectorPortal::copy($record, 'title'), 'description' => SectorPortal::copy($record, 'summary'),
                 'requestLabel' => $definition['request'] ?? null,
+                'relatedRecords' => $data['stitch'] ? $records->where('slug', '!=', $slug)->take(3) : collect(),
             ]);
         }
 
@@ -413,12 +431,30 @@ class SectorSiteController
         return view('themes.sector.application', $data + ['title' => $data['applicationLabel']]);
     }
 
+    public function demoAbout(Request $request, string $profile): View
+    {
+        $data = $this->demoContext($request, $profile);
+        abort_unless($data['stitch'], 404);
+
+        return view('themes.sector.about', $data + [
+            'page' => null, 'title' => SectorPortal::text('about'),
+            'people' => SectorExamples::records($profile, 'people'), 'faq' => SectorExamples::records($profile, 'faq'),
+        ]);
+    }
+
     private function demoContext(Request $request, string $profile): array
     {
         abort_unless(MoonPikStudio::active() && isset(SectorPortfolio::PROFILES[$profile]), 404);
         $preset = SectorPortfolio::PROFILES[$profile];
         $theme = SectorCatalog::style(is_string($request->query('stil')) ? $request->query('stil') : null, $profile);
         $style = SectorThemeCatalog::THEMES[$theme]['renderer'];
+        $design = SectorThemeCatalog::STITCH[$theme] ?? null;
+        $stitch = $design !== null;
+        if ($design && $design['example'] === $profile) {
+            $preset = array_replace($preset, [
+                'name' => $design['name'], 'title' => $design['title'], 'image' => SectorThemeCatalog::cover($theme),
+            ]);
+        }
         $request->attributes->set('sector.demo', $profile);
         $request->attributes->set('sector.theme', $theme);
         $english = match ($profile) {
@@ -435,7 +471,7 @@ class SectorSiteController
         }
         $applicationLabel = $language === 'en' ? SectorPortal::text('apply') : $preset['request'];
 
-        return compact('profile', 'preset', 'theme', 'style', 'navigation', 'english', 'language', 'applicationLabel') + [
+        return compact('profile', 'preset', 'theme', 'style', 'stitch', 'navigation', 'english', 'language', 'applicationLabel') + [
             'demo' => true, 'settings' => null, 'siteName' => $preset['name'], 'links' => collect(),
             'requestsEnabled' => true, 'contactEnabled' => false, 'whatsapp' => null,
         ];

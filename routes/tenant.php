@@ -36,6 +36,7 @@ Route::middleware([
         ->name('site.image');
 
     Route::prefix('portal')->group(function () {
+        Route::get('/kurumsal', [SectorSiteController::class, 'about'])->name('sector.about');
         Route::get('/basvuru', [SectorSiteController::class, 'application'])->name('sector.apply');
         Route::post('/basvuru', [SectorSiteController::class, 'submit'])->middleware('throttle:8,1')->name('sector.apply.store');
         Route::get('/{catalog}', [SectorSiteController::class, 'index'])->name('sector.index');
@@ -46,6 +47,7 @@ Route::middleware([
 
     Route::prefix('ornek-siteler/{profile}')->name('sector.demo.')->group(function () {
         Route::get('/', [SectorSiteController::class, 'demo'])->name('home');
+        Route::get('/kurumsal', [SectorSiteController::class, 'demoAbout'])->name('about');
         Route::get('/basvuru', [SectorSiteController::class, 'demoApply'])->name('apply');
         Route::get('/{catalog}', [SectorSiteController::class, 'demo'])->name('index');
         Route::get('/{catalog}/{slug}', [SectorSiteController::class, 'demo'])->name('show');

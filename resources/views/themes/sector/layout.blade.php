@@ -6,7 +6,7 @@
 
     $demo = $demo ?? false;
     $opening = $language === 'en' ? $english : [];
-    $accent = preg_match('/\A#[a-f0-9]{6}\z/i', (string) $settings?->primary_color) ? $settings->primary_color : ($preset['accent'] ?? null);
+    $accent = preg_match('/\A#[a-f0-9]{6}\z/i', (string) $settings?->primary_color) ? $settings->primary_color : ($stitch ? null : ($preset['accent'] ?? null));
     $pageTitle = isset($title) ? $title.' · '.$siteName : ($settings?->meta_title ?: $siteName);
     $summary = Str::limit(strip_tags($description ?? $opening['meta_description'] ?? $opening['hero_intro'] ?? $settings?->meta_description ?? $preset['intro']), 155, '');
     $logo = $settings?->logo ? Storage::disk('public')->url($settings->logo) : null;
@@ -40,7 +40,7 @@
     <script type="application/ld+json">{!! json_encode($schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) !!}</script>
     @vite('resources/css/sector-portal.css')
 </head>
-<body @class(['sector-site', 'sector-'.($profile ?? 'kurumsal'), 'sector-style-'.$style => $style, 'sector-demo' => $demo]) @if ($theme) data-sector-theme="{{ $theme }}" @endif @if ($accent) style="--sector-brand: {{ $accent }}" @endif>
+<body @class(['sector-site', 'sector-'.($profile ?? 'kurumsal'), 'sector-style-'.$style => $style, 'sector-demo' => $demo, 'sector-stitch' => $stitch]) @if ($theme) data-sector-theme="{{ $theme }}" @endif @if ($accent) style="--sector-brand: {{ $accent }}" @endif>
     <a class="sector-skip" href="#icerik">{{ SectorPortal::text('skip') }}</a>
     @if ($demo)
         <aside class="sector-demo-bar">
@@ -59,7 +59,7 @@
         </aside>
     @endif
     <header class="sector-header">
-        @if ($style === 'classic' && ($settings?->phone || $settings?->email || $settings?->address || $demo))
+        @if (in_array($style, ['classic', 'lumina-klinik', 'kaya-hukuk', 'anadolu-odasi'], true) && ($settings?->phone || $settings?->email || $settings?->address || $demo))
             <div class="sector-contact-strip"><div class="sector-wrap">
                 <span>{{ $settings?->address ?: $preset['label'] }}</span>
                 @if ($settings?->phone)<a href="tel:{{ preg_replace('/[^0-9+]/', '', $settings->phone) }}">{{ $settings->phone }}</a>@endif
@@ -74,6 +74,9 @@
                     <span>{{ $siteName }}</span>
                 @endif
             </a>
+            @if ($stitch)
+                @include('themes.sector.navigation', ['navClass' => 'sector-nav sector-stitch-desktop-nav', 'mobile' => false])
+            @endif
             <div class="sector-header-actions">
                 @if ($english)
                     <nav class="sector-language" aria-label="Language">
@@ -87,18 +90,16 @@
                 @elseif ($contactEnabled)
                     <a class="sector-action sector-action--quiet" href="{{ route('contact.index') }}">{{ SectorPortal::text('contact') }}</a>
                 @endif
+                @if ($stitch)
+                    <details class="sector-stitch-mobile-nav">
+                        <summary aria-label="{{ SectorPortal::text('menu') }}"><span aria-hidden="true">☰</span></summary>
+                        @include('themes.sector.navigation', ['navClass' => 'sector-nav', 'mobile' => true])
+                    </details>
+                @endif
             </div>
         </div>
-        @if ($navigation || $links->isNotEmpty())
-            <nav class="sector-wrap sector-nav" aria-label="{{ SectorPortal::text('menu') }}">
-                @foreach ($navigation as $link)
-                    <a href="{{ $link['url'] }}" @if (str_starts_with(request()->url(), strtok($link['url'], '?'))) aria-current="page" @endif>{{ $link['label'] }}</a>
-                @endforeach
-                @foreach ($links as $link)
-                    @continue(collect($navigation)->contains(fn ($item) => $item['url'] === url($link['url'])))
-                    <a href="{{ $link['url'] }}">{{ $link['label'] }}</a>
-                @endforeach
-            </nav>
+        @if (! $stitch && ($navigation || $links->isNotEmpty()))
+            @include('themes.sector.navigation', ['navClass' => 'sector-wrap sector-nav'])
         @endif
     </header>
     <main id="icerik">@yield('content')</main>
@@ -109,6 +110,12 @@
                 @if ($settings?->email)<a href="mailto:{{ $settings->email }}">{{ $settings->email }}</a>@endif
                 @if ($settings?->phone)<a href="tel:{{ preg_replace('/[^0-9+]/', '', $settings->phone) }}">{{ $settings->phone }}</a>@endif
             </div>
+            @if ($stitch)
+                <div>
+                    <a href="{{ SectorPortal::url('about') }}">{{ SectorPortal::text('about') }}</a>
+                    @if ($requestsEnabled)<a href="{{ SectorPortal::url('apply') }}">{{ $applicationLabel }}</a>@endif
+                </div>
+            @endif
             @if ($demo)
                 <a href="/sektorler#ornek-siteler">MoonPik · Örnek site</a>
             @elseif ($settings?->footer_text || tenant('footer_credit_text'))

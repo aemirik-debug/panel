@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\SectorCatalog;
+use App\Support\SectorThemeCatalog;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Stancl\Tenancy\Database\Models\Tenant as BaseTenant;
 use Stancl\Tenancy\Contracts\TenantWithDatabase;
@@ -128,6 +129,9 @@ class Tenant extends BaseTenant implements TenantWithDatabase
         if ($root === 'portal') {
             if ($segment === 'basvuru') {
                 return $this->sectorProfile() !== null && $this->hasModule('requests');
+            }
+            if ($segment === 'kurumsal') {
+                return isset(SectorThemeCatalog::STITCH[SectorCatalog::style($this->sector_style, $this->sectorProfile())]);
             }
             foreach (SectorCatalog::MODULES as $key => $definition) {
                 if ($definition['path'] && $definition['path'] === $segment) {

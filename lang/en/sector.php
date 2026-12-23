@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'about' => 'About', 'faq' => 'Frequently asked questions', 'related' => 'Related information',
     'skip' => 'Skip to content', 'menu' => 'Site menu', 'apply' => 'Send an enquiry', 'contact' => 'Contact',
     'browse' => 'Explore', 'view_all' => 'View all', 'filter' => 'Apply filters', 'search' => 'Search', 'all' => 'All',
     'empty' => 'No records found.', 'previous' => 'Previous', 'next' => 'Next', 'open' => 'View details',

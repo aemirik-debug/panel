@@ -1,0 +1,207 @@
+@import url('https://fonts.googleapis.com/css2?family=Alatsi&family=Gelasio:wght@400;500;600;700&family=Mulish:wght@500;600;700;800&family=Outfit:wght@500;600;700;800&family=PT+Sans:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=Red+Hat+Display:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+
+.sector-site.sector-stitch {
+    --stitch-body: 'Instrument Sans', system-ui, sans-serif;
+    --stitch-button-text: #fff;
+    font-family: var(--stitch-body);
+}
+
+.sector-stitch[data-sector-theme='lumina-klinik'] {
+    --sector-paper: #faf9f7;
+    --sector-card: #f2f4f2;
+    --sector-ink: #16202a;
+    --sector-muted: #465956;
+    --sector-line: #d4dfd9;
+    --sector-brand: #0f766e;
+    --sector-action: #0f766e;
+    --sector-wash: #edf3ef;
+    --sector-radius: .75rem;
+    --sector-title: 'Playfair Display', Georgia, serif;
+    --stitch-body: Poppins, system-ui, sans-serif;
+}
+.sector-stitch[data-sector-theme='arkon-mimarlik'] {
+    --sector-paper: #0d0f12;
+    --sector-card: #171b20;
+    --sector-ink: #f4f4f2;
+    --sector-muted: #c3c5c7;
+    --sector-line: #424443;
+    --sector-brand: #c6a46c;
+    --sector-action: #c6a46c;
+    --sector-wash: #202328;
+    --sector-radius: .25rem;
+    --sector-title: Alatsi, 'Instrument Sans', sans-serif;
+    --stitch-button-text: #0d0f12;
+    color-scheme: dark;
+}
+.sector-stitch[data-sector-theme='teknoform-sanayi'] {
+    --sector-paper: #fff;
+    --sector-card: #fff;
+    --sector-ink: #0f172a;
+    --sector-muted: #3f5065;
+    --sector-line: #d6e1ed;
+    --sector-brand: #1d4ed8;
+    --sector-action: #1d4ed8;
+    --sector-wash: #eef5ff;
+    --sector-radius: .375rem;
+    --sector-title: Mulish, 'Instrument Sans', sans-serif;
+}
+.sector-stitch[data-sector-theme='kaya-hukuk'] {
+    --sector-paper: #fdfdfb;
+    --sector-card: #f8f6ef;
+    --sector-ink: #111d2e;
+    --sector-muted: #4d5662;
+    --sector-line: #ddd7cd;
+    --sector-brand: #8b6b3d;
+    --sector-action: #82623a;
+    --sector-wash: #f1ece2;
+    --sector-radius: .25rem;
+    --sector-title: Gelasio, Georgia, serif;
+    --stitch-body: 'PT Sans', system-ui, sans-serif;
+}
+.sector-stitch[data-sector-theme='ritim-akademi'] {
+    --sector-paper: #fff;
+    --sector-card: #faf7ff;
+    --sector-ink: #18181b;
+    --sector-muted: #584a67;
+    --sector-line: #e8ddf4;
+    --sector-brand: #6d28d9;
+    --sector-action: #6d28d9;
+    --sector-wash: #f3e9ff;
+    --sector-radius: 1.5rem;
+    --sector-title: Outfit, 'Instrument Sans', sans-serif;
+}
+.sector-stitch[data-sector-theme='mavi-tas-otel'] {
+    --sector-paper: #faf7f2;
+    --sector-card: #fffdfa;
+    --sector-ink: #231f1d;
+    --sector-muted: #65584f;
+    --sector-line: #ded4c6;
+    --sector-brand: #85503b;
+    --sector-action: #85503b;
+    --sector-wash: #f2e8da;
+    --sector-radius: .5rem;
+    --sector-title: 'Playfair Display', Georgia, serif;
+    --stitch-body: Poppins, system-ui, sans-serif;
+}
+.sector-stitch[data-sector-theme='atlas-lojistik'] {
+    --sector-paper: #f8fafc;
+    --sector-card: #fff;
+    --sector-ink: #0f172a;
+    --sector-muted: #45556b;
+    --sector-line: #dce3ec;
+    --sector-brand: #c2410c;
+    --sector-action: #c2410c;
+    --sector-wash: #fff3ec;
+    --sector-radius: .5rem;
+    --sector-title: 'Red Hat Display', 'Instrument Sans', sans-serif;
+}
+.sector-stitch[data-sector-theme='anadolu-odasi'] {
+    --sector-paper: #fff;
+    --sector-card: #f5f8fa;
+    --sector-ink: #171c1f;
+    --sector-muted: #435570;
+    --sector-line: #d7e0e9;
+    --sector-brand: #0f294a;
+    --sector-action: #0f294a;
+    --sector-wash: #edf3fa;
+    --sector-radius: .5rem;
+    --sector-title: 'Source Sans 3', system-ui, sans-serif;
+    --stitch-body: 'Source Sans 3', system-ui, sans-serif;
+}
+
+.sector-stitch .sector-brand { flex: 0 0 12.5rem; font-size: clamp(1.12rem,2.1vw,1.55rem); line-height: 1.1; letter-spacing: -.025em; }
+.sector-stitch .sector-header { position: sticky; z-index: 8; top: 0; color: var(--sector-ink); }
+.sector-stitch .sector-contact-strip { background: var(--sector-ink); color: var(--sector-paper); }
+.sector-stitch .sector-masthead { min-height: 4.6rem; gap: .8rem; }
+.sector-stitch .sector-stitch-desktop-nav { flex: 1 1 auto; justify-content: center; gap: 0 1.05rem; overflow: visible; flex-wrap: wrap; }
+.sector-stitch .sector-stitch-desktop-nav a { min-height: 2.1rem; white-space: normal; flex: 0 1 auto; font-size: .83rem; }
+.sector-stitch .sector-header-actions { flex: 0 0 auto; }
+.sector-stitch .sector-stitch-mobile-nav { display: none; }
+.sector-stitch .sector-action { color: var(--stitch-button-text) !important; font-family: var(--stitch-body); }
+.sector-stitch .sector-action--quiet { color: var(--sector-ink) !important; }
+.sector-stitch .sector-header-actions > .sector-action { color: var(--stitch-button-text) !important; background: var(--sector-action); border-color: transparent; }
+.sector-stitch .sector-hero { background: var(--sector-paper); }
+.sector-stitch .sector-hero-copy h1 { font-size: clamp(2.3rem,5.1vw,4.9rem); letter-spacing: -.048em; text-wrap: balance; }
+.sector-stitch .sector-hero-image img { border-radius: var(--sector-radius); }
+.sector-stitch .sector-hero-copy .sector-kicker { color: var(--sector-brand); }
+.sector-stitch .sector-section-heading { border-width: 1px; border-color: var(--sector-line); }
+.sector-stitch .sector-footer { background: var(--sector-wash); }
+.sector-stitch .sector-application-heading { min-width: 0; overflow-wrap: anywhere; }
+.sector-stitch .sector-application { border-radius: var(--sector-radius); }
+.sector-stitch .sector-application h2 { margin-block-end: .75rem; }
+.sector-stitch .sector-stitch-inquiry { padding-block: 2.5rem; background: var(--sector-wash); }
+.sector-stitch .sector-stitch-inquiry > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+.sector-stitch .sector-stitch-faq { display: grid; gap: .65rem; }
+.sector-stitch .sector-stitch-faq details { padding: 1rem 1.15rem; border: 1px solid var(--sector-line); border-radius: var(--sector-radius); background: var(--sector-card); }
+.sector-stitch .sector-stitch-faq summary { cursor: pointer; font-weight: 700; }
+.sector-stitch .sector-stitch-shortcuts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: .65rem; padding-block-start: 1.25rem; }
+.sector-stitch .sector-stitch-shortcuts a { display: flex; justify-content: space-between; gap: .5rem; text-decoration: none; font-weight: 700; padding: .85rem 1rem; border: 1px solid var(--sector-line); border-radius: var(--sector-radius); background: var(--sector-card); }
+.sector-stitch .sector-stitch-shortcuts a:hover { border-color: var(--sector-brand); }
+.sector-stitch .sector-stitch-about-intro { display: grid; align-items: center; gap: 1.6rem; margin-block-end: 2.5rem; }
+.sector-stitch .sector-stitch-about-intro .sector-action { margin-block-start: 1.15rem; }
+
+.sector-style-lumina-klinik .sector-hero-grid:has(.sector-hero-image) { grid-template-columns: minmax(0,.88fr) minmax(0,1.12fr); }
+.sector-style-lumina-klinik .sector-hero-image img { aspect-ratio: 1.2; }
+.sector-style-lumina-klinik .sector-records--people .sector-card-image img { aspect-ratio: 1.15; object-position: center 28%; }
+.sector-style-lumina-klinik .sector-group:has(.sector-records--results) { padding: clamp(.85rem,3vw,2rem); background: var(--sector-wash); border-radius: var(--sector-radius); }
+.sector-stitch:is(.sector-style-arkon-mimarlik,.sector-style-kaya-hukuk,.sector-style-mavi-tas-otel) .sector-hero { position: relative; z-index: 0; isolation: isolate; background: #111d2e; }
+.sector-stitch:is(.sector-style-arkon-mimarlik,.sector-style-kaya-hukuk,.sector-style-mavi-tas-otel) .sector-hero-grid { grid-template-columns: minmax(0,1fr); min-height: clamp(26rem,52vw,42rem); }
+.sector-stitch:is(.sector-style-arkon-mimarlik,.sector-style-kaya-hukuk,.sector-style-mavi-tas-otel) .sector-hero-image { position: absolute; inset: 0; z-index: -2; }
+.sector-stitch:is(.sector-style-arkon-mimarlik,.sector-style-kaya-hukuk,.sector-style-mavi-tas-otel) .sector-hero-image img { height: 100%; max-height: none; border-radius: 0; object-position: center; }
+.sector-stitch:is(.sector-style-arkon-mimarlik,.sector-style-kaya-hukuk,.sector-style-mavi-tas-otel) .sector-hero::after { position: absolute; inset: 0; z-index: -1; content: ''; background: linear-gradient(90deg,#101720fa,#101720ad 56%,#10172025); }
+.sector-stitch:is(.sector-style-arkon-mimarlik,.sector-style-kaya-hukuk,.sector-style-mavi-tas-otel,.sector-style-atlas-lojistik) .sector-hero-copy :is(h1,p,.sector-action--quiet) { color: #fff !important; }
+.sector-style-arkon-mimarlik .sector-hero-copy { max-width: 39rem; }
+.sector-style-arkon-mimarlik .sector-hero-copy .sector-kicker { color: #e9c78c !important; }
+.sector-style-arkon-mimarlik .sector-card-image img { aspect-ratio: 1.43; }
+.sector-stitch.sector-style-kaya-hukuk .sector-hero::after { background: linear-gradient(90deg,#111d2efc,#111d2ede 58%,#111d2e7a); }
+.sector-stitch.sector-style-kaya-hukuk .sector-hero-grid { min-height: clamp(25rem,44vw,35rem); }
+.sector-style-kaya-hukuk .sector-records--expertise .sector-card { border-block-start: 3px solid var(--sector-brand); }
+.sector-stitch.sector-style-mavi-tas-otel .sector-hero { background: #2f2a26; text-align: center; }
+.sector-stitch.sector-style-mavi-tas-otel .sector-hero::after { background: linear-gradient(180deg,#211b187a,#211b18bf 68%,#211b18dc); }
+.sector-stitch.sector-style-mavi-tas-otel .sector-hero-grid { min-height: clamp(27rem,56vw,46rem); justify-items: center; }
+.sector-style-mavi-tas-otel .sector-hero-copy { max-width: 52rem; }
+.sector-style-mavi-tas-otel .sector-hero-copy p { margin-inline: auto; }
+.sector-style-mavi-tas-otel .sector-hero-actions { justify-content: center; }
+.sector-style-mavi-tas-otel .sector-records--rooms .sector-card-image img { aspect-ratio: 1.72; }
+.sector-stitch.sector-style-teknoform-sanayi .sector-hero-grid { padding-block: clamp(1.8rem,5vw,4rem); }
+.sector-style-teknoform-sanayi .sector-catalog-launch .sector-filters { background: var(--sector-wash); }
+.sector-style-teknoform-sanayi .sector-records--supplies .sector-card-image img { object-fit: contain; background: var(--sector-wash); }
+.sector-stitch.sector-style-ritim-akademi .sector-hero { background: radial-gradient(ellipse at 92% 12%,#f1e3ff,transparent 60%),#fff; }
+.sector-stitch.sector-style-ritim-akademi .sector-hero-image img { border-radius: 2.1rem .85rem 2.1rem 2.1rem; }
+.sector-style-ritim-akademi :is(.sector-action,.sector-filters input) { border-radius: 99px; }
+.sector-style-ritim-akademi .sector-records--courses .sector-card:nth-child(even) { background: var(--sector-wash); }
+.sector-stitch.sector-style-atlas-lojistik .sector-hero { background: #111827; border: 0; }
+.sector-style-atlas-lojistik .sector-hero-copy .sector-kicker { color: #fff0e5 !important; }
+.sector-style-atlas-lojistik .sector-hero-image { border-block-end: .35rem solid var(--sector-brand); border-radius: var(--sector-radius); }
+.sector-style-atlas-lojistik .sector-records--service_areas .sector-card { border-inline-start: .25rem solid var(--sector-brand); }
+.sector-style-anadolu-odasi .sector-hero-grid { border: 0; padding-inline: 0; }
+.sector-style-anadolu-odasi .sector-hero-copy h1 { color: #0f294a; }
+.sector-style-anadolu-odasi .sector-contact-strip { background: #0f294a; }
+.sector-style-anadolu-odasi .sector-records--bulletins .sector-card { border-inline-start: .25rem solid var(--sector-brand); }
+
+@media (min-width: 58rem) {
+    .sector-stitch .sector-stitch-about-intro:has(img) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .sector-stitch .sector-stitch-detail-grid, .sector-stitch .sector-stitch-application-grid { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(0,1fr); align-items: start; gap: 2rem; }
+    .sector-stitch .sector-stitch-application-grid { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); }
+    .sector-stitch .sector-request-column { position: sticky; top: 9rem; }
+    .sector-stitch .sector-request-column .sector-form { grid-template-columns: minmax(0,1fr); }
+    .sector-stitch .sector-stitch-detail-grid .sector-application { margin-top: 0; }
+    .sector-style-ritim-akademi .sector-home-content .sector-records--courses { grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); }
+}
+
+@media (max-width: 57.99rem) {
+    .sector-stitch .sector-stitch-desktop-nav, .sector-stitch .sector-header-actions > .sector-action { display: none; }
+    .sector-stitch .sector-stitch-mobile-nav { display: block; }
+    .sector-stitch .sector-stitch-mobile-nav summary { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; cursor: pointer; list-style: none; border: 1px solid var(--sector-line); border-radius: var(--sector-radius); }
+    .sector-stitch .sector-stitch-mobile-nav summary::-webkit-details-marker { display: none; }
+    .sector-stitch .sector-stitch-mobile-nav .sector-nav { display: grid; position: absolute; inset: 100% 0 auto; max-height: min(25rem,55vh); overflow: auto; background: var(--sector-paper); padding: .55rem 1rem; margin: 0; border-block-end: 1px solid var(--sector-line); box-shadow: 0 10px 20px #111d2e24; }
+    .sector-stitch .sector-stitch-mobile-nav .sector-nav a { min-height: 2.75rem; }
+    .sector-stitch .sector-brand { flex: 0 1 auto; }
+}
+
+@media (max-width: 42rem) {
+    .sector-stitch .sector-hero-grid:has(.sector-hero-image) { grid-template-columns: minmax(0,1fr); }
+    .sector-stitch .sector-hero-image img { max-height: 20rem; }
+    .sector-stitch:is(.sector-style-arkon-mimarlik,.sector-style-kaya-hukuk,.sector-style-mavi-tas-otel) .sector-hero-image img { max-height: none; }
+    .sector-stitch:is(.sector-style-arkon-mimarlik,.sector-style-kaya-hukuk) .sector-hero::after { background: #111d2ed1; }
+}

@@ -50,6 +50,7 @@ class SectorSetup
                     ->hintAction(Action::make('temaKatalogu')->label('Tema kataloğu')
                         ->url(fn () => ThemeCatalog::getUrl(), shouldOpenInNewTab: true))
                     ->visible(fn (Get $get) => isset(SectorCatalog::PROFILES[$get('sector_profile')]))
+                    ->searchable()
                     ->native(false),
                 Radio::make('package')
                     ->label('Paket türü')

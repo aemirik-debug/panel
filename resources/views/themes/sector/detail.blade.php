@@ -37,10 +37,12 @@
             $facts['Hizmet'] = $publishedService->title;
         }
     @endphp
-    <div class="sector-wrap sector-inner">
+    <div @class(['sector-wrap sector-inner', 'sector-stitch-detail-grid' => $stitch && $requestLabel])>
         <article class="sector-detail">
             <div class="sector-detail-heading">
-                <p class="sector-kicker"><a href="{{ SectorPortal::url('index', [$definition['path']]) }}">{{ $navigation[$module]['label'] }}</a>
+                <p class="sector-kicker">
+                    @if ($stitch)<a href="{{ SectorPortal::url('home') }}">{{ $siteName }}</a> <span aria-hidden="true">/</span>@endif
+                    <a href="{{ SectorPortal::url('index', [$definition['path']]) }}">{{ $navigation[$module]['label'] }}</a>
                     @if ($publishedTopic)
                         <span aria-hidden="true"> / </span><a href="{{ SectorPortal::url('index', ['catalog' => $definition['path'], 'topic' => $publishedTopic->id]) }}">{{ SectorPortal::copy($publishedTopic, 'title') }}</a>
                     @endif
@@ -101,7 +103,19 @@
             @endif
         </article>
         @if ($requestLabel)
-            @include('themes.sector.application-form', ['formTitle' => $language === 'en' ? SectorPortal::text('apply') : $requestLabel, 'action' => ($demo ?? false) ? null : SectorPortal::url('request', [$definition['path'], $record->slug]), 'available' => $record->bookable()])
+            <div class="sector-request-column">
+                @include('themes.sector.application-form', ['formTitle' => $language === 'en' ? SectorPortal::text('apply') : $requestLabel, 'action' => ($demo ?? false) ? null : SectorPortal::url('request', [$definition['path'], $record->slug]), 'available' => $record->bookable()])
+            </div>
         @endif
     </div>
+    @if ($relatedRecords->isNotEmpty())
+        <section class="sector-wrap sector-inner" aria-labelledby="sector-related">
+            <div class="sector-section-heading"><h2 id="sector-related">{{ SectorPortal::text('related') }}</h2></div>
+            <div class="sector-records">
+                @foreach ($relatedRecords as $record)
+                    @include('themes.sector.card', ['featured' => false])
+                @endforeach
+            </div>
+        </section>
+    @endif
 @endsection

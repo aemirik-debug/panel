@@ -135,6 +135,37 @@ class SectorSaasTest extends TestCase
             ->assertSet('data.modules', SectorCatalog::defaults('baslangic', 'yapi'));
     }
 
+    public function test_stitch_designs_render_themed_portal_pages_and_do_not_replace_tenant_content(): void
+    {
+        $studio = $this->site('kurumsal');
+        $studio->domains()->create(['domain' => 'moonpik.com']);
+
+        foreach (SectorThemeCatalog::STITCH as $code => $design) {
+            $profile = $design['example'];
+            $module = SectorPortfolio::PROFILES[$profile]['modules'][0];
+            $path = SectorCatalog::MODULES[$module]['path'];
+            $example = $studio->run(fn () => \App\Support\SectorExamples::records($profile, $module)->first());
+            $root = "http://moonpik.com/ornek-siteler/$profile";
+            $theme = 'data-sector-theme="'.$code.'"';
+
+            $this->get("$root?stil=$code")->assertOk()->assertSee($design['name'])->assertSee($theme, false);
+            $this->get("$root/$path?stil=$code&q=eslesmeyen-kayit")->assertOk()->assertSee('Gösterilecek kayıt bulunamadı.')->assertSee($theme, false);
+            $this->get("$root/$path/{$example->slug}?stil=$code")->assertOk()->assertSee($example->title)->assertSee($theme, false);
+            $this->get("$root/kurumsal?stil=$code")->assertOk()->assertSee($theme, false);
+            $this->get("$root/basvuru?stil=$code")->assertOk()->assertSee('Bu örnek form veri göndermez')->assertSee($theme, false);
+        }
+
+        $site = $this->site('turizm');
+        $domain = $site->domains()->first()->domain;
+        $site->run(fn () => (Setting::first() ?? new Setting)->fill(['site_name' => 'Kıyı Konaklama', 'hero_title' => 'Kıyıdaki odalarınız hazır'])->save());
+        $site->update(['sector_style' => 'mavi-tas-otel']);
+
+        $this->get("http://$domain/")->assertOk()->assertSee('Kıyıdaki odalarınız hazır')->assertDontSee('Mavi Taş Butik Otel');
+        $this->get("http://$domain/portal/kurumsal")->assertOk()->assertSee('Kıyı Konaklama');
+        $this->post("http://$domain/portal/basvuru", ['name' => 'Örnek Ziyaretçi', 'email' => 'example@example.test'])->assertRedirect("http://$domain/portal/basvuru");
+        $site->run(fn () => $this->assertSame(1, SectorRequest::count()));
+    }
+
     public function test_site_list_filters_the_effective_theme_for_default_explicit_and_legacy_styles(): void
     {
         $auto = $this->site('otomotiv');

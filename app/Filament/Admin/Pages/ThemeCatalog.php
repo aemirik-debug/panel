@@ -26,6 +26,6 @@ class ThemeCatalog extends Page
 
     public function getSubheading(): string
     {
-        return 'Altı temayı canlı örneklerinde inceleyin veya seçtiğiniz temayla yeni bir site kurun.';
+        return 'Temaları çalışan örneklerde inceleyin. Beğendiğiniz temayla yeni bir site kurun.';
     }
 }
