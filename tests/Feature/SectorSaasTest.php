@@ -162,7 +162,9 @@ class SectorSaasTest extends TestCase
 
         $this->get("http://$domain/")->assertOk()->assertSee('Kıyıdaki odalarınız hazır')->assertDontSee('Mavi Taş Butik Otel');
         $this->get("http://$domain/portal/kurumsal")->assertOk()->assertSee('Kıyı Konaklama');
-        $this->post("http://$domain/portal/basvuru", ['name' => 'Örnek Ziyaretçi', 'email' => 'example@example.test'])->assertRedirect("http://$domain/portal/basvuru");
+        $this->post("http://$domain/portal/basvuru", ['name' => 'Örnek Ziyaretçi', 'email' => 'example@example.test'])
+            ->assertRedirect("http://$domain/portal/basvuru#basvuru")
+            ->assertSessionHas('sector_success');
         $site->run(fn () => $this->assertSame(1, SectorRequest::count()));
     }
 
