@@ -9,9 +9,11 @@
         $offers = MoonPikStudio::items($services, \App\Models\Service::class);
         $clients = $sections->contains('references') ? \App\Models\Comment::where('is_active', true)->get() : collect();
         $showProjects = $sections->contains('references') && ($projects->isNotEmpty() || $clients->isNotEmpty());
+        $hasScene = $showProjects && $projects->whereIn('slug', ['berbergo-beauty', 'berbergo-store', 'moonpik-panel', 'istanbul-erkek-berberleri-odasi'])->isNotEmpty();
     @endphp
     <div class="orbit-home">
-        <section class="orbit-hero">
+        <section class="orbit-hero {{ $hasScene ? 'has-project-stage' : '' }}">
+            @unless ($hasScene)
             <div class="orbit-scene" aria-hidden="true">
                 @if ($settings?->hero_background)
                     <x-site.image :path="$settings->hero_background" :priority="true"/>
@@ -23,12 +25,13 @@
                     <div class="orbit-stars"></div>
                 @endif
             </div>
-            <div class="orbit-wrap">
+            @endunless
+            <div class="orbit-wrap orbit-hero-inner">
                 <div class="orbit-text">
                     <p class="orbit-label"><span></span>Yazılım ve ürün geliştirme</p>
                     <h1>
                         @if ($copy('hero_title') === MoonPikStudio::TITLE)
-                            Fikirden ürüne,<br><em>size özel yazılım.</em>
+                            Fikirden ürüne,<br> <em>size özel yazılım.</em>
                         @else
                             {{ $copy('hero_title') }}
                         @endif
@@ -41,6 +44,9 @@
                         @endif
                     </div>
                 </div>
+                @if ($hasScene)
+                    @include('studio.project-stage')
+                @endif
             </div>
         </section>
         @foreach ($sections as $section)

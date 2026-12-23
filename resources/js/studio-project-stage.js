@@ -1,0 +1,123 @@
+
+const stage = document.querySelector('[data-project-stage]')
+
+if (stage) {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const finePointer = matchMedia('(pointer: fine)')
+    const canvas = stage.querySelector('canvas')
+    const viewport = stage.querySelector('.studio-stage-viewport')
+    const photo = stage.querySelector('.studio-stage-photo img')
+    const nav = stage.querySelector('nav')
+    const links = [...nav.querySelectorAll('[data-scene]')]
+    const kind = stage.querySelector('.studio-stage-kind')
+    const title = stage.querySelector('h2')
+    const result = stage.querySelector('.studio-stage-result')
+    const detail = stage.querySelector('.studio-stage-link')
+    const field = stage.querySelector('fieldset')
+    const choices = stage.querySelector('.studio-stage-choices')
+    const selections = new Map()
+    let index = 0
+    let scene
+    let ticking = false
+
+    function describe(slug, value, position) {
+        switch (slug) {
+            case 'berbergo-beauty':
+                return `Salon takvimi · ${value} · 45 dakika`
+            case 'berbergo-store':
+                return `Sipariş taslağı · ${value} · ${(position + 1) * 6} ürün`
+            case 'moonpik-panel':
+                return ['Başlık ve kapak görseli', 'Proje görselleri ve açıklamaları', 'Adres ve iletişim formu'][position]
+            default:
+                return `${value} duyurusu · Web ve mobil önizleme`
+        }
+    }
+
+    function selectChoice(position) {
+        const link = links[index]
+        const { scene: slug, accent } = link.dataset
+        selections.set(slug, position)
+        Array.from(choices.children).forEach((choice, i) => choice.setAttribute('aria-pressed', String(i === position)))
+        result.textContent = describe(slug, choices.children[position].textContent, position)
+        scene?.select(slug, accent, position)
+    }
+
+    function selectProject(position) {
+        index = position
+        const link = links[index]
+        const { scene: slug, accent, image, prompt } = link.dataset
+        stage.style.setProperty('--stage-accent', accent)
+        if (photo && photo.getAttribute('src') !== image && index !== 0) photo.src = image
+        if (photo && index === 0 && firstPhoto) photo.src = firstPhoto
+        links.forEach((item, i) => {
+            if (i === index) item.setAttribute('aria-current', 'true')
+            else item.removeAttribute('aria-current')
+        })
+        kind.textContent = link.dataset.kind
+        title.textContent = link.querySelector('span').textContent
+        detail.href = link.href
+        field.querySelector('legend').textContent = prompt
+        choices.replaceChildren(...JSON.parse(link.dataset.choices).map((label, i) => {
+            const button = document.createElement('button')
+            button.type = 'button'
+            button.textContent = label
+            button.addEventListener('click', () => selectChoice(i))
+            return button
+        }))
+        selectChoice(selections.get(slug) ?? 0)
+    }
+
+    function updateScroll() {
+        ticking = false
+        const rect = viewport.getBoundingClientRect()
+        const progress = Math.max(0, Math.min(1, -rect.top / rect.height))
+        scene?.scroll(progress)
+    }
+
+    const firstPhoto = photo?.getAttribute('src')
+    field.hidden = false
+    selectProject(0)
+    links.forEach((link, i) => link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        event.preventDefault()
+        selectProject(i)
+    }))
+    nav.addEventListener('keydown', event => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+        event.preventDefault()
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? links.length - 1
+            : (index + (event.key === 'ArrowRight' ? 1 : -1) + links.length) % links.length
+        selectProject(next)
+        links[next].focus()
+    })
+    viewport.addEventListener('pointermove', event => {
+        if (!scene || motion.matches || !finePointer.matches || event.pointerType !== 'mouse') return
+        const bounds = viewport.getBoundingClientRect()
+        scene.move((event.clientX - bounds.left) / bounds.width * 2 - 1,
+            (event.clientY - bounds.top) / bounds.height * 2 - 1)
+    }, { passive: true })
+    viewport.addEventListener('pointerleave', () => scene?.move(0, 0), { passive: true })
+    window.addEventListener('scroll', () => {
+        if (!scene || ticking) return
+        ticking = true
+        requestAnimationFrame(updateScroll)
+    }, { passive: true })
+
+    // Prefer the photograph and interactive controls whenever WebGL cannot initialize.
+    const observer = new IntersectionObserver(async ([entry]) => {
+        if (!entry.isIntersecting) return
+        observer.disconnect()
+        try {
+            const { createProjectScene } = await import('./studio-project-scene')
+            scene = createProjectScene(canvas, {
+                reducedMotion: motion,
+                onReady: (ready = true) => stage.classList.toggle('has-3d', ready),
+            })
+            selectChoice(selections.get(links[index].dataset.scene))
+            updateScroll()
+        } catch {
+            stage.classList.remove('has-3d')
+        }
+    })
+    observer.observe(viewport)
+}

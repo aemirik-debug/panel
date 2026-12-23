@@ -1,4 +1,5 @@
 import './studio-motion'
+import './studio-project-stage'
 
 const menu = document.querySelector('.orbit-mobile')
 
@@ -16,7 +17,7 @@ if (menu) {
 
 // Motion is optional. The content, navigation and disclosures work without JavaScript.
 const motion = matchMedia('(prefers-reduced-motion: no-preference)')
-const scene = document.querySelector('.orbit-hero')
+const scene = document.querySelector('.orbit-hero:not(.has-project-stage)')
 if (scene && matchMedia('(pointer: fine)').matches) {
     scene.addEventListener('pointermove', event => {
         if (!motion.matches) return
