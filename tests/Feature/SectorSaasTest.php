@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Admin\Resources\Pages\CreateTenant;
 use App\Filament\Admin\Resources\Pages\EditTenant;
+use App\Filament\Admin\Resources\Pages\ListTenants;
 use App\Filament\App\Pages\SectorModule;
 use App\Models\SectorEntry;
 use App\Models\SectorRequest;
@@ -128,7 +129,32 @@ class SectorSaasTest extends TestCase
         Livewire::withQueryParams(['tema' => 'koyu-prestij', 'sektor' => 'otomotiv'])->test(CreateTenant::class)
             ->assertSet('data.sector_profile', 'otomotiv')
             ->assertSet('data.sector_style', 'koyu-prestij')
-            ->assertSet('data.modules', SectorCatalog::defaults('baslangic', 'otomotiv'));
+            ->assertSet('data.modules', SectorCatalog::defaults('baslangic', 'otomotiv'))
+            ->set('data.sector_profile', 'yapi')
+            ->assertSet('data.sector_style', 'koyu-prestij')
+            ->assertSet('data.modules', SectorCatalog::defaults('baslangic', 'yapi'));
+    }
+
+    public function test_site_list_filters_the_effective_theme_for_default_explicit_and_legacy_styles(): void
+    {
+        $auto = $this->site('otomotiv');
+        $legacy = $this->site('turizm');
+        $legacy->update(['sector_style' => 'dark']);
+        $different = $this->site('saglik');
+        $general = $this->site('emlak');
+        $studio = $this->site('kurumsal');
+        $studio->domains()->create(['domain' => 'moonpik.com']);
+
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_SUPER_ADMIN]));
+
+        Livewire::test(ListTenants::class)
+            ->filterTable('theme', 'koyu-prestij')
+            ->assertCanSeeTableRecords([$auto, $legacy])
+            ->assertCanNotSeeTableRecords([$different, $general, $studio])
+            ->filterTable('theme', SiteTheme::CORPORATE)
+            ->assertCanSeeTableRecords([$general])
+            ->assertCanNotSeeTableRecords([$auto, $legacy, $different, $studio]);
     }
 
     public function test_paid_addon_controls_the_panel_and_public_route_without_erasing_content(): void

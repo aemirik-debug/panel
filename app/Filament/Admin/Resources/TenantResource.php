@@ -187,17 +187,9 @@ class TenantResource extends Resource
             ->filters([
                 \Filament\Tables\Filters\SelectFilter::make('package')->label('Paket')
                     ->options(['baslangic' => 'Başlangıç', 'kurumsal' => 'Kurumsal', 'pro' => 'Pro', 'profesyonel' => 'Pro (eski)']),
-                \Filament\Tables\Filters\SelectFilter::make('theme')->label('Tema')->options(['moonpik' => 'MoonPik Teknoloji'] + SiteTheme::options())
-                    ->query(function (Builder $query, array $data): Builder {
-                        $theme = $data['value'] ?? null;
-                        if (blank($theme)) {
-                            return $query;
-                        }
-                        $studio = fn (Builder $domains) => $domains->where('domain', 'moonpik.com');
-
-                        return $theme === 'moonpik' ? $query->whereHas('domains', $studio)
-                            : $query->whereDoesntHave('domains', $studio)->where('theme', $theme);
-                    }),
+                \Filament\Tables\Filters\SelectFilter::make('theme')->label('Tema')
+                    ->options(['moonpik' => 'MoonPik Teknoloji'] + SectorThemeCatalog::options() + SiteTheme::options())
+                    ->query(fn (Builder $query, array $data): Builder => self::filterByTheme($query, $data['value'] ?? null)),
                 \Filament\Tables\Filters\Filter::make('domain_missing')->label('Alan adı eksik')
                     ->query(fn (Builder $query) => $query->doesntHave('domains')),
             ])
@@ -217,6 +209,40 @@ class TenantResource extends Resource
                     DeleteAction::make()->requiresConfirmation()->modalDescription('Siteyi silmek kayıtlı içerikleri de etkileyebilir. Devam etmeden önce yedeğinizi kontrol edin.'),
                 ]),
             ]);
+    }
+
+    private static function filterByTheme(Builder $query, ?string $theme): Builder
+    {
+        if (blank($theme)) {
+            return $query;
+        }
+
+        $studio = fn (Builder $domains) => $domains->where('domain', 'moonpik.com');
+        if ($theme === 'moonpik') {
+            return $query->whereHas('domains', $studio);
+        }
+        $query->whereDoesntHave('domains', $studio);
+
+        $profiles = SectorCatalog::PROFILES;
+        $catalog = SectorThemeCatalog::THEMES;
+        $profileColumn = 'data->sector_profile';
+        $styleColumn = 'data->sector_style';
+        $knownCodes = [...array_keys($catalog), ...array_column($catalog, 'renderer')];
+        $usesDefault = fn (Builder $sites) => $sites->whereNull($styleColumn)->orWhereNotIn($styleColumn, $knownCodes);
+
+        if (isset($catalog[$theme])) {
+            $defaultProfiles = array_keys(array_filter($profiles, fn (array $profile) => ($profile['style'] ?? null) === $theme));
+
+            return $query->whereIn($profileColumn, array_keys($profiles))
+                ->where(fn (Builder $sites) => $sites->whereIn($styleColumn, [$theme, $catalog[$theme]['renderer']])
+                    ->orWhere(fn (Builder $defaults) => $defaults->whereIn($profileColumn, $defaultProfiles)->where($usesDefault)));
+        }
+
+        $profilesWithoutDefault = array_keys(array_filter($profiles, fn (array $profile) => ! isset($profile['style'])));
+
+        return $query->where('theme', $theme)
+            ->where(fn (Builder $sites) => $sites->whereNull($profileColumn)->orWhereNotIn($profileColumn, array_keys($profiles))
+                ->orWhere(fn (Builder $defaults) => $defaults->whereIn($profileColumn, $profilesWithoutDefault)->where($usesDefault)));
     }
 
     public static function websiteUrl(Tenant $tenant, string $path = ''): ?string

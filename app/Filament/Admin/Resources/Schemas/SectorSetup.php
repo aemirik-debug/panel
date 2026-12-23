@@ -36,13 +36,15 @@ class SectorSetup
                     ->afterStateUpdated(function (Get $get, Set $set, ?string $old, ?string $state): void {
                         $package = $get('package') ?: 'baslangic';
                         $set('modules', self::moveSelection($get('modules'), SectorCatalog::defaults($package, $old), SectorCatalog::defaults($package, $state)));
-                        if ($get('sector_style') === SectorCatalog::style(null, $old) || blank($get('sector_style'))) {
-                            $set('sector_style', SectorCatalog::style(null, $state));
-                        }
                     }),
                 Select::make('sector_style')
                     ->label('Site teması')
-                    ->placeholder('Sektörün varsayılan teması')
+                    ->placeholder(function (Get $get): string {
+                        $primary = SectorCatalog::style(null, $get('sector_profile'));
+                        $label = SectorThemeCatalog::THEMES[$primary]['label'] ?? null;
+
+                        return $label ? $label.' · Sektör varsayılanı' : 'Sektörün varsayılan teması';
+                    })
                     ->options(SectorThemeCatalog::options())
                     ->afterStateHydrated(fn (Select $component, ?string $state) => $component->state(SectorThemeCatalog::code($state)))
                     ->hintAction(Action::make('temaKatalogu')->label('Tema kataloğu')

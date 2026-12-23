@@ -36,6 +36,8 @@ Haber, emlak, dans, güzellik, B2B tedarik ve akademi için önceki sektörel se
 5. **Müşteri Siteleri → Düzenle → Modül ve fiyat ayarla** ekranında modülü seçin ve etkin durumunu belirleyin. Ek bedeli TL olarak girin. Etkin modüllerin bedelleri site bazında teklif için toplanır. Kapalı modül kayıtları korunur ve yeniden açılınca geri görünür.
 6. İngilizce sürüm için **İngilizce site ve çeviriler** modülünde açılış metnini yayımlayın. Her içeriğin İngilizce alanlarını kendi formunda doldurun. Türkçe metin, çevirisi eksik alanlarda kullanılmaya devam eder.
 
+Tema seçimi boş bırakıldığında sektörün varsayılan teması uygulanır. Elle seçilen tema sektör değiştiğinde korunur. **Müşteri Siteleri → Filtreler → Tema** alanı sitede kullanılan tasarıma göre sonuç verir.
+
 Sektör, görünüm ve modül bedelleri mevcut tenant ayarlarında saklanır. İçerikler mevcut `sector_entries`, talepler `sector_requests` tablosunu kullanır. Örnek siteler MoonPik sektör sayfasında gezilebilir. Örnek form ekranları gerçek talep toplamaz.
 
 ## Görsel kaynakları
