@@ -2,16 +2,20 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\App\Resources\Settings\SettingResource;
+use App\Filament\Dashboard;
 use App\Http\Middleware\RedirectStaleFilamentEditRequests;
 use App\Http\Middleware\SetPanelLocale;
+use Filament\Enums\UserMenuPosition;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use App\Filament\Dashboard;
+use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -28,14 +32,17 @@ class AppPanelProvider extends PanelProvider
             ->path('yonetim')
             ->login()
             ->profile()
+            ->userMenu(position: UserMenuPosition::Sidebar)
             ->brandName('Site Yönetimi')
             ->darkMode(false)
             ->unsavedChangesAlerts()
             ->brandLogo(fn () => view('filament.brand'))
             ->viteTheme('resources/css/filament/moonpik.css')
             ->sidebarCollapsibleOnDesktop()
+            ->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn () => view('filament.panel-context'))
+            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, fn () => view('filament.login-context'))
             ->colors([
-                'primary' => Color::Indigo,
+                'primary' => Color::hex('#1e40af'),
             ])
             ->discoverResources(in: app_path('Filament/App/Resources'), for: 'App\\Filament\\App\\Resources')
             ->discoverPages(in: app_path('Filament/App/Pages'), for: 'App\Filament\App\Pages')
@@ -43,6 +50,15 @@ class AppPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/App/Widgets'), for: 'App\Filament\App\Widgets')
+            ->navigationItems([
+                NavigationItem::make('Ana sayfa')
+                    ->group('İçerik')
+                    ->icon('heroicon-o-home')
+                    ->sort(5)
+                    ->url(fn () => SettingResource::getUrl('index', ['ayar-sekmesi' => 'anasayfa']))
+                    ->isActiveWhen(fn () => request()->routeIs('filament.app.resources.settings.*') && request()->query('ayar-sekmesi') === 'anasayfa')
+                    ->visible(fn () => SettingResource::canAccess()),
+            ])
             ->navigationGroups([
                 'İçerik',
                 'Görseller',

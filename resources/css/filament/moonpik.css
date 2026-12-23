@@ -1,61 +1,69 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap');
 @import '../../../vendor/filament/filament/resources/css/theme.css';
-
 @import './workspace.css';
 
 @source '../../../app/Filament';
 @source '../../views/filament';
 
-@layer components {
-    .fi-body {
-        background-color: #f5f7fc;
-        color: #15213b;
-    }
+.fi-body {
+    --mp-surface: #f8f9ff;
+    --mp-panel: #fff;
+    --mp-tint: #eff4ff;
+    --mp-ink: #14243a;
+    --mp-muted: #505b70;
+    --mp-border: #d7ddea;
+    --mp-accent: #00288e;
+    --mp-primary: #1e40af;
+    --mp-selected: #99efe5;
+    --mp-selected-ink: #003b36;
+    --mp-title: 'Space Grotesk', Inter, sans-serif;
+    --mp-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --mp-radius: .75rem;
+    background: var(--mp-surface);
+    color: var(--mp-ink);
+}
 
-    .fi-sidebar {
-        background-color: #fff;
-        border-inline-end: 1px solid #e5eaf4;
-    }
+.fi-sidebar { background: var(--mp-panel); border-inline-end: 1px solid var(--mp-border); }
+.fi-topbar { background: var(--mp-panel); border-block-end: 1px solid var(--mp-border); box-shadow: none; }
+.fi-sidebar-header, .fi-sidebar-footer { background: var(--mp-panel); }
+.fi-sidebar-footer { border-block-start: 1px solid var(--mp-border); }
+.fi-sidebar-nav { scrollbar-width: thin; }
+.fi-sidebar-group-label { color: var(--mp-muted); font-size: .71rem; font-weight: 650; letter-spacing: .055em; text-transform: uppercase; }
+.fi-sidebar-item-btn { border-radius: .5rem; }
+.fi-sidebar-item:not(.fi-active) > .fi-sidebar-item-btn:hover { background: var(--mp-tint); }
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background: var(--mp-selected); }
+.fi-sidebar-item.fi-active :is(.fi-sidebar-item-label, .fi-icon) { color: var(--mp-selected-ink); }
+.fi-sidebar-item.fi-active .fi-sidebar-item-label { font-weight: 650; }
+.fi-logo:has(.mp-brand) { height: auto; }
+.mp-brand { display: block; line-height: 1; }
+.mp-brand img { width: 8rem; height: auto; }
+.mp-brand small { display: block; margin-top: .25rem; color: var(--mp-muted); font-size: .72rem; font-weight: 550; }
+.mp-panel-context { display: grid; min-width: 0; line-height: 1.3; gap: .15rem; }
+.mp-panel-context strong { font-size: .84rem; font-weight: 650; }
+.mp-panel-context small { color: var(--mp-muted); font: .68rem/1.35 var(--mp-mono); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
-    .fi-topbar {
-        box-shadow: 0 1px 0 #e5eaf4;
-    }
+.fi-header-heading, .fi-simple-header-heading, .fi-section-header-heading, .fi-ta-header-heading { font-family: var(--mp-title); letter-spacing: -.018em; }
+.fi-header-subheading { max-width: 66ch; color: var(--mp-muted); }
+.fi-section:not(.fi-section-not-contained), .fi-ta-ctn { border-radius: var(--mp-radius); background: var(--mp-panel); box-shadow: 0 0 0 1px var(--mp-border); }
+.fi-ta-table .fi-ta-cell { vertical-align: middle; }
+.fi-ta-header-row { background: var(--mp-tint); }
+.fi-tabs { max-width: 100%; scrollbar-width: thin; }
+.fi-tabs-item { border-radius: .5rem; }
+.fi-tabs-item.fi-active { background: var(--mp-selected); }
+.fi-tabs-item.fi-active :is(.fi-tabs-item-label, .fi-icon) { color: var(--mp-selected-ink); }
+.fi-simple-layout { background: var(--mp-surface); }
+.fi-simple-main { background: var(--mp-panel); border: 1px solid var(--mp-border); border-radius: var(--mp-radius); box-shadow: 0 5px 22px #14243a09; }
+.fi-simple-header-heading { font-size: 1.55rem; }
+.fi-simple-header .mp-brand small { display: none; }
+.mp-login-context { display: grid; gap: .85rem; text-align: center; }
+.mp-login-context p { font: .78rem/1.45 var(--mp-mono); color: var(--mp-muted); overflow-wrap: anywhere; }
+.mp-login-context nav { display: flex; gap: .25rem; padding: .25rem; border-radius: .6rem; background: var(--mp-tint); }
+.mp-login-context nav > * { flex: 1; padding: .53rem .45rem; border-radius: .45rem; font-size: .82rem; font-weight: 600; }
+.mp-login-context nav a:hover, .mp-login-context nav a:focus-visible { background: white; color: var(--mp-accent); }
+.mp-login-context [aria-current] { color: var(--mp-selected-ink); background: var(--mp-selected); }
 
-    .fi-logo {
-        color: #202c58;
-        font-weight: 700;
-        letter-spacing: -.035em;
-    }
-
-    .fi-sidebar-group-label {
-        color: #4b5977;
-        font-weight: 650;
-    }
-
-    .fi-sidebar-item-button {
-        border-radius: .75rem;
-    }
-
-    .fi-simple-layout {
-        background: radial-gradient(ellipse at top, #e7ecff, transparent 55%), #f5f7fc;
-    }
-
-    .fi-simple-main, .fi-ta-ctn, .fi-section:not(.fi-section-not-contained) {
-        border-radius: 1.125rem;
-        box-shadow: 0 1px 2px #1726550a, 0 6px 20px #17265508;
-    }
-
-    .fi-tabs {
-        max-width: 100%;
-        scrollbar-width: thin;
-    }
-
-    @media (max-width: 40rem) {
-        .fi-simple-main, .fi-section:not(.fi-section-not-contained) {
-            border-radius: .875rem;
-        }
-
-        .fi-section-header, .fi-section-content {
-            padding-inline: 1rem;
-        }
-    }
+@media (max-width: 47.99rem) {
+    .fi-topbar-start:has(.mp-panel-context) > .fi-logo,
+    .fi-topbar-start:has(.mp-panel-context) > a:has(.fi-logo) { display: none; }
+    .fi-section-header, .fi-section-content { padding-inline: 1rem; }
 }

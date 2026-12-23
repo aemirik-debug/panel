@@ -2,14 +2,18 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Admin\Resources\TenantResource;
+use App\Filament\Dashboard;
 use App\Http\Middleware\SetPanelLocale;
+use Filament\Enums\UserMenuPosition;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use App\Filament\Dashboard;
+use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -29,14 +33,17 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->profile()
+            ->userMenu(position: UserMenuPosition::Sidebar)
             ->brandName('MoonPik · Süper Admin')
             ->darkMode(false)
             ->unsavedChangesAlerts()
             ->brandLogo(fn () => view('filament.brand'))
             ->viteTheme('resources/css/filament/moonpik.css')
             ->sidebarCollapsibleOnDesktop()
+            ->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn () => view('filament.panel-context'))
+            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, fn () => view('filament.login-context'))
             ->colors([
-                'primary' => Color::Indigo,
+                'primary' => Color::hex('#1e40af'),
             ])
             ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\\Filament\\Admin\\Resources')
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\\Filament\\Admin\\Pages')
@@ -58,6 +65,14 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+            ])
+            ->navigationItems([
+                NavigationItem::make('Yeni müşteri sitesi')
+                    ->group('Siteler')
+                    ->icon('heroicon-o-plus-circle')
+                    ->sort(10)
+                    ->url(fn () => TenantResource::getUrl('create'))
+                    ->visible(fn () => TenantResource::canCreate()),
             ])
             ->navigationGroups([
                 'Siteler',

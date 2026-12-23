@@ -6,11 +6,28 @@ use App\Filament\Admin\Resources\TenantResource;
 use App\Models\User;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
+use Filament\Resources\Pages\CreateRecord\Concerns\HasWizard;
+use Filament\Schemas\Components\Wizard\Step;
 use Illuminate\Support\Str;
 
 class CreateTenant extends CreateRecord
 {
+    use HasWizard;
+
     protected static string $resource = TenantResource::class;
+
+    public function getTitle(): string
+    {
+        return 'Yeni müşteri sitesi';
+    }
+
+    public function getSteps(): array
+    {
+        return array_map(
+            fn (array $section): Step => Step::make($section['label'])->icon($section['icon'])->schema($section['fields']),
+            TenantResource::formSections(),
+        );
+    }
 
     protected function afterCreate(): void
     {

@@ -16,8 +16,9 @@ class ListSettings extends ListRecords
         parent::mount();
 
         $setting = Setting::first();
+        $parameters = request()->query('ayar-sekmesi') === 'anasayfa' ? ['ayar-sekmesi' => 'anasayfa'] : [];
         $this->redirect($setting
-            ? SettingResource::getUrl('edit', ['record' => $setting])
-            : SettingResource::getUrl('create'));
+            ? SettingResource::getUrl('edit', ['record' => $setting] + $parameters)
+            : SettingResource::getUrl('create', $parameters));
     }
 }
