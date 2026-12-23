@@ -44,7 +44,7 @@ class GalleryResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Görsel & Medya';
+        return 'Medya';
     }
 
     public static function getPluralLabel(): string

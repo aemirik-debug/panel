@@ -13,6 +13,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class SupportTicketCentralResource extends Resource
 {
@@ -21,6 +22,8 @@ class SupportTicketCentralResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-ticket';
 
     protected static ?string $navigationLabel = 'Destek Talepleri';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Destek';
 
     protected static ?string $pluralLabel = 'Destek Talepleri';
 

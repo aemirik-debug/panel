@@ -30,7 +30,7 @@ class SupportTicketResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'İletişim & Etkileşim';
+        return 'İletişim ve Destek';
     }
 
     public static function getModelLabel(): string

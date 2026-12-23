@@ -29,7 +29,7 @@ class UserResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Yapılandırma';
+        return 'Site Ayarları';
     }
 
     public static function getNavigationLabel(): string

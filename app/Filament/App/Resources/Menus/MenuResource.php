@@ -32,7 +32,7 @@ class MenuResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Kurumsal İçerik';
+        return 'İçerik';
     }
 
     public static function getModelLabel(): string

@@ -39,7 +39,7 @@ class CommentResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Kurumsal İçerik';
+        return 'İçerik';
     }
 
     protected static ?int $navigationSort = 40;

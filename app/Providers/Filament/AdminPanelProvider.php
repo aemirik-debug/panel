@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Middleware\SetPanelLocale;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -17,8 +18,6 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
-use Filament\Navigation\NavigationItem; // Destek linki için gerekli
-use Filament\Navigation\NavigationGroup; // Gruplandırma için gerekli
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -31,20 +30,23 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->profile()
-            ->brandName('Süper Admin')
+            ->brandName('MoonPik · Süper Admin')
+            ->darkMode(false)
+            ->viteTheme('resources/css/filament/moonpik.css')
+            ->sidebarCollapsibleOnDesktop()
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::Indigo,
             ])
             ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\\Filament\\Admin\\Resources')
-			->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\\Filament\\Admin\\Pages')
+            ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\\Filament\\Admin\\Pages')
             ->pages([
                 Pages\Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
                 Widgets\AccountWidget::class,
-                Widgets\FilamentInfoWidget::class,
             ])
+            ->middleware([SetPanelLocale::class], isPersistent: true)
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
@@ -59,20 +61,9 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ])
-            // --- BURASI SENİN İSTEDİĞİN SİTE YÖNETİMİ VE DESTEK YAPISI ---
             ->navigationGroups([
-    \Filament\Navigation\NavigationGroup::make()
-         ->label('SİTE YÖNETİMİ') // Hepsi büyük harf olsun
-         ->collapsible(true),
-    \Filament\Navigation\NavigationGroup::make()
-         ->label('Modüller')
-         ->collapsible(true),
-])
-            ->navigationItems([
-                NavigationItem::make('Destek')
-                    ->url('https://google.com', shouldOpenInNewTab: true)
-                    ->icon('heroicon-o-globe-alt') // Dünya ikonu (image_af2b20.png'deki gibi)
-                    ->sort(100), // En altta durmasını sağlar
+                'Müşteri Siteleri',
+                'Destek',
             ]);
     }
 }

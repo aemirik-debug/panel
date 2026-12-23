@@ -46,7 +46,7 @@ class ProductResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Ürün Yönetimi';
+        return 'Ürünler';
     }
 
     protected static ?int $navigationSort = 10;

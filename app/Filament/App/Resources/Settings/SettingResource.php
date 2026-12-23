@@ -36,7 +36,7 @@ class SettingResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Yapılandırma';
+        return 'Site Ayarları';
     }
 
     public static function getNavigationLabel(): string
@@ -53,7 +53,7 @@ class SettingResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Site Ayarlari')
+                Tabs::make('Site Ayarları')
                     ->persistTabInQueryString('ayar-sekmesi')
                     ->tabs([
                         Tab::make('Genel')
@@ -238,7 +238,7 @@ class SettingResource extends Resource
                                     ]),
                             ]),
 
-                        Tab::make('SEO ve Footer')
+                        Tab::make('SEO ve Alt Bilgi')
                             ->schema([
                                 Section::make('SEO Ayarlari')
                                     ->schema([
@@ -279,7 +279,7 @@ class SettingResource extends Resource
                                     ]),
                             ]),
 
-                        Tab::make('E-posta Sunucu')
+                        Tab::make('Gelişmiş E-posta')
                             ->schema([
                                 Section::make('Mail Sunucu Ayarlari')
                                     ->description('Formlari kendi mail sunucunuz uzerinden gondermek icin bu bolumu doldurun. Bos birakildiktan .env dosyasindaki ayarlar kullanilir.')

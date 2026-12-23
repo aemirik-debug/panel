@@ -34,7 +34,7 @@ class ServiceResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Kurumsal İçerik';
+        return 'İçerik';
     }
 
     public static function getPluralLabel(): string

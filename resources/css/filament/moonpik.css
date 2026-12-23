@@ -1,0 +1,59 @@
+@import '../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../app/Filament';
+@source '../../views/filament';
+
+@layer components {
+    .fi-body {
+        background-color: #f5f7fc;
+        color: #15213b;
+    }
+
+    .fi-sidebar {
+        background-color: #fff;
+        border-inline-end: 1px solid #e5eaf4;
+    }
+
+    .fi-topbar {
+        box-shadow: 0 1px 0 #e5eaf4;
+    }
+
+    .fi-logo {
+        color: #202c58;
+        font-weight: 700;
+        letter-spacing: -.035em;
+    }
+
+    .fi-sidebar-group-label {
+        color: #4b5977;
+        font-weight: 650;
+    }
+
+    .fi-sidebar-item-button {
+        border-radius: .75rem;
+    }
+
+    .fi-simple-layout {
+        background: radial-gradient(ellipse at top, #e7ecff, transparent 55%), #f5f7fc;
+    }
+
+    .fi-simple-main, .fi-ta-ctn, .fi-section:not(.fi-section-not-contained) {
+        border-radius: 1.125rem;
+        box-shadow: 0 1px 2px #1726550a, 0 6px 20px #17265508;
+    }
+
+    .fi-tabs {
+        max-width: 100%;
+        scrollbar-width: thin;
+    }
+
+    @media (max-width: 40rem) {
+        .fi-simple-main, .fi-section:not(.fi-section-not-contained) {
+            border-radius: .875rem;
+        }
+
+        .fi-section-header, .fi-section-content {
+            padding-inline: 1rem;
+        }
+    }
+}

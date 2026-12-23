@@ -40,7 +40,7 @@ class EventResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'İletişim & Etkileşim';
+        return 'İletişim ve Destek';
     }
 
     protected static ?int $navigationSort = 130;
