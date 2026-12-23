@@ -106,7 +106,7 @@ class AnnouncementPackageControlTest extends TestCase
             ->create(['is_active' => true]);
         
         // API'den getir
-        $response = $this->getJson('/api/announcements');
+        $response = $this->getJson('http://test-tenant.test/api/announcements');
         
         // Başlangıç paketinde yalnız 1 döndürülmelidir
         $response->assertStatus(200);
@@ -126,10 +126,10 @@ class AnnouncementPackageControlTest extends TestCase
             ->create(['is_active' => true]);
         
         // API'den getir
-        $response = $this->getJson('/api/announcements');
+        $response = $this->getJson('http://test-tenant.test/api/announcements');
         
-        // Profesyonel paketinde maksimum 5 döndürülmelidir
+        // Eski profesyonel paket adı Pro ile aynı duyuru erişimini kullanır.
         $response->assertStatus(200);
-        $this->assertCount(5, $response->json('data'));
+        $this->assertCount(7, $response->json('data'));
     }
 }

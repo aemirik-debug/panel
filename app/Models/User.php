@@ -40,11 +40,9 @@ class User extends Authenticatable implements FilamentUser // Buraya 'implements
     {
         // Merkezi admin paneline giriş izni
         if ($panel->getId() === 'admin') {
-            // Eğer rolü super_admin ise veya henüz hiç rol atanmamışsa (ilk kurulum) girişe izin ver
-            return $this->role === 'super_admin' || is_null($this->role);
+            return ! tenancy()->initialized && $this->role === self::ROLE_SUPER_ADMIN;
         }
 
-        // Müşteri (yonetim) paneline herkes girebilir (kendi verisine ulaşır)
-        return true;
+        return $panel->getId() === 'app' && tenancy()->initialized;
     }
 }

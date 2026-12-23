@@ -19,9 +19,10 @@ return [
     'central_domains' => [
         '127.0.0.1',
         'localhost',
-		'kurumsal.moonpik.test',
-		'kurumsal.moonpik.com',
-    ],	
+        'kurumsal.moonpik.test',
+        'kurumsal.moonpik.com',
+        parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST),
+    ],
 
     /**
      * Tenancy bootstrappers are executed when tenancy is initialized.
@@ -43,7 +44,8 @@ return [
      * Database tenancy config. Used by DatabaseTenancyBootstrapper.
      */
     'database' => [
-        'central_connection' => env('DB_CONNECTION', 'central'),
+        'central_connection' => env('DB_CONNECTION', 'sqlite'),
+        'sqlite_path' => env('TENANT_DATABASE_PATH'),
 
         /**
          * Connection used as a "template" for the dynamically created tenant database connection.
@@ -62,7 +64,7 @@ return [
          * TenantDatabaseManagers are classes that handle the creation & deletion of tenant databases.
          */
         'managers' => [
-            'sqlite' => Stancl\Tenancy\TenantDatabaseManagers\SQLiteDatabaseManager::class,
+            'sqlite' => App\Tenancy\PersistentSQLiteDatabaseManager::class,
             'mysql' => Stancl\Tenancy\TenantDatabaseManagers\MySQLDatabaseManager::class,
             'pgsql' => Stancl\Tenancy\TenantDatabaseManagers\PostgreSQLDatabaseManager::class,
 

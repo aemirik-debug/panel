@@ -323,7 +323,7 @@ Route::middleware([
         }
 
         return view("themes.{$theme}.pages.custom-page", compact('page', 'settings', 'aboutAlbums'));
-    })->where('slug', '^(?!admin|panel|storage|projeler|referanslar|hizmetler|servis|blog|iletisim|urunler|foto-galeri).*$')->name('pages.show');
+    })->where('slug', '^(?!admin|panel|storage|projeler|referanslar|hizmetler|servis|blog|iletisim|urunler|foto-galeri)[^/]+$')->name('pages.show');
 });
 
 // API ROUTES (Duyurular, İçerik, vb.)

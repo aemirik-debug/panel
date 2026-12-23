@@ -3,8 +3,10 @@
 namespace App\Filament\Admin\Resources\Pages;
 
 use App\Filament\Admin\Resources\TenantResource;
+use App\Models\User;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
+use Illuminate\Support\Str;
 
 class CreateTenant extends CreateRecord
 {
@@ -14,13 +16,22 @@ class CreateTenant extends CreateRecord
     {
         $tenant = $this->record;
         $tenantId = (string) $tenant->id;
-        $domain = optional($tenant->domains()->first())->domain ?? ($tenantId . '.test');
+        $domain = $tenant->domains()->firstOrFail()->domain;
+        $email = "admin@{$tenantId}.com";
+        $password = Str::password(24);
+
+        $tenant->run(fn () => User::create([
+            'name' => 'Site Yöneticisi',
+            'email' => $email,
+            'role' => User::ROLE_SITE_MANAGER,
+            'password' => $password,
+        ]));
 
         Notification::make()
-            ->title('Musteri panel girisi olusturuldu')
+            ->title('Müşteri paneli oluşturuldu')
             ->success()
             ->persistent()
-            ->body("Panel: http://{$domain}/yonetim\nE-posta: admin@{$tenantId}.com\nSifre: 12345678\n\nIlk giriste sifreyi degistirmeniz onerilir.")
+            ->body("Panel: https://{$domain}/yonetim\nE-posta: {$email}\nİlk giriş parolası: {$password}")
             ->send();
     }
 }

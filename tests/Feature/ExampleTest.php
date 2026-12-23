@@ -2,18 +2,12 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_the_central_domain_opens_the_administrator_login(): void
     {
-        $response = $this->get('/');
-
-        $response->assertStatus(200);
+        $this->get(config('app.url'))->assertRedirectToRoute('filament.admin.auth.login');
     }
 }

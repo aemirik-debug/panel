@@ -12,9 +12,6 @@ use Stancl\Tenancy\Events;
 use Stancl\Tenancy\Jobs;
 use Stancl\Tenancy\Listeners;
 use Stancl\Tenancy\Middleware;
-use Stancl\Tenancy\Events\TenantCreated;
-use App\Models\User;
-use Illuminate\Support\Facades\Hash;
 
 class TenancyServiceProvider extends ServiceProvider
 {
@@ -115,13 +112,6 @@ class TenancyServiceProvider extends ServiceProvider
         \Stancl\Tenancy\Events\TenantCreated::class,
         function (\Stancl\Tenancy\Events\TenantCreated $event) {
             $event->tenant->run(function ($tenant) {
-                // 1. Otomatik olarak müşteri panel giriş bilgilerini oluştur
-                \App\Models\User::create([
-                    'name'     => 'Müşteri Yöneticisi',
-                    'email'    => 'admin@' . $tenant->id . '.com', // Örn: admin@musteri1.com
-                    'password' => \Illuminate\Support\Facades\Hash::make('12345678'),
-                ]);
-
                 $activeModules = $tenant->modules ?? \App\Models\Tenant::getPackageModules($tenant->package ?? 'baslangic');
 
                 if (in_array('maps', $activeModules, true)) {

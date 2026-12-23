@@ -46,33 +46,8 @@ Route::get('/blog/{slug}', function ($slug) {
 })->name('blog.show');
 
 
-// 1. ANA SAYFA (Central - Fallback to theme_1)
-Route::get('/', function () {
-    $theme = 'theme_1'; // Central domain için fallback tema
-    
-    $services = \App\Models\Service::where('is_active', true)
-        ->orderBy('order', 'asc')
-        ->get();
-    
-    $sliders = \App\Models\Slider::where('is_active', true)
-        ->orderBy('order', 'asc')
-        ->get();
-    
-    $settings = \App\Models\Setting::first();
-
-    $homeAlbums = \App\Models\Album::where('is_active', true)
-        ->whereJsonContains('show_on', 'home')
-        ->orderBy('order', 'asc')
-        ->get();
-
-    $references = \App\Models\Portfolio::where('is_active', true)
-        ->orderBy('order', 'asc')
-        ->get();
-
-    $posts = \App\Models\Post::where('is_active', true)->orderBy('created_at', 'desc')->get();
-    
-    return view("themes.{$theme}.pages.welcome", compact('services', 'sliders', 'settings', 'homeAlbums', 'references', 'posts'));
-});
+Route::domain(parse_url(config('app.url'), PHP_URL_HOST))
+    ->get('/', fn () => redirect()->route('filament.admin.auth.login'));
 
 // 2. HİZMET DETAY
 Route::get('/servis/{slug}', function ($slug) {
@@ -309,102 +284,6 @@ Route::middleware([
     Route::post('/announcements/{announcement}/view', [\App\Http\Controllers\Api\AnnouncementController::class, 'view']);
 });
 
-Route::get('/debug-domains', function () {
-    if (!\Illuminate\Support\Facades\Schema::hasTable('domains')) {
-        return 'Domains table missing.';
-    }
-    return response()->json(
-        \Stancl\Tenancy\Database\Models\Domain::all()->toArray()
-    );
-});
-
-Route::get('/force-setup', function () {
-    try {
-        $dbPath = database_path('database.sqlite');
-        
-        // Ensure database directory exists
-        if (!file_exists(database_path())) {
-            mkdir(database_path(), 0777, true);
-        }
-        
-        // Touch sqlite file if not exists
-        if (!file_exists($dbPath)) {
-            touch($dbPath);
-        }
-        chmod($dbPath, 0666);
-
-        $output = [];
-        
-        // Run fix command for central
-        \Illuminate\Support\Facades\Artisan::call('app:fix-missing-tables');
-        $output['central_fix'] = \Illuminate\Support\Facades\Artisan::output();
-
-        // Run migrate central
-        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-        $output['central_migrate'] = \Illuminate\Support\Facades\Artisan::output();
-
-        // Run seed central
-        \Illuminate\Support\Facades\Artisan::call('db:seed', ['--force' => true]);
-        $output['central_seed'] = \Illuminate\Support\Facades\Artisan::output();
-        
-        // Fix Tenant databases
-        if (\Illuminate\Support\Facades\Schema::hasTable('tenants')) {
-            $tenants = \App\Models\Tenant::all();
-            foreach ($tenants as $tenant) {
-                // Determine tenant db path
-                // Tenancy creates it with prefix 'tenant' and id.
-                $tenantDbName = 'tenant' . $tenant->id;
-                $tenantDbPath = database_path($tenantDbName);
-                
-                if (!file_exists($tenantDbPath)) {
-                    touch($tenantDbPath);
-                    chmod($tenantDbPath, 0666);
-                    $output['tenant_creation_' . $tenant->id] = "Created missing DB at $tenantDbPath";
-                }
-                
-                // For safety, force the migrations for this specific tenant
-                \Illuminate\Support\Facades\Artisan::call('tenants:migrate', [
-                    '--tenants' => [$tenant->id],
-                    '--force' => true
-                ]);
-                $output['tenant_migrate_' . $tenant->id] = \Illuminate\Support\Facades\Artisan::output();
-                
-                // Force seed
-                \Illuminate\Support\Facades\Artisan::call('tenants:seed', [
-                    '--tenants' => [$tenant->id],
-                    '--force' => true
-                ]);
-                $output['tenant_seed_' . $tenant->id] = \Illuminate\Support\Facades\Artisan::output();
-                
-                // Make sure admin user exists in tenant db
-                $tenant->run(function ($t) {
-                    if (!\App\Models\User::where('email', 'admin@' . $t->id . '.com')->exists()) {
-                        \App\Models\User::create([
-                            'name'     => 'Müşteri Yöneticisi',
-                            'email'    => 'admin@' . $t->id . '.com',
-                            'password' => \Illuminate\Support\Facades\Hash::make('12345678'),
-                            'role'     => 'admin',
-                        ]);
-                    }
-                });
-            }
-        }
-        
-        return response()->json([
-            'status' => 'success',
-            'db_path' => $dbPath,
-            'db_writable' => is_writable($dbPath),
-            'output' => $output
-        ]);
-    } catch (\Exception $e) {
-        return response()->json([
-            'status' => 'error',
-            'message' => $e->getMessage(),
-            'trace' => $e->getTraceAsString()
-        ], 500);
-    }
-});
-
 // 8. ÖZEL SAYFALAR (Menüden bağlanan içerik sayfaları)
 Route::get('/{slug}', function (string $slug) {
     $theme = 'theme_1';
@@ -428,4 +307,4 @@ Route::get('/{slug}', function (string $slug) {
     }
 
     return view("themes.{$theme}.pages.custom-page", compact('page', 'settings', 'aboutAlbums'));
-})->where('slug', '^(?!admin|panel|storage).*$')->name('pages.show');
+})->where('slug', '^(?!admin|panel|storage)[^/]+$')->name('pages.show');

@@ -81,6 +81,16 @@
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-fzw3-cjhk-3239": {
+                        "on-audit": false,
+                        "reason": "Filament 5 requires OpenSpout 4. The application exports spreadsheets via Laravel Excel and never invokes OpenSpout ODS or XLSX readers. Keep this advisory visible in audits."
+                    }
+                }
+            }
+        },
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true

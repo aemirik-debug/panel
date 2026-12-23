@@ -27,8 +27,10 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
+            ->domain(parse_url(config('app.url'), PHP_URL_HOST))
             ->path('admin')
             ->login()
+            ->profile()
             ->brandName('Süper Admin')
             ->colors([
                 'primary' => Color::Amber,

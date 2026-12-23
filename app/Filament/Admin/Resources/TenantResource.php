@@ -23,6 +23,7 @@ use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Illuminate\Validation\Rule;
 use BackedEnum;
 
 class TenantResource extends Resource
@@ -48,6 +49,8 @@ class TenantResource extends Resource
                             ->placeholder('musteri1')
                             ->helperText('Örnek: musteri1, firmaismi, vb.')
                             ->required()
+                            ->maxLength(60)
+                            ->regex('/\A[a-z0-9][a-z0-9-]*\z/')
                             ->unique(ignoreRecord: true)
                             ->dehydrated(fn ($record) => $record === null), // Sadece yeni kayıtta gönder
                     ])
@@ -143,9 +146,13 @@ class TenantResource extends Resource
                             ->schema([
                                 TextInput::make('domain')
                                     ->label('Domain Adı')
-                                    ->placeholder('musteri1.test')
-                                    ->helperText('Herd kullanıyorsanız otomatik .test domain üretir')
-                                    ->required(),
+                                    ->placeholder('ornekfirma.com')
+                                    ->helperText('Alan adını girin ve DNS kaydını bu servise yönlendirin.')
+                                    ->required()
+                                    ->maxLength(253)
+                                    ->regex('/\A(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?\z/')
+                                    ->rule(Rule::notIn(config('tenancy.central_domains')))
+                                    ->unique(table: 'domains', ignoreRecord: true),
                             ])
                             ->minItems(1)
                             ->maxItems(1)

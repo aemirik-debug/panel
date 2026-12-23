@@ -1,34 +1,25 @@
 #!/bin/sh
-set -e
+set -eu
 
-echo "🚀 Uygulama kurulumu başlıyor..."
-
-# Eğer Railway'de kalıcı Volume kullanılıyorsa, izinleri garantiye alalım
-if [ -d "/var/www/html/database" ]; then
-    echo "Veritabanı dizini izinleri ayarlanıyor..."
-    chown -R www-data:www-data /var/www/html/database || true
-    touch /var/www/html/database/database.sqlite || true
-    chown www-data:www-data /var/www/html/database/database.sqlite || true
-    chmod 775 /var/www/html/database || true
-    chmod 664 /var/www/html/database/database.sqlite || true
+if [ "${RAILWAY_VOLUME_MOUNT_PATH:-}" != /data ]; then
+    echo 'This service requires a volume mounted at /data.' >&2
+    exit 1
 fi
 
-echo "Veritabanı göçleri (migrations) başlatılıyor..."
-php /var/www/html/artisan app:fix-missing-tables || true
-php /var/www/html/artisan migrate --force
+install -d -o www-data -g www-data -m 0750 /data /data/tenants \
+    /data/storage /data/storage/app /data/storage/app/private /data/storage/app/public \
+    /data/storage/framework /data/storage/framework/cache /data/storage/framework/cache/data \
+    /data/storage/framework/sessions /data/storage/framework/views /data/storage/logs
 
-echo "Varsayılan veriler (seeder) ekleniyor..."
-php /var/www/html/artisan db:seed --force
+touch "$DB_DATABASE"
+chown www-data:www-data "$DB_DATABASE"
+chmod 0640 "$DB_DATABASE"
 
-echo "Depolama bağlantısı (storage:link) oluşturuluyor..."
-php /var/www/html/artisan storage:link || true
+cd /var/www/html
+runuser -u www-data -- php artisan migrate --force
+runuser -u www-data -- php artisan tenants:migrate --force
+runuser -u www-data -- php artisan storage:link --force
 
-echo "Görünüm önbelleği oluşturuluyor..."
-php /var/www/html/artisan view:cache || true
-
-echo "Dosya izinleri ayarlanıyor..."
-chown -R www-data:www-data /var/www/html/database || true
-chown -R www-data:www-data /var/www/html/storage || true
-chown -R www-data:www-data /var/www/html/bootstrap/cache || true
-
-echo "✅ Uygulama kurulumu başarıyla tamamlandı!"
+if [ -n "${ADMIN_EMAIL:-}" ] || [ -n "${ADMIN_PASSWORD:-}" ]; then
+    runuser -u www-data -- php artisan app:ensure-admin
+fi

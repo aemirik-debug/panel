@@ -27,7 +27,8 @@ class AppPanelProvider extends PanelProvider
         return $panel
             ->id('app')
             ->path('yonetim')
-			->login()
+            ->login()
+            ->profile()
             ->brandName('Yönetim')
             ->colors([
                 'primary' => Color::Amber,
