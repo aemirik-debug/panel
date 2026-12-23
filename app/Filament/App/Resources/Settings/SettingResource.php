@@ -148,12 +148,12 @@ class SettingResource extends Resource
 
                         Tab::make('Ana Sayfa')->key('anasayfa')->icon('heroicon-o-home')
                             ->schema([
-                                Section::make('Açılış Alanı')
+                                Section::make('Açılış Alanı (Hero)')
                                     ->description($studio ? 'MoonPik açılışını buradan düzenleyin. Kapak yüklemezseniz ay manzarası kullanılır.' : 'Modern Kurumsal temanın başlığını, görselini ve ana bağlantısını düzenleyin.')
                                     ->collapsible()
                                     ->schema([
-                                        TextInput::make('hero_title')->default($studio ? MoonPikStudio::COPY['hero_title'] : null)->placeholder($preset['title'] ?? null)->label('Ana başlık')->maxLength(255),
-                                        Textarea::make('hero_subtitle')->default($studio ? MoonPikStudio::COPY['hero_subtitle'] : null)->placeholder($preset['intro'] ?? null)->label('Kısa tanıtım')->rows(3),
+                                        TextInput::make('hero_title')->default($studio ? MoonPikStudio::COPY['hero_title'] : null)->placeholder($preset['title'] ?? null)->label('Ana başlık')->maxLength(255)->columnSpanFull(),
+                                        Textarea::make('hero_subtitle')->default($studio ? MoonPikStudio::COPY['hero_subtitle'] : null)->placeholder($preset['intro'] ?? null)->label('Kısa tanıtım')->rows(3)->columnSpanFull(),
                                         TextInput::make('hero_button_text')->default($studio ? MoonPikStudio::COPY['hero_button_text'] : null)->label('Düğme metni')->maxLength(255),
                                         TextInput::make('hero_button_link')->default($studio ? MoonPikStudio::COPY['hero_button_link'] : null)->label('Düğme bağlantısı')->maxLength(255)
                                             ->helperText('Örnek: /iletisim veya https://ornek.com'),
@@ -162,7 +162,7 @@ class SettingResource extends Resource
                                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                                             ->columnSpanFull(),
                                     ])->columns(['md' => 2]),
-                                Section::make('Bölüm sırası ve görünürlük')
+                                Section::make('Ana Sayfa Bölümleri ve Sıralama')
                                     ->description('Bölümleri sürükleyerek veya oklarla sıralayın. İçeriği olmayan bölümler temaya göre gizlenebilir.')
                                     ->schema([
                                         Repeater::make('home_sections')

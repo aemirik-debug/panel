@@ -2,19 +2,26 @@
     <div class="mp-dashboard-columns">
         @if ($steps)
             @php($done = count(array_filter($steps, fn ($step) => $step[1])))
-            <section class="mp-block">
-                <header><h2>Site kontrol listesi</h2><span class="mp-tag">{{ $done }} / {{ count($steps) }} tamamlandı</span></header>
-                <progress aria-label="Tamamlanan kurulum adımları" value="{{ $done }}" max="{{ count($steps) }}"></progress>
-                @foreach ($steps as [$label, $complete, $url])
-                    <a class="mp-row mp-checklist-row" href="{{ $url }}">
-                        @if ($complete)
-                            <x-heroicon-s-check-circle class="mp-check"/><span class="sr-only">Tamamlandı</span>
-                        @else
-                            <span class="mp-incomplete" aria-hidden="true"></span><span class="sr-only">Bekliyor</span>
-                        @endif
-                        <strong>{{ $label }}</strong> <span class="mp-row-action">{{ $complete ? 'Düzenle' : 'Tamamla' }}</span>
-                    </a>
-                @endforeach
+            <section class="mp-block mp-checklist" aria-label="Site kontrol listesi">
+                <header>
+                    <div><h2>Kurulum Listesi</h2><p>{{ $done }} / {{ count($steps) }} adım tamamlandı</p></div>
+                    <span class="mp-tag mp-teal-tag">%{{ round(100 * $done / count($steps)) }}</span>
+                </header>
+                <ul class="mp-checklist-items">
+                    @foreach ($steps as [$label, $complete, $url])
+                        <li>
+                            <a @class(['mp-checklist-row', 'mp-checklist-done' => $complete]) href="{{ $url }}">
+                                @if ($complete)
+                                    <x-heroicon-o-check-circle class="mp-check"/><span class="sr-only">Tamamlandı</span>
+                                @else
+                                    <span class="mp-incomplete" aria-hidden="true"></span><span class="sr-only">Bekliyor</span>
+                                @endif
+                                <strong>{{ $label }}</strong>
+                                <span class="mp-row-action">{{ $complete ? 'Düzenle' : 'Tamamla' }} @unless ($complete)<x-heroicon-o-arrow-right/>@endunless</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
             </section>
         @endif
 

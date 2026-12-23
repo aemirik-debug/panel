@@ -6,10 +6,43 @@
 
 @if ($siteUrl)
     <section class="mp-table-section">
-        <header><h2>Son eklenen siteler</h2><a href="{{ $siteUrl }}">Tüm siteler <x-heroicon-o-arrow-right/></a></header>
-        @if ($sites->isEmpty())
-            <div class="mp-block mp-empty"><x-heroicon-o-globe-alt/><strong>Henüz müşteri sitesi yok</strong>Müşteri kodunu, paketi ve alan adını girerek başlayabilirsiniz.</div>
+        <header><h2>Müşteri Siteleri</h2><a href="{{ $siteUrl }}">Ara ve filtrele <x-heroicon-o-arrow-right/></a></header>
+        @if ($sites->isNotEmpty())
+            <div class="mp-table-wrap" tabindex="0" role="region" aria-label="Müşteri siteleri tablosu">
+                <table class="mp-table">
+                    <thead><tr><th scope="col">Site adı ve alan adı</th><th scope="col">Tema</th><th scope="col">Alan adı durumu</th><th scope="col">İşlemler</th></tr></thead>
+                    <tbody>
+                        @foreach ($sites as $site)
+                            @php($management = TenantResource::websiteUrl($site, '/yonetim'))
+                            <tr>
+                                <th scope="row">
+                                    {{ $site->site_label ?: $site->id }}
+                                    @if ($site->domains->first())<small class="mp-code">{{ $site->domains->first()->domain }}</small>@endif
+                                </th>
+                                <td>{{ MoonPikStudio::active($site) ? 'MoonPik Teknoloji' : SiteTheme::options($site->theme)[$site->theme] ?? 'Kurumsal site' }}</td>
+                                <td><span @class(['mp-tag', 'mp-teal-tag' => $management, 'mp-attention' => ! $management])>{{ $management ? 'Tanımlı' : 'Alan adı eksik' }}</span></td>
+                                <td>
+                                    @if ($management)
+                                        <a href="{{ $management }}" target="_blank" rel="noopener">Yönetimi aç</a>
+                                    @elseif (TenantResource::canEdit($site))
+                                        <a href="{{ TenantResource::getUrl('edit', ['record' => $site]) }}">Alan adı ekle</a>
+                                    @else
+                                        —
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         @else
+            <div class="mp-block mp-empty"><x-heroicon-o-globe-alt/><strong>Henüz müşteri sitesi yok</strong>Müşteri kodunu, paketi ve alan adını girerek başlayabilirsiniz.</div>
+        @endif
+    </section>
+
+    @if ($sites->isNotEmpty())
+    <section class="mp-table-section">
+        <header><h2>Son eklenen siteler</h2><a href="{{ $siteUrl }}">Tüm siteler <x-heroicon-o-arrow-right/></a></header>
             <div class="mp-site-cards">
                 @foreach ($sites->take(3) as $site)
                     @php($website = TenantResource::websiteUrl($site))
@@ -28,37 +61,7 @@
                     </article>
                 @endforeach
             </div>
-        @endif
     </section>
-
-    @if ($sites->isNotEmpty())
-        <section class="mp-table-section">
-            <header><h2>Müşteri siteleri dizini</h2><a href="{{ $siteUrl }}">Ara ve filtrele <x-heroicon-o-arrow-right/></a></header>
-            <div class="mp-table-wrap" tabindex="0" role="region" aria-label="Müşteri siteleri tablosu">
-                <table class="mp-table">
-                    <thead><tr><th scope="col">Kod</th><th scope="col">Alan adı</th><th scope="col">Tema</th><th scope="col">İşlemler</th></tr></thead>
-                    <tbody>
-                        @foreach ($sites as $site)
-                            @php($management = TenantResource::websiteUrl($site, '/yonetim'))
-                            <tr>
-                                <th scope="row" class="mp-code">{{ $site->id }}</th>
-                                <td>{{ $site->domains->first()?->domain ?: 'Tanımlanmadı' }}</td>
-                                <td>{{ MoonPikStudio::active($site) ? 'MoonPik Teknoloji' : SiteTheme::options($site->theme)[$site->theme] ?? 'Kurumsal site' }}</td>
-                                <td>
-                                    @if ($management)
-                                        <a href="{{ $management }}" target="_blank" rel="noopener">Yönetimi aç</a>
-                                    @elseif (TenantResource::canEdit($site))
-                                        <a href="{{ TenantResource::getUrl('edit', ['record' => $site]) }}">Alan adı ekle</a>
-                                    @else
-                                        —
-                                    @endif
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </section>
     @endif
 @endif
 

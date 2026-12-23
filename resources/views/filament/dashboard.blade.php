@@ -2,33 +2,30 @@
     <div class="mp-home">
         <header class="mp-dashboard-heading">
             <div>
-                <p class="mp-eyebrow">{{ $central ? 'Müşteri merkezi' : $siteName }}</p>
-                <h1>{{ $central ? 'Platform genel bakışı' : 'Hoş geldiniz, '.filament()->auth()->user()->name }}</h1>
-                <p>{{ $central ? 'Müşteri sitelerini, alan adlarını ve destek taleplerini yönetin.' : 'Kurulum durumunu, içeriklerinizi ve bekleyen yanıtları takip edin.' }}</p>
+                @if ($central)<span class="sr-only">Müşteri merkezi</span>@endif
+                <h1>{{ $central ? 'Platform Genel Bakışı' : 'Hoş geldiniz, '.filament()->auth()->user()->name }}</h1>
+                <p>{{ $central ? 'Müşteri sitelerini, alan adlarını ve destek taleplerini yönetin.' : 'Sitenizin kurulum durumunu, hızlı içerik işlemlerini ve bekleyen yanıtları buradan takip edebilirsiniz.' }}</p>
             </div>
-            <div class="mp-controls">
-                @if ($central)
-                    @if ($createUrl)
-                        <a class="mp-button" href="{{ $createUrl }}"><x-heroicon-o-plus/>Yeni site oluştur</a>
-                    @endif
-                @else
-                    @if ($settingsUrl)
-                        <a class="mp-button mp-secondary" href="{{ $settingsUrl }}"><x-heroicon-o-cog-6-tooth/>Site ayarları</a>
-                    @endif
-                    <a class="mp-button" href="{{ url('/') }}" target="_blank" rel="noopener">Siteyi aç <x-heroicon-o-arrow-top-right-on-square/></a>
-                @endif
-            </div>
+            @if ($central)
+                <span class="mp-isolation"><x-heroicon-o-shield-check/>Site veritabanları ayrı</span>
+            @endif
         </header>
 
         <section class="mp-metrics" aria-label="İş özeti">
-            @foreach ($metrics as [$label, $count, $icon, $url, $caption])
-                <a class="mp-stat" href="{{ $url }}">
+            @foreach ($metrics as $metric)
+                @php
+                    [$label, $count, $icon, $url, $caption] = $metric;
+                    $attention = ($metric[5] ?? false) && $count > 0;
+                @endphp
+                <a @class(['mp-stat', 'mp-stat-unread' => $attention]) href="{{ $url }}">
                     <div class="mp-stat-title">
                         <span>{{ $label }}</span>
-                        <span class="mp-icon"><x-dynamic-component :component="'heroicon-o-'.$icon"/></span>
+                        <x-dynamic-component :component="'heroicon-o-'.$icon" class="mp-stat-icon"/>
                     </div>
-                    <strong>{{ $count }}</strong>
-                    <span class="mp-stat-link">{{ $caption }} <x-heroicon-o-arrow-right/></span>
+                    <div class="mp-stat-value">
+                        <strong>{{ $count }}</strong>
+                        <span class="mp-stat-link">{{ $caption }} <x-heroicon-o-arrow-right/></span>
+                    </div>
                 </a>
             @endforeach
         </section>

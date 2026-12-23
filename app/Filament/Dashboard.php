@@ -54,11 +54,10 @@ class Dashboard extends BaseDashboard
     {
         $metrics = [];
         $sites = $tickets = collect();
-        $siteUrl = $supportUrl = $createUrl = null;
+        $siteUrl = $supportUrl = null;
 
         if (TenantResource::canAccess()) {
             $siteUrl = TenantResource::getUrl();
-            $createUrl = TenantResource::canCreate() ? TenantResource::getUrl('create') : null;
             $customers = TenantResource::getEloquentQuery();
             $metrics[] = ['Kayıtlı site sayısı', (clone $customers)->count(), 'globe-alt', $siteUrl, 'Müşteri sitelerini aç'];
             $metrics[] = ['Alan adı eksik siteler', (clone $customers)->doesntHave('domains')->count(), 'link', $siteUrl.'?filters[domain_missing][isActive]=1', 'Kurulumu bekleyen siteler'];
@@ -70,11 +69,11 @@ class Dashboard extends BaseDashboard
             $requests = SupportTicketCentralResource::getEloquentQuery();
             $tickets = $requests->whereNotIn('status', [SupportTicket::STATUS_CLOSED, 'kapandi']);
             $metrics[] = ['Açık talepler', (clone $tickets)->count(), 'lifebuoy', $supportUrl.'?filters[open][isActive]=1', 'Taleplere git'];
-            $metrics[] = ['Okunmamış talepler', SupportTicketCentralResource::getEloquentQuery()->where('is_read', false)->count(), 'envelope', $supportUrl.'?filters[is_read][value]=0', 'Okunmamışları incele'];
+            $metrics[] = ['Okunmamış talepler', SupportTicketCentralResource::getEloquentQuery()->where('is_read', false)->count(), 'envelope', $supportUrl.'?filters[is_read][value]=0', 'Okunmamışları incele', true];
             $tickets = $tickets->orderBy('is_read')->latest('updated_at')->limit(5)->get();
         }
 
-        return compact('metrics', 'sites', 'tickets', 'siteUrl', 'supportUrl', 'createUrl');
+        return compact('metrics', 'sites', 'tickets', 'siteUrl', 'supportUrl');
     }
 
     private function siteOverview(): array
@@ -100,12 +99,12 @@ class Dashboard extends BaseDashboard
 
         if (ContactResource::canAccess()) {
             $metrics[] = ['Okunmamış mesajlar', ContactResource::getEloquentQuery()->where('is_read', false)->count(),
-                'envelope', ContactResource::getUrl().'?filters[unread][isActive]=1', 'Gelen kutusuna git'];
+                'envelope', ContactResource::getUrl().'?filters[unread][isActive]=1', 'Gelen kutusuna git', true];
         }
 
         $supportUrl = SupportTicketResource::canAccess() ? SupportTicketResource::getUrl() : null;
         if ($supportUrl) {
-            $metrics[] = ['Yeni destek yanıtları', (int) SupportTicketResource::getNavigationBadge(), 'lifebuoy', $supportUrl, 'Destek taleplerini aç'];
+            $metrics[] = ['Yeni destek yanıtları', (int) SupportTicketResource::getNavigationBadge(), 'lifebuoy', $supportUrl, 'Yanıtları aç', true];
         }
 
         foreach ([
@@ -194,8 +193,6 @@ class Dashboard extends BaseDashboard
         }
 
         $recent = $recent->sortByDesc('date')->take(5);
-        $siteName = $settings?->site_name ?: ($studio ? 'MoonPik' : request()->getHost());
-
-        return compact('studio', 'metrics', 'steps', 'actions', 'recent', 'siteName', 'settingsUrl');
+        return compact('studio', 'metrics', 'steps', 'actions', 'recent');
     }
 }

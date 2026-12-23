@@ -4,6 +4,8 @@ namespace App\Providers\Filament;
 
 use App\Filament\App\Resources\Settings\SettingResource;
 use App\Filament\Dashboard;
+use App\Filament\PanelAvatarProvider;
+use App\Filament\PanelLogin;
 use App\Http\Middleware\RedirectStaleFilamentEditRequests;
 use App\Http\Middleware\SetPanelLocale;
 use Filament\Enums\UserMenuPosition;
@@ -30,19 +32,22 @@ class AppPanelProvider extends PanelProvider
         return $panel
             ->id('app')
             ->path('yonetim')
-            ->login()
+            ->login(PanelLogin::class)
             ->profile()
             ->userMenu(position: UserMenuPosition::Sidebar)
+            ->defaultAvatarProvider(PanelAvatarProvider::class)
             ->brandName('Site Yönetimi')
             ->darkMode(false)
             ->unsavedChangesAlerts()
             ->brandLogo(fn () => view('filament.brand'))
             ->viteTheme('resources/css/filament/moonpik.css')
             ->sidebarCollapsibleOnDesktop()
+            ->sidebarWidth('16rem')
             ->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn () => view('filament.panel-context'))
+            ->renderHook(PanelsRenderHook::TOPBAR_END, fn () => view('filament.panel-actions'))
             ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, fn () => view('filament.login-context'))
             ->colors([
-                'primary' => Color::hex('#1e40af'),
+                'primary' => Color::hex('#00288e'),
             ])
             ->discoverResources(in: app_path('Filament/App/Resources'), for: 'App\\Filament\\App\\Resources')
             ->discoverPages(in: app_path('Filament/App/Pages'), for: 'App\Filament\App\Pages')

@@ -10,6 +10,8 @@ use Filament\Resources\Pages\EditRecord;
 
 class EditSetting extends EditRecord
 {
+    use HasHomepageEditorHeading;
+
     protected static string $resource = SettingResource::class;
 
     protected function getHeaderActions(): array
