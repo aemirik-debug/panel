@@ -9,11 +9,11 @@
 @endphp
 <header class="orbit-header">
     <div class="orbit-wrap orbit-bar">
-        <a href="/" aria-label="MoonPik ana sayfa"><img class="orbit-brand" src="{{ $logo ?: '/studio/moonpik.svg' }}" width="182" height="36" alt="{{ $siteName }}"></a>
+        <a href="/" class="orbit-logo-link" aria-label="MoonPik ana sayfa"><img class="orbit-brand" src="{{ $logo ?: '/studio/moonpik.svg' }}" width="182" height="36" alt="{{ $siteName }}"></a>
         <nav class="orbit-desktop" aria-label="Ana menü">
             @include('studio.links')
         </nav>
-        <a href="/iletisim" class="orbit-pill orbit-top">Teklif isteyin <x-heroicon-o-arrow-up-right/></a>
+        <a href="/iletisim" class="orbit-top">Teklif isteyin <span class="orbit-top-icon"><x-heroicon-o-arrow-up-right/></span></a>
         <details class="orbit-mobile">
             <summary aria-label="Menüyü aç veya kapat"><x-heroicon-o-bars-2/></summary>
             <nav aria-label="Mobil menü">@include('studio.links')<a href="/iletisim">İletişim</a></nav>

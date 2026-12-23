@@ -37,6 +37,19 @@
 .orbit-chamber > span { font-family:Georgia,serif; font-size:6.4cqw; letter-spacing:-.04em; line-height:1.1; }
 .orbit-chamber svg { width:18cqw; height:18cqw; stroke-width:.8; }
 .orbit-backing { position:absolute; inset:0; z-index:-1; }
+.orbit-cover.orbit-store-cover {
+    background: radial-gradient(ellipse at 52% 72%, #67402e, #1d1323 69%);
+}
+.orbit-store-cover > img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    height: 100%;
+    width: 100%;
+    padding: clamp(.7rem, 2cqw, 1.4rem);
+    object-fit: contain;
+    filter: drop-shadow(0 12px 24px #100a14a6);
+}
 .orbit-mock { position:relative; isolation:isolate; }
 .orbit-mock.orbit-app { justify-content:start; padding-left:12%; }
 .orbit-app .orbit-phone { transform:rotate(-7deg); }

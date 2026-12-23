@@ -7,6 +7,7 @@ if (stage) {
     const canvas = stage.querySelector('canvas')
     const viewport = stage.querySelector('.studio-stage-viewport')
     const photo = stage.querySelector('.studio-stage-photo img')
+    const sitePreview = stage.querySelector('.studio-stage-site')
     const nav = stage.querySelector('nav')
     const arrows = stage.querySelector('.studio-stage-arrows')
     const links = [...nav.querySelectorAll('[data-scene]')]
@@ -14,6 +15,7 @@ if (stage) {
     const title = stage.querySelector('h2')
     const result = stage.querySelector('.studio-stage-result')
     const detail = stage.querySelector('.studio-stage-link')
+    const visit = stage.querySelector('.studio-stage-visit')
     const field = stage.querySelector('fieldset')
     const choices = stage.querySelector('.studio-stage-choices')
     const selections = new Map()
@@ -27,8 +29,6 @@ if (stage) {
         switch (slug) {
             case 'berbergo-beauty':
                 return `Salon takvimi · ${value} · 45 dakika`
-            case 'berbergo-store':
-                return `Sipariş taslağı · ${value} · ${(position + 1) * 6} ürün`
             case 'moonpik-panel':
                 return ['Başlık ve kapak görseli', 'Proje görselleri ve açıklamaları', 'Adres ve iletişim formu'][position]
             default:
@@ -37,6 +37,7 @@ if (stage) {
     }
 
     function selectChoice(position, direction = 1) {
+        if (field.hidden) return
         const link = links[index]
         const { scene: slug, accent } = link.dataset
         selections.set(slug, position)
@@ -49,6 +50,11 @@ if (stage) {
         index = position
         const link = links[index]
         const { scene: slug, accent, image, prompt } = link.dataset
+        const showsWebsite = slug === 'berbergo-store'
+        const startingChoices = JSON.parse(link.dataset.choices)
+        stage.dataset.activeScene = slug
+        field.hidden = startingChoices.length === 0
+        if (sitePreview) sitePreview.hidden = !showsWebsite
         stage.style.setProperty('--stage-accent', accent)
         if (photo && photo.getAttribute('src') !== image && index !== 0) photo.src = image
         if (photo && index === 0 && firstPhoto) photo.src = firstPhoto
@@ -59,18 +65,27 @@ if (stage) {
         kind.textContent = link.dataset.kind
         title.textContent = link.querySelector('.studio-project-name').textContent
         detail.href = link.href
+        visit.hidden = !link.dataset.site
+        if (link.dataset.site) {
+            visit.href = link.dataset.site
+            visit.querySelector('span').textContent = link.dataset.siteLabel
+        } else {
+            visit.removeAttribute('href')
+        }
         field.querySelector('legend').textContent = prompt
-        choices.replaceChildren(...JSON.parse(link.dataset.choices).map((label, i) => {
+        choices.replaceChildren(...startingChoices.map((label, i) => {
             const button = document.createElement('button')
             button.type = 'button'
             button.textContent = label
             button.addEventListener('click', () => selectChoice(i))
             return button
         }))
-        selectChoice(selections.get(slug) ?? 0, direction)
+        if (showsWebsite) result.textContent = 'Profesyonel ürünler, markalar ve kampanyalar tek mağazada.'
+        else selectChoice(selections.get(slug) ?? 0, direction)
         animations.forEach(animation => animation.cancel())
         if (direction && !motion.matches) {
-            animations = transitions.map((element, i) => element.animate(
+            const animated = showsWebsite && sitePreview ? [...transitions, sitePreview] : transitions
+            animations = animated.map((element, i) => element.animate(
                 [{ opacity: .24, transform: `translateX(${direction * 16}px) translateY(7px)` },
                     { opacity: 1, transform: 'translate(0)' }],
                 { duration: 430 + 60 * i, easing: 'cubic-bezier(.16, 1, .3, 1)' },
@@ -86,7 +101,6 @@ if (stage) {
     }
 
     const firstPhoto = photo?.getAttribute('src')
-    field.hidden = false
     selectProject(0)
     if (arrows) {
         arrows.hidden = false

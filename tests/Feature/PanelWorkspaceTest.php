@@ -198,7 +198,10 @@ class PanelWorkspaceTest extends TestCase
         $this->moonpik();
         $root = 'http://moonpik.com';
         $this->get($root.'/')->assertOk()->assertSee('Fikirden ürüne')->assertSee('BerberGo Store')
-            ->assertSee('Geliştirme aşamasında')->assertSee('CRM ve satış yönetimi');
+            ->assertSee('Geliştirme aşamasında')->assertSee('CRM ve satış yönetimi')
+            ->assertSee('href="https://berbergo.com.tr/"', false)
+            ->assertSee('data-site="https://store.berbergo.com.tr/"', false)
+            ->assertSee('src="/studio/berbergo-store-app.webp"', false);
         $this->get($root.'/hizmetler')->assertOk()->assertSee('Mobil oyunlar');
         $this->get($root.'/projeler')->assertOk()->assertSee('MoonPik Web Yönetim Sistemi');
         foreach (\App\Support\MoonPikStudio::SERVICES as $slug => $row) {
@@ -235,7 +238,8 @@ class PanelWorkspaceTest extends TestCase
             ->assertSet('data.story.industry', 'Profesyonel tedarik')
             ->fillForm(['title' => 'Mağaza adı'])->call('save')->assertHasNoFormErrors();
         $this->get('http://moonpik.com/projeler/berbergo-store')->assertOk()->assertSee('Mağaza adı')
-            ->assertSee('Salonların ürün ihtiyacı');
+            ->assertSee('Salonların ürün ihtiyacı')
+            ->assertSee('href="https://store.berbergo.com.tr/"', false);
         Livewire::test(\App\Filament\App\Resources\Portfolios\Pages\CreatePortfolio::class)
             ->fillForm(['title' => 'Yeni çözüm', 'slug' => 'yeni-cozum', 'description' => 'Özet',
                 'story' => ['chapters' => [['heading' => 'Ayrıntılar', 'body' => 'Yeni metin']]]])

@@ -8,7 +8,6 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 
 const builders = {
     'berbergo-beauty': salon,
-    'berbergo-store': store,
     'moonpik-panel': panel,
     'istanbul-erkek-berberleri-odasi': chamber,
 }
@@ -38,7 +37,7 @@ function rectangle(ctx, x, y, width, height, radius, color) {
     ctx.fill()
 }
 
-function display(group, width, height, pixelsWide, pixelsHigh, distance, draw) {
+function display(group, width, height, pixelsWide, pixelsHigh, distance, draw, markPath) {
     const canvas = document.createElement('canvas')
     canvas.width = pixelsWide
     canvas.height = pixelsHigh
@@ -47,10 +46,28 @@ function display(group, width, height, pixelsWide, pixelsHigh, distance, draw) {
     map.colorSpace = SRGBColorSpace
     map.anisotropy = 4
     insert(group, new PlaneGeometry(width, height), new MeshBasicMaterial({ map, toneMapped: false }), 0, 0, distance)
-    return choice => {
+    let choice = 0
+    let mark
+    function render() {
         ctx.clearRect(0, 0, pixelsWide, pixelsHigh)
-        draw(ctx, choice)
+        draw(ctx, choice, mark)
         map.needsUpdate = true
+    }
+    if (markPath) {
+        const image = new Image()
+        image.decoding = 'async'
+        image.onload = () => {
+            mark = image
+            render()
+            let root = group
+            while (root.parent) root = root.parent
+            root.dispatchEvent({ type: 'texture' })
+        }
+        image.src = markPath
+    }
+    return selection => {
+        choice = selection
+        render()
     }
 }
 
@@ -66,7 +83,7 @@ function salon(group, accent) {
     handset.position.set(-.57, .03, .35)
     group.add(handset)
     phone(handset, 1.72, 3.23, '#b8a5f2')
-    const draw = display(handset, 1.52, 2.98, 432, 846, .123, (ctx, choice) => {
+    const draw = display(handset, 1.52, 2.98, 432, 846, .123, (ctx, choice, mark) => {
         const gradient = ctx.createLinearGradient(0, 0, 360, 490)
         gradient.addColorStop(0, '#1c1436')
         gradient.addColorStop(.65, '#452a74')
@@ -74,20 +91,20 @@ function salon(group, accent) {
         ctx.fillStyle = gradient
         ctx.fillRect(0, 0, 432, 846)
         rectangle(ctx, 152, 12, 128, 25, 13, '#070612')
-        lettering(ctx, 'BerberGo', 27, 101, 43, '#ffffff')
-        lettering(ctx, 'BEAUTY', 29, 132, 22, accent)
-        rectangle(ctx, 20, 179, 392, 442, 23, '#f9f5ff')
-        lettering(ctx, 'Yeni randevu', 47, 246, 38)
-        lettering(ctx, 'Saç tasarımı · 45 dk', 47, 291, 26, '#625977', 450)
+        if (mark) ctx.drawImage(mark, 132, 44, 168, 168)
+        else lettering(ctx, 'BerberGo Beauty', 33, 129, 34, '#ffffff')
+        rectangle(ctx, 20, 217, 392, 425, 23, '#f9f5ff')
+        lettering(ctx, 'Yeni randevu', 47, 271, 38)
+        lettering(ctx, 'Saç tasarımı · 45 dk', 47, 316, 26, '#625977', 450)
         for (const [index, time] of ['10.00', '11.15', '14.30'].entries()) {
             const selected = choice === index
-            rectangle(ctx, 48, 331 + index * 80, 336, 59, 11, selected ? '#302056' : '#ede8f8')
-            lettering(ctx, time, 68, 371 + index * 80, 28, selected ? '#fff' : dark)
-            if (selected) lettering(ctx, '✓', 335, 370 + index * 80, 25, '#fff')
+            rectangle(ctx, 48, 354 + index * 80, 336, 59, 11, selected ? '#302056' : '#ede8f8')
+            lettering(ctx, time, 68, 394 + index * 80, 28, selected ? '#fff' : dark)
+            if (selected) lettering(ctx, '✓', 335, 393 + index * 80, 25, '#fff')
         }
         lettering(ctx, 'SALON TAKVİMİ', 28, 691, 20, accent)
         lettering(ctx, ['10.00', '11.15', '14.30'][choice], 27, 756, 55, '#fff')
-    })
+    }, '/studio/brand-berbergo-beauty.png')
 
     const laptop = new Group()
     laptop.rotation.set(-.09, -.27, -.08)
@@ -106,33 +123,6 @@ function salon(group, accent) {
     return choice => { draw(choice); drawCalendar(choice) }
 }
 
-function store(group, accent) {
-    const jars = []
-    for (const [index, x] of [-1.21, .04, 1.17].entries()) {
-        const jar = new Group()
-        jar.position.set(x, -.3, index === 1 ? .53 : -.34)
-        jar.rotation.z = [.12, -.08, -.16][index]
-        jar.rotation.y = [.08, -.14, -.35][index]
-        group.add(jar)
-        const height = [.92, 1.62, 1.13][index]
-        insert(jar, new CylinderGeometry(.44, .49, height, 48), paint(['#6599e7', '#204b80', '#b9a6e6'][index], .42))
-        insert(jar, new CylinderGeometry(.47, .47, .3, 48), paint('#d4e3f8', .74, .22), 0, height / 2 + .14)
-        insert(jar, new CylinderGeometry(.485, .485, .035, 48), paint('#e9edff', .46), 0, -height / 2 + .045)
-        const label = display(jar, .72, .51, 460, 326, .49, (ctx, choice) => {
-            rectangle(ctx, 0, 0, 460, 326, 12, '#f0f5ff')
-            lettering(ctx, 'BerberGo', 28, 82, 47, '#132137', 650)
-            lettering(ctx, 'STORE', 30, 123, 27, '#396581')
-            lettering(ctx, ['BAKIM', 'STYLING', 'SALON'][index], 31, 212, 37, '#0b345a', 650)
-            lettering(ctx, (choice + 1) * 6 + ' ürün', 31, 278, 35, '#24466e')
-        })
-        jars.push({ jar, label })
-    }
-    return choice => jars.forEach(({ jar, label }, index) => {
-        jar.userData.lift = index <= choice ? .28 : -.15
-        label(choice)
-    })
-}
-
 function browser(group, width, height, color) {
     insert(group, rounded(width, height, .15, .12), paint(color, .4))
     insert(group, rounded(width + .23, .12, .7, .055), paint(color, .58), 0, -height / 2 - .08, .19)
@@ -144,12 +134,13 @@ function panel(group, accent) {
     browserGroup.rotation.set(-.1, -.34, -.07)
     group.add(browserGroup)
     browser(browserGroup, 3.5, 2.37, '#78adab')
-    const draw = display(browserGroup, 3.29, 2.15, 768, 500, .081, (ctx, choice) => {
+    const draw = display(browserGroup, 3.29, 2.15, 768, 500, .081, (ctx, choice, mark) => {
         ctx.fillStyle = '#ecf6f3'
         ctx.fillRect(0, 0, 768, 500)
         ctx.fillStyle = '#192d31'
         ctx.fillRect(0, 0, 187, 500)
-        lettering(ctx, 'MoonPik', 21, 69, 33, '#f1fffc')
+        if (mark) ctx.drawImage(mark, 16, 44, 148, 32)
+        else lettering(ctx, 'MoonPik', 21, 69, 33, '#f1fffc')
         const titles = ['Ana sayfa', 'Projeler', 'İletişim']
         titles.forEach((title, index) => {
             if (index === choice) rectangle(ctx, 12, 118 + index * 66, 163, 47, 8, '#24564f')
@@ -166,7 +157,7 @@ function panel(group, accent) {
             rectangle(ctx, 214 + 180 * index, 308, 163, 135, 11, '#cfe7e1')
             rectangle(ctx, 235 + 180 * index, 406, 101, 9, 4, '#659b8b')
         }
-    })
+    }, '/studio/moonpik.svg')
     return draw
 }
 

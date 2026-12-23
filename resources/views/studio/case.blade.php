@@ -7,10 +7,10 @@
     @php
         $info = $project->story();
         $chapters = $info['chapters'] ?? [];
-        $website = \App\Support\SiteTheme::safeLink($info['website'] ?? null);
+        $website = \App\Support\ProjectStory::website($project->slug, $info);
         $shareImage = $project->featured_image
             ? url(\Illuminate\Support\Facades\Storage::disk('public')->url($project->featured_image))
-            : ($project->slug === 'berbergo-store' ? url('/studio/pazaryeri.webp') : null);
+            : ($project->slug === 'berbergo-store' ? url('/studio/berbergo-store-app.webp') : null);
     @endphp
     <div class="orbit-home orbit-case">
         <article>
@@ -27,7 +27,7 @@
                     </dl>
                 </div>
                 <a class="orbit-open" href="{{ route('contact.index', ['konu' => $project->title.' benzeri bir proje']) }}">Benzer bir proje için teklif isteyin <x-heroicon-o-arrow-up-right/></a>
-                @if ($website && ($info['status'] ?? '') !== 'soon')<a class="orbit-open" href="{{ $website }}" rel="noopener noreferrer" target="_blank">Ürüne git <x-heroicon-o-arrow-up-right/></a>@endif
+                @if ($website)<a class="orbit-open" href="{{ $website }}" rel="noopener" target="_blank" referrerpolicy="origin">Ürünün sitesini aç <x-heroicon-o-arrow-up-right/></a>@endif
                 @include('studio.project-cover', ['priority' => true])
             </header>
             @if ($chapters)

@@ -12,6 +12,19 @@ final class ProjectStory
 {
     private const PREFIX = "moonpik:project:1\n";
 
+    public static function website(string $slug, array $story): ?string
+    {
+        if (($story['status'] ?? '') === 'soon') {
+            return null;
+        }
+
+        return SiteTheme::safeLink($story['website'] ?? null) ?? match ($slug) {
+            'berbergo-beauty' => 'https://berbergo.com.tr/',
+            'berbergo-store' => 'https://store.berbergo.com.tr/',
+            default => null,
+        };
+    }
+
     public static function unpack(?string $text): array
     {
         if ($text !== null && str_starts_with($text, self::PREFIX)) {
