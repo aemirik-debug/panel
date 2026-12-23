@@ -44,7 +44,7 @@
         <div class="sector-wrap sector-catalog-launch">
             <form class="sector-filters" action="{{ strtok($primary['url'], '?') }}" method="get">
                 @if ($language === 'en')<input type="hidden" name="dil" value="en">@endif
-                @if ($demo ?? false)<input type="hidden" name="stil" value="{{ $style }}">@endif
+                @if ($demo ?? false)<input type="hidden" name="stil" value="{{ $theme }}">@endif
                 <label>{{ $primary['label'] }} <input type="search" name="q" maxlength="120" placeholder="{{ SectorPortal::text('search') }}"></label>
                 <button class="sector-action" type="submit">{{ SectorPortal::text('browse') }}</button>
             </form>

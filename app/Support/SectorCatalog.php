@@ -107,7 +107,7 @@ class SectorCatalog
 
     public static function style(?string $stored, ?string $profile): ?string
     {
-        return isset(SectorPortfolio::STYLES[$stored]) ? $stored : (self::PROFILES[$profile]['style'] ?? null);
+        return SectorThemeCatalog::code($stored) ?? (self::PROFILES[$profile]['style'] ?? null);
     }
 
     public static function publicModules(Tenant $site): array

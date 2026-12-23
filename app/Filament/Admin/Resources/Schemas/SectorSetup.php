@@ -2,10 +2,13 @@
 
 namespace App\Filament\Admin\Resources\Schemas;
 
+use App\Filament\Admin\Pages\ThemeCatalog;
 use App\Models\Tenant;
 use App\Support\MoonPikStudio;
 use App\Support\SectorCatalog;
 use App\Support\SectorPortfolio;
+use App\Support\SectorThemeCatalog;
+use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
@@ -38,9 +41,12 @@ class SectorSetup
                         }
                     }),
                 Select::make('sector_style')
-                    ->label('Tasarım dili')
-                    ->placeholder('Sektörün varsayılan tasarımı')
-                    ->options(SectorPortfolio::STYLES)
+                    ->label('Site teması')
+                    ->placeholder('Sektörün varsayılan teması')
+                    ->options(SectorThemeCatalog::options())
+                    ->afterStateHydrated(fn (Select $component, ?string $state) => $component->state(SectorThemeCatalog::code($state)))
+                    ->hintAction(Action::make('temaKatalogu')->label('Tema kataloğu')
+                        ->url(fn () => ThemeCatalog::getUrl(), shouldOpenInNewTab: true))
                     ->visible(fn (Get $get) => isset(SectorCatalog::PROFILES[$get('sector_profile')]))
                     ->native(false),
                 Radio::make('package')

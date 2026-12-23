@@ -2,7 +2,7 @@
     use Illuminate\Support\Facades\Storage;
     use Illuminate\Support\Str;
     use App\Support\SectorPortal;
-    use App\Support\SectorPortfolio;
+    use App\Support\SectorThemeCatalog;
 
     $demo = $demo ?? false;
     $opening = $language === 'en' ? $english : [];
@@ -40,7 +40,7 @@
     <script type="application/ld+json">{!! json_encode($schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) !!}</script>
     @vite('resources/css/sector-portal.css')
 </head>
-<body @class(['sector-site', 'sector-'.($profile ?? 'kurumsal'), 'sector-style-'.$style => $style, 'sector-demo' => $demo]) @if ($accent) style="--sector-brand: {{ $accent }}" @endif>
+<body @class(['sector-site', 'sector-'.($profile ?? 'kurumsal'), 'sector-style-'.$style => $style, 'sector-demo' => $demo]) @if ($theme) data-sector-theme="{{ $theme }}" @endif @if ($accent) style="--sector-brand: {{ $accent }}" @endif>
     <a class="sector-skip" href="#icerik">{{ SectorPortal::text('skip') }}</a>
     @if ($demo)
         <aside class="sector-demo-bar">
@@ -48,9 +48,9 @@
                 <a href="/sektorler#ornek-siteler">← MoonPik örnek siteleri</a>
                 <form action="{{ request()->url() }}" method="get">
                     @if ($language === 'en')<input type="hidden" name="dil" value="en">@endif
-                    <label>Tasarım dili <select name="stil">
-                        @foreach (SectorPortfolio::STYLES as $key => $label)
-                            <option value="{{ $key }}" @selected($style === $key)>{{ $label }}</option>
+                    <label>Site teması <select name="stil">
+                        @foreach (SectorThemeCatalog::options() as $key => $label)
+                            <option value="{{ $key }}" @selected($theme === $key)>{{ $label }}</option>
                         @endforeach
                     </select></label>
                     <button type="submit">Uygula</button>

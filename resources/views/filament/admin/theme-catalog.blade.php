@@ -1,0 +1,33 @@
+@use('App\Filament\Admin\Resources\TenantResource')
+@use('App\Support\SectorPortfolio')
+@use('App\Support\SectorThemeCatalog')
+
+<x-filament-panels::page>
+    <div class="mp-theme-grid">
+        @foreach (SectorThemeCatalog::THEMES as $code => $theme)
+            @php($example = SectorPortfolio::PROFILES[$theme['example']])
+            @php($preview = 'https://moonpik.com'.route('sector.demo.home', ['profile' => $theme['example'], 'stil' => $code], false))
+            <article class="mp-block mp-theme-card">
+                <img class="mp-theme-image" src="{{ asset('studio/'.$example['image']) }}" height="240" width="420" alt="" loading="lazy" decoding="async">
+                <div class="mp-theme-content">
+                    <h2>{{ $theme['label'] }}</h2>
+                    <code class="mp-code">{{ $code }}</code>
+                    <p>{{ $theme['character'] }}</p>
+                    <ul class="mp-theme-sectors" aria-label="Önerilen sektörler">
+                        @foreach ($theme['sectors'] as $sector)<li>{{ $sector }}</li>@endforeach
+                    </ul>
+                    <div class="mp-theme-actions">
+                        <a class="mp-button mp-secondary" href="{{ $preview }}" target="_blank" rel="noopener"
+                            aria-label="{{ $theme['label'] }} canlı önizlemesini yeni sekmede aç">
+                            Canlı önizleme <x-heroicon-o-arrow-top-right-on-square/>
+                        </a>
+                        @if (TenantResource::canCreate())
+                            <a class="mp-button" href="{{ TenantResource::getUrl('create', ['tema' => $code, 'sektor' => $theme['example']]) }}"
+                                aria-label="{{ $theme['label'] }} temasıyla site kur">Site kur</a>
+                        @endif
+                    </div>
+                </div>
+            </article>
+        @endforeach
+    </div>
+</x-filament-panels::page>

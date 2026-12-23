@@ -111,7 +111,7 @@
 .sector-style-dark .sector-hero-grid { min-height: clamp(26rem,55vw,42rem); grid-template-columns: minmax(0,1fr); }
 .sector-style-dark .sector-hero-image img { object-position: 70% 52%; }
 .sector-style-dark .sector-hero::after { background: linear-gradient(90deg,#101116f5 8%,#101116cf 45%,#10111633 95%); }
-.sector-style-dark .sector-hero .sector-action--quiet { background: #171921ad; }
+.sector-style-dark .sector-hero .sector-action--quiet { background: #171921ad; backdrop-filter: blur(6px); }
 .sector-style-dark .sector-header { background: #17191f; }
 .sector-style-catalog .sector-hero-grid { padding-block: clamp(1.6rem,4vw,3rem); min-height: 15rem; }
 .sector-style-catalog .sector-hero-copy h1 { font-size: clamp(2.2rem,4.6vw,4rem); }
@@ -124,6 +124,15 @@
 .sector-style-story .sector-hero-image img { border-radius: .8rem .8rem 5rem .8rem; aspect-ratio: 1.2; }
 .sector-style-story .sector-home-content .sector-records { gap: .85rem; grid-template-columns: repeat(2,minmax(0,1fr)); }
 .sector-style-story .sector-group:nth-child(even) .sector-section-heading { background: var(--sector-wash); padding: .85rem; border-top: 0; }
+.sector-style-story .sector-records--people .sector-card-image img { aspect-ratio: 1.15; object-position: 50% 35%; }
+.sector-style-story .sector-records--patient_reviews .sector-card { border-inline-start: 3px solid var(--sector-brand); }
+
+@media (min-width: 57.01rem) {
+    .sector-style-dynamic .sector-home-content .sector-records { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .sector-style-dynamic .sector-home-content .sector-card:first-child { grid-column: span 2; }
+    .sector-style-dynamic .sector-home-content .sector-card:only-child { grid-column: 1 / -1; }
+    .sector-style-dynamic .sector-home-content .sector-card-image img { max-height: 18rem; }
+}
 
 .sector-home-content,.sector-inner { padding-block: clamp(2rem, 4vw, 4rem); }
 .sector-home-content:empty { display: none; }

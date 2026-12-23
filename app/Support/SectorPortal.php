@@ -17,9 +17,9 @@ class SectorPortal
         }
         if ($demo) {
             $parameters = ['profile' => $demo] + $parameters;
-            $style = request()->attributes->get('sector.style');
-            if ($style) {
-                $parameters['stil'] ??= $style;
+            $theme = request()->attributes->get('sector.theme');
+            if ($theme) {
+                $parameters['stil'] ??= $theme;
             }
 
             return route('sector.demo.'.$page, $parameters);

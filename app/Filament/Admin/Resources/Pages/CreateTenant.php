@@ -4,7 +4,9 @@ namespace App\Filament\Admin\Resources\Pages;
 
 use App\Filament\Admin\Resources\TenantResource;
 use App\Models\User;
+use App\Support\SectorCatalog;
 use App\Support\SectorExamples;
+use App\Support\SectorThemeCatalog;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Resources\Pages\CreateRecord\Concerns\HasWizard;
@@ -32,6 +34,23 @@ class CreateTenant extends CreateRecord
             fn (array $section): Step => Step::make($section['label'])->icon($section['icon'])->schema($section['fields']),
             TenantResource::formSections(),
         );
+    }
+
+    protected function afterFill(): void
+    {
+        $theme = request()->query('tema');
+        $profile = request()->query('sektor');
+        if (! is_string($theme) || ! is_string($profile) || ! isset(SectorCatalog::PROFILES[$profile])) {
+            return;
+        }
+        $theme = SectorThemeCatalog::code($theme);
+        if ($theme === null) {
+            return;
+        }
+
+        $this->data['sector_profile'] = $profile;
+        $this->data['sector_style'] = $theme;
+        $this->data['modules'] = SectorCatalog::defaults($this->data['package'] ?? 'baslangic', $profile);
     }
 
     protected function mutateFormDataBeforeCreate(array $data): array

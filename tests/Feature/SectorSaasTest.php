@@ -12,6 +12,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Support\SectorCatalog;
 use App\Support\SectorPortfolio;
+use App\Support\SectorThemeCatalog;
 use App\Support\SiteTheme;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
@@ -102,15 +103,32 @@ class SectorSaasTest extends TestCase
         foreach (SectorPortfolio::PROFILES as $key => $preset) {
             $module = $preset['modules'][0];
             $path = SectorCatalog::MODULES[$module]['path'];
-            $this->get("$root/$key")->assertOk()->assertSee($preset['name'])->assertSee('sector-style-'.$preset['style'], false);
+            $this->get("$root/$key")->assertOk()->assertSee($preset['name'])->assertSee('data-sector-theme="'.$preset['style'].'"', false);
             $this->get("$root/$key/$path")->assertOk()->assertSee(SectorCatalog::moduleLabel($module, $key));
         }
         $this->get("$root/sanayi/katalog/ax-40-cnc-isleme-hucresi?dil=en&stil=dark")
             ->assertOk()->assertSee('AX-40 CNC machining cell')->assertSee('Technical specifications')
-            ->assertSee('sector-style-dark', false)->assertSee('lang="en"', false);
+            ->assertSee('sector-style-dark', false)->assertSee('data-sector-theme="koyu-prestij"', false)->assertSee('lang="en"', false);
         $this->get("$root/yapi/ilanlar?deal=kiralik")->assertOk()->assertSee('Alsancak’ta çalışma stüdyosu')->assertDontSee('Urla’da avlulu 3+1');
         $this->get("$root/turizm/menu")->assertOk()->assertSee('Masa için QR menüyü aç');
         $this->get("$root/saglik/basvuru")->assertOk()->assertSee('Bu örnek form veri göndermez');
+    }
+
+    public function test_theme_catalog_lists_public_previews_and_prefills_the_site_wizard(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_SUPER_ADMIN]));
+        $root = rtrim(config('app.url'), '/');
+        $catalog = $this->get("$root/admin/tema-katalogu")->assertOk()->assertSee('Tema Kataloğu');
+        foreach (SectorThemeCatalog::THEMES as $code => $theme) {
+            $catalog->assertSee($theme['label'])
+                ->assertSee($code)
+                ->assertSee('https://moonpik.com/ornek-siteler/'.$theme['example'].'?stil='.$code, false);
+        }
+        Livewire::withQueryParams(['tema' => 'koyu-prestij', 'sektor' => 'otomotiv'])->test(CreateTenant::class)
+            ->assertSet('data.sector_profile', 'otomotiv')
+            ->assertSet('data.sector_style', 'koyu-prestij')
+            ->assertSet('data.modules', SectorCatalog::defaults('baslangic', 'otomotiv'));
     }
 
     public function test_paid_addon_controls_the_panel_and_public_route_without_erasing_content(): void
@@ -173,7 +191,8 @@ class SectorSaasTest extends TestCase
             'module' => 'rooms', 'slug' => 'avlu', 'title' => 'Avlu odası', 'published_at' => now()->subMinute(),
         ]));
         $url = 'http://turizm.test/portal/konaklama/avlu';
-        $this->get($url)->assertOk()->assertSee('sector-style-dark', false)->assertSee('name="arrival"', false)->assertSee('name="departure"', false);
+        $this->get($url)->assertOk()->assertSee('sector-style-dark', false)->assertSee('data-sector-theme="koyu-prestij"', false)
+            ->assertSee('name="arrival"', false)->assertSee('name="departure"', false);
         $this->withExceptionHandling()->post($url.'/talep', [
             'name' => 'Test', 'email' => 'test@example.test', 'arrival' => now()->addDays(3)->toDateString(), 'departure' => now()->addDays(2)->toDateString(),
         ])->assertSessionHasErrors('departure');

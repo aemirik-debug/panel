@@ -12,6 +12,7 @@ use App\Support\SectorCatalog;
 use App\Support\SectorExamples;
 use App\Support\SectorPortfolio;
 use App\Support\SectorPortal;
+use App\Support\SectorThemeCatalog;
 use App\Support\SiteTheme;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -290,7 +291,8 @@ class SectorSiteController
         $site = tenant();
         $profile = $site->sectorProfile();
         $preset = SectorCatalog::PROFILES[$profile] ?? ['label' => 'Kurumsal', 'title' => '', 'intro' => '', 'image' => null, 'modules' => []];
-        $style = SectorCatalog::style($site->sector_style, $profile);
+        $theme = SectorCatalog::style($site->sector_style, $profile);
+        $style = SectorThemeCatalog::THEMES[$theme]['renderer'] ?? null;
         $english = $site->hasModule('locales') ? SectorEntry::query()->where('module', 'locales')->published()->latest('published_at')->first()?->details : null;
         $language = $this->setLanguage($english);
         $navigation = [];
@@ -309,7 +311,7 @@ class SectorSiteController
         $whatsapp = $site->hasModule('social_media') ? $this->whatsapp(SocialMedia::query()->value('whatsapp_number')) : null;
         $applicationLabel = $language === 'en' ? SectorPortal::text('apply') : $this->applicationLabel($profile);
 
-        return compact('settings', 'siteName', 'profile', 'preset', 'style', 'navigation', 'links', 'requestsEnabled', 'contactEnabled', 'whatsapp', 'english', 'language', 'applicationLabel');
+        return compact('settings', 'siteName', 'profile', 'preset', 'theme', 'style', 'navigation', 'links', 'requestsEnabled', 'contactEnabled', 'whatsapp', 'english', 'language', 'applicationLabel');
     }
 
     private function applicationLabel(?string $profile): string
@@ -415,9 +417,10 @@ class SectorSiteController
     {
         abort_unless(MoonPikStudio::active() && isset(SectorPortfolio::PROFILES[$profile]), 404);
         $preset = SectorPortfolio::PROFILES[$profile];
-        $style = SectorCatalog::style(is_string($request->query('stil')) ? $request->query('stil') : null, $profile);
+        $theme = SectorCatalog::style(is_string($request->query('stil')) ? $request->query('stil') : null, $profile);
+        $style = SectorThemeCatalog::THEMES[$theme]['renderer'];
         $request->attributes->set('sector.demo', $profile);
-        $request->attributes->set('sector.style', $style);
+        $request->attributes->set('sector.theme', $theme);
         $english = match ($profile) {
             'saglik' => ['hero_title' => 'A team for your dental care.', 'hero_intro' => 'Explore our services, meet the team and request an appointment.'],
             'sanayi' => ['hero_title' => 'Find the right solution for your production line.', 'hero_intro' => 'Explore technical specifications, quality documentation and request a quote.'],
@@ -432,7 +435,7 @@ class SectorSiteController
         }
         $applicationLabel = $language === 'en' ? SectorPortal::text('apply') : $preset['request'];
 
-        return compact('profile', 'preset', 'style', 'navigation', 'english', 'language', 'applicationLabel') + [
+        return compact('profile', 'preset', 'theme', 'style', 'navigation', 'english', 'language', 'applicationLabel') + [
             'demo' => true, 'settings' => null, 'siteName' => $preset['name'], 'links' => collect(),
             'requestsEnabled' => true, 'contactEnabled' => false, 'whatsapp' => null,
         ];

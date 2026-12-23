@@ -7,7 +7,7 @@
         <h1>{{ $title }}</h1>
         <form class="sector-filters" method="get">
             @if ($language === 'en')<input type="hidden" name="dil" value="en">@endif
-            @if ($demo ?? false)<input type="hidden" name="stil" value="{{ $style }}">@endif
+            @if ($demo ?? false)<input type="hidden" name="stil" value="{{ $theme }}">@endif
             <label>{{ SectorPortal::text('search') }} <input name="q" type="search" value="{{ $filters['q'] ?? '' }}" maxlength="120"></label>
             @if (isset(\App\Support\SectorCatalog::MODULES[$module]['fields']['starts_at']))
                 <label>{{ SectorPortal::text('month') }} <input name="ay" type="month" value="{{ $filters['ay'] ?? (isset($filters['gun']) ? substr($filters['gun'], 0, 7) : '') }}"></label>

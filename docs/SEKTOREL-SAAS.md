@@ -29,11 +29,12 @@ Haber, emlak, dans, güzellik, B2B tedarik ve akademi için önceki sektörel se
 
 ## İlk kurulum ve bakım
 
-1. **Süper Admin → Yeni müşteri sitesi** ekranında müşteri kodunu, adı, sektörü, paketi, tasarım dilini ve alan adını girin. İsterseniz örnek içerikleri düzenlenebilir taslak olarak alın.
-2. Alan adını yayına bağlayın. Sitenin `/yonetim` oturumunda **Ana sayfa** alanından marka bilgilerini ve vitrinde hangi bölümlerin hangi sırada görüneceğini düzenleyin.
-3. **Sektör modülleri** menüsünde ilgili kayıtları hazırlayın. Ziyaretçi tarafını **Siteyi aç** bağlantısından kontrol edin.
-4. **Müşteri Siteleri → Düzenle → Modül ve fiyat ayarla** ekranında modülü seçin ve etkin durumunu belirleyin. Ek bedeli TL olarak girin. Etkin modüllerin bedelleri site bazında toplanır. Bu tutarlar teklif hesabı içindir. Otomatik tahsilat akışı bulunmaz. Kapalı modül kayıtları korunur ve yeniden açılınca geri görünür.
-5. İngilizce sürüm için **İngilizce site ve çeviriler** modülünde açılış metnini yayımlayın. Her içeriğin İngilizce alanlarını kendi formunda doldurun. Türkçe metin, çevirisi eksik alanlarda kullanılmaya devam eder.
+1. **Süper Admin → Siteler → Tema Kataloğu** ekranında Kurumsal Klasik, Editoryal Minimal, Dinamik Modern, Koyu Prestij, Vitrin Katalog ve Uzman Portföy temalarını karşılaştırın. Canlı örneği açın veya **Site kur** ile tema ve sektör seçili olarak kurulum sihirbazına geçin.
+2. **Yeni müşteri sitesi** ekranında müşteri kodunu, adı, sektörü, paketi, temayı ve alan adını girin. İsterseniz örnek içerikleri düzenlenebilir taslak olarak alın.
+3. Alan adını yayına bağlayın. Sitenin `/yonetim` oturumunda **Ana sayfa** alanından marka bilgilerini ve vitrinde hangi bölümlerin hangi sırada görüneceğini düzenleyin.
+4. **Sektör modülleri** menüsünde ilgili kayıtları hazırlayın. Ziyaretçi tarafını **Siteyi aç** bağlantısından kontrol edin.
+5. **Müşteri Siteleri → Düzenle → Modül ve fiyat ayarla** ekranında modülü seçin ve etkin durumunu belirleyin. Ek bedeli TL olarak girin. Etkin modüllerin bedelleri site bazında teklif için toplanır. Kapalı modül kayıtları korunur ve yeniden açılınca geri görünür.
+6. İngilizce sürüm için **İngilizce site ve çeviriler** modülünde açılış metnini yayımlayın. Her içeriğin İngilizce alanlarını kendi formunda doldurun. Türkçe metin, çevirisi eksik alanlarda kullanılmaya devam eder.
 
 Sektör, görünüm ve modül bedelleri mevcut tenant ayarlarında saklanır. İçerikler mevcut `sector_entries`, talepler `sector_requests` tablosunu kullanır. Örnek siteler MoonPik sektör sayfasında gezilebilir. Örnek form ekranları gerçek talep toplamaz.
 

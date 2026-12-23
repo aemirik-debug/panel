@@ -8,56 +8,56 @@ class SectorPortfolio
         'saglik' => [
             'label' => 'Sağlık ve klinik', 'name' => 'Ada Ağız ve Diş Sağlığı', 'title' => 'Diş sağlığınız için bir ekip.',
             'intro' => 'Tedavi seçeneklerini inceleyin, hekim kadromuzu tanıyın ve görüşme talebinizi iletin.',
-            'style' => 'story', 'image' => 'sectors/clinic.webp', 'accent' => '#20665c',
+            'style' => 'uzman-portfoy', 'image' => 'sectors/clinic.webp', 'accent' => '#20665c',
             'modules' => ['clinical_services', 'people', 'results', 'patient_reviews', 'articles', 'slots', 'locales', 'requests'],
             'request' => 'Randevu talebi', 'types' => 'Diş klinikleri · Estetik ve saç ekimi merkezleri · Psikologlar · Diyetisyenler · Poliklinikler',
         ],
         'yapi' => [
             'label' => 'İnşaat, mimarlık ve gayrimenkul', 'name' => 'Kıyı Mimarlık', 'title' => 'Yaşam alanlarını yeniden düşünürüz.',
             'intro' => 'Güncel projelerimizi, tamamlanan yapıları ve portföyümüzdeki taşınmazları inceleyin.',
-            'style' => 'editorial', 'image' => 'sectors/build.webp', 'accent' => '#6e4b32',
+            'style' => 'editoryal-minimal', 'image' => 'sectors/build.webp', 'accent' => '#6e4b32',
             'modules' => ['developments', 'properties', 'people', 'documents', 'requests'],
             'request' => 'Proje veya portföy görüşmesi', 'types' => 'Müteahhitler · Mimarlık ofisleri · Emlak danışmanları · Yapı malzemesi firmaları',
         ],
         'sanayi' => [
             'label' => 'Üretim, sanayi ve ihracat', 'name' => 'Anka Endüstri', 'title' => 'Üretim hattınıza uygun çözümü bulun.',
             'intro' => 'Teknik katalogları ve kalite belgelerini inceleyin, projenize özel teklif alın.',
-            'style' => 'catalog', 'image' => 'sectors/industry.webp', 'accent' => '#155787',
+            'style' => 'vitrin-katalog', 'image' => 'sectors/industry.webp', 'accent' => '#155787',
             'modules' => ['supplies', 'topics', 'certificates', 'documents', 'events_program', 'locales', 'requests'],
             'request' => 'Teklif iste', 'types' => 'Makine · Tekstil · Mobilya · Ambalaj · Gıda · Yedek parça',
         ],
         'danismanlik' => [
             'label' => 'Profesyonel hizmetler ve danışmanlık', 'name' => 'Eksen Danışmanlık', 'title' => 'Kararlarınıza uzman desteği.',
             'intro' => 'Uzmanlık alanlarımız, ekibimiz ve güncel yayınlarımızla tanışın. İlk görüşmenizi planlayın.',
-            'style' => 'classic', 'image' => 'sectors/advice.webp', 'accent' => '#233e65',
+            'style' => 'kurumsal-klasik', 'image' => 'sectors/advice.webp', 'accent' => '#233e65',
             'modules' => ['expertise', 'people', 'articles', 'faq', 'requests'],
             'request' => 'Ön görüşme talebi', 'types' => 'Hukuk · Mali müşavirlik · Sigorta · Mühendislik · Kurumsal danışmanlık',
         ],
         'egitim' => [
             'label' => 'Eğitim, kurs ve kültür-sanat', 'name' => 'Ritim Akademi', 'title' => 'Öğrenmenin ritmini yakalayın.',
             'intro' => 'Programınızı seçin, eğitmenleri tanıyın ve size uygun sınıf için ön kayıt bırakın.',
-            'style' => 'dynamic', 'image' => 'sectors/education.webp', 'accent' => '#603db4',
+            'style' => 'dinamik-modern', 'image' => 'sectors/education.webp', 'accent' => '#603db4',
             'modules' => ['courses', 'classes', 'people', 'events_program', 'bulletins', 'photo_sets', 'topics', 'requests'],
             'request' => 'Ön kayıt', 'types' => 'Özel okullar · Anaokulları · Dil ve sürücü kursları · Dans, müzik ve spor okulları',
         ],
         'turizm' => [
             'label' => 'Turizm, konaklama ve yeme-içme', 'name' => 'Mavi Avlu', 'title' => 'Ege’de yavaş bir mola.',
             'intro' => 'Odaları, kıyı deneyimlerini ve mutfağımızı keşfedin. Ziyaretiniz için bize tarih iletin.',
-            'style' => 'editorial', 'image' => 'sectors/hospitality.webp', 'accent' => '#7a483b',
+            'style' => 'editoryal-minimal', 'image' => 'sectors/hospitality.webp', 'accent' => '#7a483b',
             'modules' => ['rooms', 'tours', 'dining', 'offers', 'photo_sets', 'branches', 'topics', 'requests'],
             'request' => 'Rezervasyon talebi', 'types' => 'Butik oteller · Villalar · Acenteler · Restoranlar · Kafeler · Düğün salonları',
         ],
         'otomotiv' => [
             'label' => 'Otomotiv, lojistik ve teknik servis', 'name' => 'Rota Mobilite', 'title' => 'Yolunuz açık olsun.',
             'intro' => 'Filomuzu, servis bölgelerimizi ve hizmet paketlerimizi inceleyin. İhtiyacınıza göre hızlı teklif alın.',
-            'style' => 'dark', 'image' => 'sectors/mobility.webp', 'accent' => '#f5b94f',
+            'style' => 'koyu-prestij', 'image' => 'sectors/mobility.webp', 'accent' => '#f5b94f',
             'modules' => ['fleet', 'service_areas', 'rates', 'branches', 'requests'],
             'request' => 'Hızlı çağrı veya teklif talebi', 'types' => 'Araç kiralama · Galeriler · Nakliye · Teknik servis · Beyaz eşya ve kombi servisi',
         ],
         'oda' => [
             'label' => 'Sivil toplum, odalar ve yerel kurumlar', 'name' => 'Ufuk Meslek Odası', 'title' => 'Üyelerimiz için buradayız.',
             'intro' => 'Mevzuata, kurul bilgilerine, ihale takvimine ve üyelik duyurularına tek yerden ulaşın.',
-            'style' => 'classic', 'image' => 'sectors/community.webp', 'accent' => '#1d5a49',
+            'style' => 'kurumsal-klasik', 'image' => 'sectors/community.webp', 'accent' => '#1d5a49',
             'modules' => ['bulletins', 'documents', 'events_program', 'people', 'tenders', 'member_updates', 'press', 'requests'],
             'request' => 'Üyelik veya hizmet başvurusu', 'types' => 'Meslek odaları · Dernekler · Vakıflar · Kooperatifler · Spor kulüpleri',
         ],
@@ -119,12 +119,4 @@ class SectorPortfolio
         ]],
     ];
 
-    public const STYLES = [
-        'classic' => 'Kurumsal ve klasik',
-        'editorial' => 'Modern minimal ve editoryal',
-        'dynamic' => 'Dinamik ve canlı',
-        'dark' => 'Koyu ve teknolojik',
-        'catalog' => 'Katalog ve vitrin',
-        'story' => 'Bölünmüş ve hikâye odaklı',
-    ];
 }
