@@ -19,7 +19,7 @@
           <span data-design-text-token="label-lg">Süreç</span>
         </a>
         <a href="/iletisim" class="font-body text-label-lg text-light-on-surface-variant transition-colors duration-state-change hover:text-moonpik-teal whitespace-nowrap">
-          <span data-design-text-token="label-lg">Teklif Al</span>
+          <span data-design-text-token="label-lg">İletişim</span>
         </a>
       </nav>
 
@@ -38,6 +38,9 @@
   </header>
 
   <main tabindex="-1" data-mp-anchor="icerik">
+    @isset($activeService)
+      @include('studio.stitch.service-detail')
+    @else
     <!-- Sayfa Başlığı & Breadcrumb -->
     <section class="mx-auto max-w-7xl px-page-margin pt-section-sm pb-section-sm">
       <nav aria-label="Sayfa yolu" class="flex items-center gap-gutter-xs mb-gutter-lg font-label text-label-md text-light-on-surface-variant">
@@ -351,6 +354,7 @@
         </a>
       </div>
     </section>
+    @endisset
   @include('studio.stitch.service-links')
 </main>
 
@@ -380,12 +384,7 @@
           <a href="/projeler" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">MoonPik Web</a>
         </div>
 
-        <div class="md:col-span-3 flex flex-col gap-gutter-sm">
-          <span class="font-label text-label-md text-light-on-surface uppercase" data-design-text-token="label-md">İletişim</span>
-          @if ($companyEmail)<a href="mailto:{{ $companyEmail }}" class="font-body text-body-md text-moonpik-teal hover:text-moonpik-coral-dark" data-design-text-token="body-md">{{ $companyEmail }}</a>@endif
-          @if ($companyPhone)<span class="font-label text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">{{ $companyPhone }}</span>@endif
-          @if ($companyAddress)<span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">{{ $companyAddress }}</span>@endif
-        </div>
+        @include('studio.stitch.footer-contact', ['wideFooter' => true])
       </div>
 
       <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md pt-gutter-lg">
@@ -408,6 +407,7 @@
       <a href="#cozum-mimarisi" data-mp-action="action-6" class="font-body text-headline-sm text-moonpik-teal">Hizmetler</a>
       <a href="/sektorler" class="font-body text-headline-sm text-light-on-surface">Sektörler</a>
       <a href="/#surec" class="font-body text-headline-sm text-light-on-surface">Süreç</a>
+      <a href="/iletisim" class="font-body text-headline-sm text-light-on-surface">İletişim</a>
       <a href="/iletisim" class="mt-gutter-md inline-flex items-center justify-center rounded-full bg-moonpik-teal px-gutter-lg py-3 font-body text-label-lg text-light-on-primary">
         <span data-design-text-token="label-lg">Proje teklifi iste</span>
       </a>

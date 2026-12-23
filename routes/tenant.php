@@ -86,7 +86,13 @@ Route::middleware([
             abort_unless($service, 404);
             $settings = \App\Models\Setting::first();
 
-            return view('studio.solution', compact('service', 'services', 'settings'));
+            $offers = $services->reject(fn ($offer) => $offer->slug === $service->slug);
+
+            return MoonPikSiteController::screen('services', $settings, [
+                'activeService' => $service,
+                'offers' => $offers,
+                'screenTitle' => $service->meta_title ?: $service->title,
+            ]);
         }
 
         $service = \App\Models\Service::where('slug', $slug)

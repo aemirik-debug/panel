@@ -6,6 +6,53 @@
 
 [data-mp-device='mobile'] { display: none; }
 [data-mp-id], [data-mp-anchor] { scroll-margin-top: 5rem; }
+.moonpik-skip-link {
+    position: fixed;
+    inset: .75rem auto auto .75rem;
+    z-index: 70;
+    padding: .6rem .9rem;
+    border-radius: .5rem;
+    background: #00292c;
+    color: #fff;
+    transform: translateY(calc(-100% - 1rem));
+}
+.moonpik-skip-link:focus { transform: none; }
+.moonpik-brand-scene {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    height: clamp(9rem, 16vw, 13.5rem);
+    overflow: hidden;
+    border: 1px solid #ccd8d7;
+    border-radius: 12px;
+    background: radial-gradient(ellipse at 50% 96%, #f8dcd3, transparent 60%), linear-gradient(160deg, #eaf2f1, #f9f9f9 70%);
+}
+[data-mp-device='desktop'] .moonpik-brand-scene { margin-bottom: 1rem; }
+.moonpik-brand-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.moonpik-brand-scene[data-ready] canvas { opacity: 1; }
+.moonpik-brand-scene[data-ready] .moonpik-scene-fallback { visibility: hidden; }
+.moonpik-scene-fallback { width: min(50%, 11rem); height: auto; }
+.moonpik-service-copy { font-size: .975rem; line-height: 1.75; overflow-wrap: anywhere; }
+.moonpik-service-copy :is(h2, h3, h4) { margin: 1.5rem 0 .4rem; color: #034145; font-family: Bitter, Georgia, serif; font-weight: 600; }
+.moonpik-service-copy :is(h2, h3, h4):first-child { margin-top: 0; }
+.moonpik-service-copy ul { margin-block: .6rem; padding-inline-start: 1.25rem; list-style: disc; }
+.moonpik-service-copy ol { margin-block: .6rem; padding-inline-start: 1.25rem; list-style: decimal; }
+.moonpik-service-copy a { color: #034145; text-decoration: underline; }
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-mp-card] {
+        transform: perspective(1000px) translateY(var(--mp-lift, 0px)) rotateX(var(--mp-tilt-x, 0deg)) rotateY(var(--mp-tilt-y, 0deg));
+        transition: transform 240ms ease-out, box-shadow 240ms ease-out;
+    }
+    [data-mp-card]:focus-within { box-shadow: 0 10px 26px #03414516; }
+    [data-mp-card-enter] { animation: moonpik-card-enter 400ms cubic-bezier(.22, 1, .36, 1) both; }
+    @keyframes moonpik-card-enter { from { opacity: .84; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    [data-mp-card]:hover { --mp-lift: -3px; box-shadow: 0 12px 30px #03414517; }
+}
 [data-mp-root] dialog { margin: auto; max-height: 90dvh; }
 [data-mp-root] dialog[data-mp-id='mobile-nav-drawer'] { margin: 0 0 0 auto; max-height: none; }
 .material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-feature-settings: 'liga'; }

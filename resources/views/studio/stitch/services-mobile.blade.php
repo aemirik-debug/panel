@@ -18,6 +18,9 @@
   </header>
 
   <main class="mx-auto max-w-md" tabindex="-1" data-mp-anchor="icerik">
+    @isset($activeService)
+      @include('studio.stitch.service-detail')
+    @else
     <!-- Başlık -->
     <section class="px-gutter-md pt-gutter-xl pb-gutter-lg flex flex-col gap-gutter-md">
       <nav aria-label="Sayfa yolu" class="flex items-center gap-gutter-xs font-label text-label-md text-light-on-surface-variant">
@@ -170,6 +173,7 @@
         </a>
       </div>
     </section>
+    @endisset
   @include('studio.stitch.service-links')
 </main>
 
@@ -190,12 +194,7 @@
           <a href="/sektorler" class="font-body text-body-sm text-light-on-surface-variant">Sektörler</a>
           <a href="/hakkimizda" class="font-body text-body-sm text-light-on-surface-variant">Hakkımızda</a>
         </div>
-        <div class="flex flex-col gap-gutter-sm">
-          <span class="font-label text-label-md text-light-on-surface uppercase">İletişim</span>
-          @if ($companyEmail)<a href="mailto:{{ $companyEmail }}" class="font-body text-body-sm text-moonpik-teal">{{ $companyEmail }}</a>@endif
-          @if ($companyPhone)<span class="font-label text-body-sm text-light-on-surface-variant tabular-nums">{{ $companyPhone }}</span>@endif
-          @if ($companyAddress)<span class="font-body text-body-sm text-light-on-surface-variant">{{ $companyAddress }}</span>@endif
-        </div>
+        @include('studio.stitch.footer-contact', ['wideFooter' => false])
       </div>
       <div class="flex items-center justify-between gap-gutter-sm">
         <span class="font-body text-body-sm text-light-on-surface-variant">© {{ now()->year }} MoonPik Teknoloji.</span>
@@ -218,6 +217,7 @@
       <a href="/hizmetler" class="font-body text-headline-sm text-moonpik-teal">Hizmetler</a>
       <a href="/sektorler" class="font-body text-headline-sm text-light-on-surface">Sektörler</a>
       <a href="/hakkimizda" class="font-body text-headline-sm text-light-on-surface">Hakkımızda</a>
+      <a href="/iletisim" class="font-body text-headline-sm text-light-on-surface">İletişim</a>
       <a href="/iletisim" class="mt-gutter-md inline-flex items-center justify-center rounded-full bg-moonpik-teal px-gutter-lg py-3 font-body text-label-lg text-light-on-primary">
         <span>Proje teklifi iste</span>
       </a>

@@ -3,13 +3,20 @@
 @if ($screenTitle)
     @section('title', $screenTitle . ' · MoonPik Teknoloji')
 @endif
+@isset($activeService)
+    @section('meta_description', $activeService->meta_description ?: strip_tags((string) $activeService->short_description))
+@endisset
 
 @section('content')
     @php
-        $companyEmail = filter_var($settings?->email, FILTER_VALIDATE_EMAIL) ?: null;
-        $companyPhone = $settings?->phone;
-        $companyPhoneLink = preg_replace('/[^0-9+]/', '', (string) $companyPhone);
-        $companyAddress = $settings?->address;
+        $contact = \App\Support\MoonPikStudio::CONTACT;
+        $companyEmail = filter_var($settings?->email, FILTER_VALIDATE_EMAIL) ?: $contact['email'];
+        $companyPhone = filled($settings?->phone) ? $settings->phone : $contact['phone'];
+        $companyPhoneLink = preg_replace('/[^0-9+]/', '', $companyPhone);
+        if (preg_match('/^0\d{10}$/', $companyPhoneLink)) {
+            $companyPhoneLink = '+90'.substr($companyPhoneLink, 1);
+        }
+        $companyAddress = filled($settings?->address) ? $settings->address : $contact['address'];
         if ($screen === 'contact') {
             $topic = request()->query('konu');
             $quoteSubject = is_string($topic) ? \Illuminate\Support\Str::limit(trim($topic), 255, '') : '';
@@ -25,6 +32,7 @@
         $sections = collect(\App\Support\MoonPikStudio::sections($settings?->home_sections))->where('is_visible', true)->pluck('key');
         $featureProjects ??= collect();
         $visibleFeatured = collect(array_keys(\App\Support\MoonPikStudio::PROJECTS))->filter(fn ($slug) => $featureProjects->has($slug));
+        $showProjectLinks = $sections->contains('references') && $featureProjects->isNotEmpty();
     @endphp
     @foreach (['desktop', 'mobile'] as $device)
         <div data-mp-root="{{ $screen }}-{{ $device }}" data-mp-device="{{ $device }}" data-mp-anchor="icerik" @isset($activeProject) data-active-project="{{ $activeProject->slug }}" @endisset>

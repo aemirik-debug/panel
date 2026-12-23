@@ -57,6 +57,7 @@ module.exports = {
         'gutter-lg': '24px',
         'gutter-xl': '32px',
         'section-sm': '48px',
+        'section-md': '64px',
         'section-lg': '80px',
         'page-margin': '24px',
       },

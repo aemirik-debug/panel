@@ -15,17 +15,17 @@
         <a href="/sektorler" class="font-body text-label-lg text-light-on-surface-variant transition-colors duration-state-change hover:text-moonpik-teal whitespace-nowrap">
           <span data-design-text-token="label-lg">Sektörler</span>
         </a>
-        <a href="#surec" class="font-body text-label-lg text-light-on-surface-variant transition-colors duration-state-change hover:text-moonpik-teal whitespace-nowrap">
+        <a href="{{ $sections->contains('split_slider') ? '#surec' : '/hakkimizda' }}" class="font-body text-label-lg text-light-on-surface-variant transition-colors duration-state-change hover:text-moonpik-teal whitespace-nowrap">
           <span data-design-text-token="label-lg">Süreç</span>
         </a>
         <a href="/iletisim" class="font-body text-label-lg text-light-on-surface-variant transition-colors duration-state-change hover:text-moonpik-teal whitespace-nowrap">
-          <span data-design-text-token="label-lg">Teklif Al</span>
+          <span data-design-text-token="label-lg">İletişim</span>
         </a>
       </nav>
 
       <div class="flex shrink-0 items-center gap-gutter-xs sm:gap-gutter-sm">
         <!-- COMPONENT: button-with-icon -->
-        <a href="#teklif-al" class="inline-flex items-center justify-center gap-gutter-xs sm:gap-gutter-sm rounded-full bg-moonpik-teal px-3.5 py-2 sm:px-gutter-lg sm:py-2.5 text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moonpik-coral focus-visible:ring-offset-2 whitespace-nowrap">
+        <a href="{{ $sections->contains('cta') ? '#teklif-al' : '/iletisim' }}" class="inline-flex items-center justify-center gap-gutter-xs sm:gap-gutter-sm rounded-full bg-moonpik-teal px-3.5 py-2 sm:px-gutter-lg sm:py-2.5 text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moonpik-coral focus-visible:ring-offset-2 whitespace-nowrap">
           <span class="font-body text-label-lg" data-design-text-token="label-lg">Proje teklifi iste</span>
           <span class="material-symbols-outlined text-title-lg hidden sm:inline-block" aria-hidden="true">arrow_outward</span>
         </a>
@@ -58,13 +58,13 @@
 
           <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
             <!-- COMPONENT: button-primary -->
-            <a href="#projeler" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-moonpik-teal px-gutter-lg py-3 text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moonpik-coral focus-visible:ring-offset-2">
+            <a href="{{ $showProjectLinks ? '#projeler' : '/projeler' }}" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-moonpik-teal px-gutter-lg py-3 text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moonpik-coral focus-visible:ring-offset-2">
               <span class="font-body text-label-lg" data-design-text-token="label-lg">Projeleri keşfet</span>
               <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_downward</span>
             </a>
 
             <!-- COMPONENT: button-secondary -->
-            <a href="#teklif-al" class="inline-flex items-center justify-center gap-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-3 text-light-on-surface transition-colors duration-state-change ease-state-change hover:border-moonpik-teal hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moonpik-coral focus-visible:ring-offset-2">
+            <a href="{{ $sections->contains('cta') ? '#teklif-al' : '/iletisim' }}" class="inline-flex items-center justify-center gap-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-3 text-light-on-surface transition-colors duration-state-change ease-state-change hover:border-moonpik-teal hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moonpik-coral focus-visible:ring-offset-2">
               <span class="font-body text-label-lg" data-design-text-token="label-lg">Proje teklifi iste</span>
             </a>
           </div>
@@ -72,6 +72,7 @@
 
         <!-- Sağ Üst: Stüdyo Metrik Kartı -->
         <div class="lg:col-span-5">
+          @include('studio.stitch.brand-scene')
           <div class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
             <div class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
               <span class="font-label text-label-sm text-light-on-surface-variant uppercase" data-design-text-token="label-sm">MÜHENDİSLİK VE ÜRÜN KAPSAMI</span>
@@ -554,7 +555,7 @@
                 Yönetim panelli; sayfalar, duyurular ve referansların teknik bilgi gerekmeden kolayca düzenlenebildiği yapılar.
               </p>
             </div>
-            <a href="#teklif-al" data-mp-action="action-12" class="inline-flex items-center gap-1 font-body text-label-lg text-moonpik-teal hover:text-moonpik-coral-dark">
+            <a href="{{ $sections->contains('cta') ? '#teklif-al' : '/iletisim' }}" data-mp-action="action-12" class="inline-flex items-center gap-1 font-body text-label-lg text-moonpik-teal hover:text-moonpik-coral-dark">
               <span data-design-text-token="label-lg">Teklif iste</span>
               <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_outward</span>
             </a>
@@ -572,7 +573,7 @@
                 Müşteri uygulamaları, online randevu, üyelik, anlık bildirim ve mobil alışveriş deneyimleri.
               </p>
             </div>
-            <a href="#projeler" class="inline-flex items-center gap-1 font-body text-label-lg text-moonpik-teal hover:text-moonpik-coral-dark">
+            <a href="{{ $showProjectLinks ? '#projeler' : '/projeler' }}" class="inline-flex items-center gap-1 font-body text-label-lg text-moonpik-teal hover:text-moonpik-coral-dark">
               <span data-design-text-token="label-lg">BerberGo örneğini gör</span>
               <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_outward</span>
             </a>
@@ -590,7 +591,7 @@
                 Müşteri kayıtları, ekip planlaması, randevu, görev takibi ve gelir-gider yönetimi tek panelde.
               </p>
             </div>
-            <a href="#teklif-al" data-mp-action="action-13" class="inline-flex items-center gap-1 font-body text-label-lg text-moonpik-teal hover:text-moonpik-coral-dark">
+            <a href="{{ $sections->contains('cta') ? '#teklif-al' : '/iletisim' }}" data-mp-action="action-13" class="inline-flex items-center gap-1 font-body text-label-lg text-moonpik-teal hover:text-moonpik-coral-dark">
               <span data-design-text-token="label-lg">Teklif iste</span>
               <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_outward</span>
             </a>
@@ -626,7 +627,7 @@
                 Tek yazılım altyapısı üzerinden birden fazla işletmeye özel panel, alan adı ve rol yetkileri sunan sistemler.
               </p>
             </div>
-            <a href="#projeler" class="inline-flex items-center gap-1 font-body text-label-lg text-moonpik-teal hover:text-moonpik-coral-dark">
+            <a href="{{ $showProjectLinks ? '#projeler' : '/projeler' }}" class="inline-flex items-center gap-1 font-body text-label-lg text-moonpik-teal hover:text-moonpik-coral-dark">
               <span data-design-text-token="label-lg">MoonPik Web&#39;i gör</span>
               <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_outward</span>
             </a>
@@ -644,7 +645,7 @@
                 BerberGo Akademi örneğinde eğitim içerikleri ve katılımcı yönetimi bir arada.
               </p>
             </div>
-            <a href="#teklif-al" data-mp-action="action-14" class="inline-flex items-center gap-1 font-body text-label-lg text-moonpik-teal hover:text-moonpik-coral-dark">
+            <a href="{{ $sections->contains('cta') ? '#teklif-al' : '/iletisim' }}" data-mp-action="action-14" class="inline-flex items-center gap-1 font-body text-label-lg text-moonpik-teal hover:text-moonpik-coral-dark">
               <span data-design-text-token="label-lg">Teklif iste</span>
               <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_outward</span>
             </a>
@@ -680,7 +681,7 @@
                 Oyun fikrinin tasarlanması, akıcı oynanış mekanikleri, özgün arayüz ve Android &amp; iOS mobil geliştirme.
               </p>
             </div>
-            <a href="#teklif-al" data-mp-action="action-15" class="inline-flex items-center gap-1 font-body text-label-lg text-moonpik-teal hover:text-moonpik-coral-dark">
+            <a href="{{ $sections->contains('cta') ? '#teklif-al' : '/iletisim' }}" data-mp-action="action-15" class="inline-flex items-center gap-1 font-body text-label-lg text-moonpik-teal hover:text-moonpik-coral-dark">
               <span data-design-text-token="label-lg">Teklif iste</span>
               <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_outward</span>
             </a>
@@ -698,7 +699,7 @@
                 Belgelerden bilgi çıkarma, gelen talepleri sınıflandırma, içerik taslağı üretme ve tekrar eden işlerin otomasyonu.
               </p>
             </div>
-            <a href="#teklif-al" data-mp-action="action-16" class="inline-flex items-center gap-1 font-body text-label-lg text-moonpik-teal hover:text-moonpik-coral-dark">
+            <a href="{{ $sections->contains('cta') ? '#teklif-al' : '/iletisim' }}" data-mp-action="action-16" class="inline-flex items-center gap-1 font-body text-label-lg text-moonpik-teal hover:text-moonpik-coral-dark">
               <span data-design-text-token="label-lg">Otomasyon teklifi iste</span>
               <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_outward</span>
             </a>
@@ -752,7 +753,7 @@
               Ders programı, eğitmenler, sınıf kayıtları, paketler ve seans takibi tek yönetim panelinde toplanır; öğrenciler mobil veya web üzerinden kolayca ders ayırtır.
             </p>
             <div class="pt-gutter-xs">
-              <a href="#teklif-al" id="sector-cta" data-mp-id="sector-cta" data-mp-action="action-22" class="inline-flex items-center gap-gutter-sm rounded-full bg-moonpik-teal px-gutter-lg py-2.5 font-body text-label-lg text-light-on-primary hover:bg-light-primary">
+              <a href="{{ $sections->contains('cta') ? '#teklif-al' : '/iletisim' }}" id="sector-cta" data-mp-id="sector-cta" data-mp-action="action-22" data-quote-topic="Dans okulu yazılımı" class="inline-flex items-center gap-gutter-sm rounded-full bg-moonpik-teal px-gutter-lg py-2.5 font-body text-label-lg text-light-on-primary hover:bg-light-primary">
                 <span data-design-text-token="label-lg">Bu yapı için teklif iste</span>
                 <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_outward</span>
               </a>
@@ -1052,8 +1053,8 @@
 
         <div class="md:col-span-2 flex flex-col gap-gutter-sm">
           <span class="font-label text-label-md text-light-on-surface uppercase" data-design-text-token="label-md">Gezinme</span>
-          <a href="#projeler" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">Projeler</a>
-          <a href="#hizmetler" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">Hizmetler</a>
+          <a href="{{ $showProjectLinks ? '#projeler' : '/projeler' }}" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">Projeler</a>
+          <a href="{{ $sections->contains('services') ? '#hizmetler' : '/hizmetler' }}" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">Hizmetler</a>
           <a href="#sektorler" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">Sektörler</a>
           <a href="/hakkimizda" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">Hakkımızda</a>
         </div>
@@ -1062,15 +1063,10 @@
           <span class="font-label text-label-md text-light-on-surface uppercase" data-design-text-token="label-md">Ürünler</span>
           <a href="https://berbergo.com.tr" target="_blank" rel="noopener noreferrer" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">BerberGo Beauty</a>
           <a href="https://store.berbergo.com.tr" target="_blank" rel="noopener noreferrer" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">BerberGo Store</a>
-          <a href="#projeler" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">MoonPik Web</a>
+          <a href="{{ $showProjectLinks ? '#projeler' : '/projeler' }}" class="font-body text-body-md text-light-on-surface-variant hover:text-moonpik-teal" data-design-text-token="body-md">MoonPik Web</a>
         </div>
 
-        <div class="md:col-span-3 flex flex-col gap-gutter-sm">
-          <span class="font-label text-label-md text-light-on-surface uppercase" data-design-text-token="label-md">İletişim</span>
-          @if ($companyEmail)<a href="mailto:{{ $companyEmail }}" class="font-body text-body-md text-moonpik-teal hover:text-moonpik-coral-dark" data-design-text-token="body-md">{{ $companyEmail }}</a>@endif
-          @if ($companyPhone)<span class="font-label text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">{{ $companyPhone }}</span>@endif
-          @if ($companyAddress)<span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">{{ $companyAddress }}</span>@endif
-        </div>
+        @include('studio.stitch.footer-contact', ['wideFooter' => true])
       </div>
 
       <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md pt-gutter-lg">
@@ -1109,7 +1105,7 @@
       <button type="button" data-mp-action="action-23" class="inline-flex items-center justify-center rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-2 font-body text-label-lg text-light-on-surface hover:border-moonpik-teal">
         <span data-design-text-token="label-lg">Kapat</span>
       </button>
-      <a href="#teklif-al" data-mp-action="action-23" class="inline-flex items-center justify-center rounded-full bg-moonpik-teal px-gutter-lg py-2 font-body text-label-lg text-light-on-primary hover:bg-light-primary">
+      <a href="{{ $sections->contains('cta') ? '#teklif-al' : '/iletisim' }}" data-mp-action="action-23" class="inline-flex items-center justify-center rounded-full bg-moonpik-teal px-gutter-lg py-2 font-body text-label-lg text-light-on-primary hover:bg-light-primary">
         <span data-design-text-token="label-lg">Benzer Proje İçin Teklif Al</span>
       </a>
     </footer>
@@ -1125,11 +1121,12 @@
       </button>
     </header>
     <nav class="flex flex-col gap-gutter-md py-gutter-lg">
-      <a href="#projeler" data-mp-action="action-24" class="font-body text-headline-sm text-light-on-surface">Projeler</a>
-      <a href="#hizmetler" data-mp-action="action-24" class="font-body text-headline-sm text-light-on-surface">Hizmetler</a>
+      <a href="{{ $showProjectLinks ? '#projeler' : '/projeler' }}" data-mp-action="action-24" class="font-body text-headline-sm text-light-on-surface">Projeler</a>
+      <a href="{{ $sections->contains('services') ? '#hizmetler' : '/hizmetler' }}" data-mp-action="action-24" class="font-body text-headline-sm text-light-on-surface">Hizmetler</a>
       <a href="#sektorler" data-mp-action="action-24" class="font-body text-headline-sm text-light-on-surface">Sektörler</a>
       <a href="/hakkimizda" data-mp-action="action-24" class="font-body text-headline-sm text-light-on-surface">Hakkımızda</a>
-      <a href="#teklif-al" data-mp-action="action-24" class="mt-gutter-md inline-flex items-center justify-center rounded-full bg-moonpik-teal px-gutter-lg py-3 font-body text-label-lg text-light-on-primary">
+      <a href="/iletisim" class="font-body text-headline-sm text-light-on-surface">İletişim</a>
+      <a href="{{ $sections->contains('cta') ? '#teklif-al' : '/iletisim' }}" data-mp-action="action-24" class="mt-gutter-md inline-flex items-center justify-center rounded-full bg-moonpik-teal px-gutter-lg py-3 font-body text-label-lg text-light-on-primary">
         <span data-design-text-token="label-lg">Proje teklifi iste</span>
       </a>
     </nav>

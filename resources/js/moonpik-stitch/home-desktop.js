@@ -112,7 +112,9 @@ export default function init(root, byId, listen) {
           byId('sector-eyebrow').textContent = data.eyebrow;
           byId('sector-title').textContent = data.title;
           byId('sector-desc').textContent = data.desc;
-          byId('sector-cta').setAttribute('onclick', `prefillQuoteSolution('${data.solution}')`);
+          const cta = byId('sector-cta');
+          cta.dataset.quoteTopic = data.solution;
+          if (!byId('quote-solution-select')) cta.href = `/iletisim?konu=${encodeURIComponent(data.solution)}`;
 
           const modulesEl = byId('sector-modules');
           modulesEl.innerHTML = data.modules.map((m) => `
@@ -214,7 +216,7 @@ export default function init(root, byId, listen) {
         'action-19': function (event) { selectSector(2) },
         'action-20': function (event) { selectSector(3) },
         'action-21': function (event) { selectSector(4) },
-        'action-22': function (event) { prefillQuoteSolution('Dans okulu yazılımı') },
+        'action-22': function () { prefillQuoteSolution(this.dataset.quoteTopic) },
         'action-23': function (event) { byId('case-detail-modal').close() },
         'action-24': function (event) { byId('mobile-nav-drawer').close() },
     });

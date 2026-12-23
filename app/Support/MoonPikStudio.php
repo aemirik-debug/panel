@@ -12,6 +12,12 @@ final class MoonPikStudio
 {
     public const TITLE = 'Fikirden ürüne, size özel yazılım.';
     public const INTRO = 'Web siteleri, mobil uygulamalar, oyunlar ve yapay zekâ destekli iş yazılımları geliştiriyoruz. İlk tasarımdan yayına kadar yanınızdayız.';
+    // Public MoonPik company information published by BerberGo's ecosystem footer.
+    public const CONTACT = [
+        'email' => 'iletisim@berbergo.com.tr',
+        'phone' => '0545 884 05 75',
+        'address' => 'Karasenir Mahallesi, Tamlar Küme Evleri No:10, 05110 Merkez/Amasya, Türkiye',
+    ];
     public const ORDER = ['services', 'references', 'split_slider', 'gallery', 'posts', 'cta'];
     public const SECTIONS = [
         'services' => 'Yazılım hizmetleri', 'references' => 'Referanslar', 'split_slider' => 'Çalışma süreci',
@@ -29,7 +35,7 @@ final class MoonPikStudio
         'meta_title' => 'MoonPik Teknoloji | Web, mobil uygulama ve özel yazılım',
         'meta_description' => self::INTRO,
         'footer_text' => 'Web, mobil uygulama ve özel yazılım geliştirme.',
-    ];
+    ] + self::CONTACT;
     public const SERVICES = [
         'kurumsal' => ['Kurumsal web ve SaaS', 'Ekibinizin yönetebildiği siteler ve üyelikle çalışan yazılım ürünleri geliştiriyoruz.',
             '<h2>İçerik kontrolü ekibinizde</h2><p>Hizmetlerinizi anlatan hızlı bir site, meslek odanız için üye portalı veya farklı müşterilere kendi alan adları üzerinden sunduğunuz bir yazılım geliştiriyoruz.</p><h2>Örnek yayın akışı</h2><p>Bir editör duyuruyu hazırlar, yönetici içeriği gözden geçirir. Üyeler kendilerine ait belgeleri görüntüler. Teknik ekip tüm sitelerin destek taleplerini merkezi ekranda izler.</p><h2>Büyüme planı</h2><p>Paketleri, ekip rollerini, müşteri verilerinin ayrılmasını ve mevcut sistemlerle entegrasyonu ilk sürümden itibaren planlıyoruz.</p>'],

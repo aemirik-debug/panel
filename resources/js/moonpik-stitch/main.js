@@ -1,3 +1,5 @@
+import './motion.js';
+
 const screens = import.meta.glob('./*-*.js', { import: 'default' });
 const mobile = matchMedia('(max-width: 767px)');
 

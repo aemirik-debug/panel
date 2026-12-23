@@ -102,10 +102,10 @@
             <span class="material-symbols-outlined text-title-lg text-light-on-primary-container" aria-hidden="true">mail</span>
             <span>{{ $companyEmail }}</span>
           </a>@endif
-          <div class="flex items-center gap-gutter-sm font-label text-body-md text-light-on-primary-container tabular-nums">
+          <a href="tel:{{ $companyPhoneLink }}" class="flex items-center gap-gutter-sm font-label text-body-md text-light-on-primary-container tabular-nums">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">call</span>
             @if ($companyPhone)<span>{{ $companyPhone }}</span>@endif
-          </div>
+          </a>
           <div class="flex items-center gap-gutter-sm font-body text-body-sm text-light-on-primary-container">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">location_on</span>
             @if ($companyAddress)<span>{{ $companyAddress }}</span>@endif
@@ -132,12 +132,7 @@
           <a href="/sektorler" class="font-body text-body-sm text-light-on-surface-variant">Sektörler</a>
           <a href="/hakkimizda" class="font-body text-body-sm text-light-on-surface-variant">Hakkımızda</a>
         </div>
-        <div class="flex flex-col gap-gutter-sm">
-          <span class="font-label text-label-md text-light-on-surface uppercase">İletişim</span>
-          @if ($companyEmail)<a href="mailto:{{ $companyEmail }}" class="font-body text-body-sm text-moonpik-teal">{{ $companyEmail }}</a>@endif
-          @if ($companyPhone)<span class="font-label text-body-sm text-light-on-surface-variant tabular-nums">{{ $companyPhone }}</span>@endif
-          @if ($companyAddress)<span class="font-body text-body-sm text-light-on-surface-variant">{{ $companyAddress }}</span>@endif
-        </div>
+        @include('studio.stitch.footer-contact', ['wideFooter' => false])
       </div>
       <div class="flex items-center justify-between gap-gutter-sm">
         <span class="font-body text-body-sm text-light-on-surface-variant">© {{ now()->year }} MoonPik Teknoloji.</span>
@@ -160,6 +155,7 @@
       <a href="/hizmetler" class="font-body text-headline-sm text-light-on-surface">Hizmetler</a>
       <a href="/sektorler" class="font-body text-headline-sm text-light-on-surface">Sektörler</a>
       <a href="/hakkimizda" class="font-body text-headline-sm text-light-on-surface">Hakkımızda</a>
+      <a href="/iletisim" class="font-body text-headline-sm text-light-on-surface">İletişim</a>
       <a href="/iletisim" class="mt-gutter-md inline-flex items-center justify-center rounded-full bg-moonpik-teal px-gutter-lg py-3 font-body text-label-lg text-light-on-primary">
         <span>Proje teklifi iste</span>
       </a>
