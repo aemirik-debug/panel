@@ -47,7 +47,7 @@ document.addEventListener('click', (event) => {
         window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
         return;
     }
-    target.scrollIntoView();
+    target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     if (target.matches('[tabindex]')) target.focus({ preventScroll: true });
 });
 

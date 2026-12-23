@@ -1,17 +1,19 @@
-import { animateShowcase, featuredSlugs, projectRecords } from './interactions';
+import { animateShowcase, featuredSlugs, previewShowcaseTabs, projectRecords, syncShowcaseTabs } from './interactions';
 
 export default function init(root, byId, listen) {
     const records = projectRecords(root);
-    const stage = root.querySelector('[data-project-scene]');
+    const stage = root.querySelector('[data-project-preview]');
+    const panel = root.querySelector('#mobile-showcase-panel');
+    const tabs = [...root.querySelectorAll('[data-hero-tab]')];
     let previousIndex = null;
     const mobileSlides = [
           {
             logo: '/studio/brand-berbergo-beauty.png',
             badge: 'SAAS & MOBİL',
-            title: 'Güzellik ve bakım işletmeleri için randevu ve salon yönetimi',
+            title: ['Randevu ve', 'salon yönetimi'],
             desc: 'Randevu, paket ve seans takibi, ekip, gelir-gider ve müşteri keşfini bir araya getirir.',
             img: '/studio/stitch/beauty-app.png',
-            isPhone: true,
+            kind: 'phone-panel',
             stat1Val: '7/24',
             stat1Lbl: 'Online Randevu',
             stat2Val: 'iOS + Android',
@@ -20,10 +22,10 @@ export default function init(root, byId, listen) {
           {
             logo: '/studio/stitch/berbergo-store-logo.png',
             badge: 'B2B TİCARET',
-            title: 'Salonlar için profesyonel ürün tedariki',
+            title: ['Profesyonel', 'ürün tedariki'],
             desc: 'Profesyonel ürünleri keşfedin, sipariş verin ve Premium üyeliğe özel fiyatları görün.',
             img: '/studio/stitch/store-app.png',
-            isPhone: true,
+            kind: 'phone',
             stat1Val: 'Mobil',
             stat1Lbl: 'Hızlı Sipariş',
             stat2Val: 'Canlı',
@@ -32,10 +34,10 @@ export default function init(root, byId, listen) {
           {
             logo: '/studio/stitch/moonpik.svg',
             badge: 'ÇOK KİRACILI SAAS',
-            title: 'Sektörlere Özel Hazır Web ve Kurumsal Portal Çekirdeği',
+            title: ['Merkezi web', 'yönetim sistemi'],
             desc: 'Farklı sektörler için özel alan adlı siteler ve ayrı müşteri panelleri sunan merkezi altyapı.',
             img: '/studio/stitch/moonpik.svg',
-            isPhone: false,
+            kind: 'web',
             stat1Val: 'Özel',
             stat1Lbl: 'Alan Adı',
             stat2Val: 'Merkezi',
@@ -44,10 +46,10 @@ export default function init(root, byId, listen) {
           {
             logo: '/studio/stitch/istanbul-berberler-odasi.png',
             badge: 'GELİŞTİRME AŞAMASINDA',
-            title: 'İstanbul Erkek Berberleri Odası web sitesi ve mobil uygulamaları',
+            title: ['Kurumsal web', 've mobil uygulama'],
             desc: 'Kurumsal bilgiler, duyurular ve üyeye yönelik dijital hizmetler için geliştirme sürüyor.',
             img: '/studio/stitch/istanbul-berberler-odasi.png',
-            isPhone: false,
+            kind: 'web',
             stat1Val: 'Anlık',
             stat1Lbl: 'Üye Bildirimi',
             stat2Val: 'Web + Mobil',
@@ -63,37 +65,21 @@ export default function init(root, byId, listen) {
           if (link) link.href = project.detail;
           byId('m-slide-logo').src = s.logo;
           byId('m-slide-badge').textContent = s.badge;
-          byId('m-slide-title').textContent = s.title;
+          byId('m-slide-title').querySelectorAll('span').forEach((line, index) => { line.textContent = s.title[index]; });
           byId('m-slide-desc').textContent = project.summary || s.desc;
-          stage.dataset.projectKind = s.isPhone ? 'phone' : 'web';
+          stage.dataset.projectKind = s.kind;
           stage.querySelector('[data-project-art]').src = s.img;
           stage.querySelector('[data-project-art]').alt = project.title;
-          stage.querySelector('figcaption').textContent = s.isPhone ? `${project.title} uygulamasından` : project.title;
-          if (previousIndex !== null && previousIndex !== idx) animateShowcase(stage, Math.sign(idx - previousIndex));
+          stage.querySelector('figcaption').textContent = s.kind !== 'web' ? `${project.title} uygulamasından` : project.title;
+          panel.setAttribute('aria-labelledby', `mobile-showcase-tab-${idx}`);
+          if (previousIndex !== null && previousIndex !== idx) animateShowcase(panel.querySelector('.relative.z-10'), Math.sign(idx - previousIndex));
           previousIndex = idx;
           byId('m-slide-stat1-val').textContent = s.stat1Val;
           byId('m-slide-stat1-lbl').textContent = s.stat1Lbl;
           byId('m-slide-stat2-val').textContent = s.stat2Val;
           byId('m-slide-stat2-lbl').textContent = s.stat2Lbl;
 
-          for (let i = 0; i < 4; i++) {
-            const t = byId('m-tab-' + i);
-            if (!t) continue;
-            const label = t.querySelector('span:last-child');
-            if (i === idx) {
-              t.setAttribute('aria-selected', 'true');
-              t.classList.add('border-b-2', 'border-moonpik-coral', 'bg-light-surface-container-lowest');
-              t.classList.remove('border-transparent');
-              label.classList.add('text-light-on-surface');
-              label.classList.remove('text-light-on-surface-variant');
-            } else {
-              t.setAttribute('aria-selected', 'false');
-              t.classList.remove('border-moonpik-coral', 'bg-light-surface-container-lowest');
-              t.classList.add('border-transparent');
-              label.classList.remove('text-light-on-surface');
-              label.classList.add('text-light-on-surface-variant');
-            }
-          }
+          syncShowcaseTabs(tabs, idx);
         }
     listen(root, {
         'action-1': function (event) { byId('mobile-nav-drawer').showModal() },
@@ -103,6 +89,6 @@ export default function init(root, byId, listen) {
         'action-5': function (event) { selectMobileSlide(3) },
         'action-6': function (event) { byId('mobile-nav-drawer').close() },
     });
-    const first = root.querySelector('[role=tab]');
-    if(first) selectMobileSlide(Number(first.dataset.mpId.split('-').at(-1)));
+    previewShowcaseTabs(tabs, selectMobileSlide);
+    if (tabs.length) selectMobileSlide(Number(tabs[0].dataset.heroTab));
 }

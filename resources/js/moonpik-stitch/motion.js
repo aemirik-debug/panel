@@ -1,21 +1,31 @@
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
+function waitForEntrance(element) {
+    const bounds = element.getBoundingClientRect();
+    if (!reduced.matches && bounds.height > 0 && bounds.top >= innerHeight - 12) {
+        element.setAttribute('data-mp-enter-pending', '');
+        element.addEventListener('focusin', () => element.removeAttribute('data-mp-enter-pending'), { once: true });
+    }
+}
+
 const headingObserver = new IntersectionObserver(entries => {
     for (const entry of entries) {
         if (!entry.isIntersecting) continue;
+        entry.target.removeAttribute('data-mp-enter-pending');
         if (!reduced.matches) entry.target.dataset.mpReveal = entry.target.dataset.mpRevealFrom;
         headingObserver.unobserve(entry.target);
     }
-}, { threshold: 0.2 });
+}, { rootMargin: '0px 0px -12% 0px' });
 
 for (const root of document.querySelectorAll('[data-mp-root]')) {
     const sections = [...root.querySelectorAll('main > section')].slice(1);
     sections.forEach((section, index) => {
         const heading = section.querySelector('h2');
-        if (!heading) return;
-        const intro = heading.parentElement;
-        const target = intro !== section && intro.classList.contains('flex-col') && !intro.querySelector('form, article, section') ? intro : heading;
+        const intro = heading?.parentElement;
+        const target = intro && intro !== section && intro.classList.contains('flex-col') && !intro.querySelector('form, article, section') ? intro : heading ?? section.firstElementChild;
+        if (!target) return;
         target.dataset.mpRevealFrom = index % 2 ? 'right' : 'left';
+        waitForEntrance(target);
         headingObserver.observe(target);
     });
 }
@@ -25,17 +35,19 @@ const cardObserver = new IntersectionObserver(entries => {
     let stagger = 0;
     for (const entry of entries) {
         if (!entry.isIntersecting) continue;
+        entry.target.removeAttribute('data-mp-enter-pending');
         if (!reduced.matches) {
-            entry.target.style.setProperty('--mp-card-delay', `${Math.min(stagger, 3) * 65}ms`);
+            entry.target.style.setProperty('--mp-card-delay', `${Math.min(stagger, 3) * 95}ms`);
             entry.target.toggleAttribute('data-mp-card-enter', true);
             stagger++;
         }
         cardObserver.unobserve(entry.target);
     }
-}, { threshold: 0.12 });
+}, { rootMargin: '0px 0px -9% 0px' });
 
 for (const card of cards) {
     card.toggleAttribute('data-mp-card', true);
+    waitForEntrance(card);
     cardObserver.observe(card);
     card.addEventListener('pointermove', event => {
         if (reduced.matches || event.pointerType !== 'mouse') return;
@@ -57,8 +69,7 @@ const sceneObserver = new IntersectionObserver(entries => {
     for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         sceneObserver.unobserve(entry.target);
-        const module = entry.target.hasAttribute('data-project-scene') ? import('./project-scene.js') : import('./brand-scene.js');
-        module.then(({ default: mount }) => mount(entry.target, reduced)).catch(() => {});
+        import('./brand-scene.js').then(({ default: mount }) => mount(entry.target, reduced)).catch(() => {});
     }
 });
-document.querySelectorAll('[data-brand-scene], [data-project-scene]').forEach(stage => sceneObserver.observe(stage));
+document.querySelectorAll('[data-brand-scene]').forEach(stage => sceneObserver.observe(stage));

@@ -1,4 +1,4 @@
-import { animateShowcase, enableProjectDetails, featuredSlugs, projectRecords } from './interactions';
+import { animateShowcase, enableProjectDetails, featuredSlugs, previewShowcaseTabs, projectRecords, syncShowcaseTabs } from './interactions';
 
 export default function init(root, byId, listen) {
     let currentHeroIndex = null;
@@ -17,27 +17,7 @@ export default function init(root, byId, listen) {
             panel.hidden = idx !== index;
             if (idx === index && previous !== null && previous !== index) animateShowcase(panel, Math.sign(index - previous));
           });
-          tabs.forEach((tab) => {
-            const idx = Number(tab.dataset.heroTab);
-            const eyebrow = tab.querySelector('.hero-tab-eyebrow');
-            if (idx === index) {
-              tab.setAttribute('aria-selected', 'true');
-              tab.classList.add('border-moonpik-coral', 'bg-light-surface-container-lowest');
-              tab.classList.remove('border-transparent');
-              if (eyebrow) {
-                eyebrow.classList.add('text-moonpik-coral-dark');
-                eyebrow.classList.remove('text-light-on-surface-variant');
-              }
-            } else {
-              tab.setAttribute('aria-selected', 'false');
-              tab.classList.remove('border-moonpik-coral', 'bg-light-surface-container-lowest');
-              tab.classList.add('border-transparent');
-              if (eyebrow) {
-                eyebrow.classList.remove('text-moonpik-coral-dark');
-                eyebrow.classList.add('text-light-on-surface-variant');
-              }
-            }
-          });
+          syncShowcaseTabs(tabs, index);
         }
 
         function stepHeroProject(delta) {
@@ -223,6 +203,6 @@ export default function init(root, byId, listen) {
         'action-24': function (event) { byId('mobile-nav-drawer').close() },
     });
     enableProjectDetails(root, byId);
-    const first = root.querySelector('[data-hero-tab]');
-    if(first) selectHeroProject(Number(first.dataset.heroTab));
+    previewShowcaseTabs(tabs, selectHeroProject);
+    if (visible.length) selectHeroProject(visible[0]);
 }

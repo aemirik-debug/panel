@@ -73,26 +73,14 @@
         <!-- Sağ Üst: Stüdyo Metrik Kartı -->
         <div class="lg:col-span-5">
           @include('studio.stitch.brand-scene')
-          <div class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
-            <div class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
-              <span class="font-label text-label-sm text-light-on-surface-variant uppercase" data-design-text-token="label-sm">MÜHENDİSLİK VE ÜRÜN KAPSAMI</span>
-              <span class="rounded-full bg-moonpik-coral-soft px-2.5 py-0.5 font-label text-label-sm text-moonpik-coral-dark tabular-nums">MOONPİK</span>
-            </div>
-            <div class="grid grid-cols-3 gap-gutter-md">
-              <div class="flex flex-col gap-1">
-                <span class="font-headline text-headline-md text-moonpik-teal tabular-nums" data-design-text-token="headline-md">{{ $visibleFeatured->count() }}</span>
-                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Ürün ve kurum projesi</span>
-              </div>
-              <div class="flex flex-col gap-1 border-l border-light-outline-variant pl-gutter-md">
-                <span class="font-headline text-headline-md text-moonpik-teal tabular-nums" data-design-text-token="headline-md">Yazılım</span>
-                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Yazılım Çözümü</span>
-              </div>
-              <div class="flex flex-col gap-1 border-l border-light-outline-variant pl-gutter-md">
-                <span class="font-headline text-headline-md text-moonpik-teal tabular-nums" data-design-text-token="headline-md">Mobil / Web</span>
-                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Çoklu Platform</span>
-              </div>
-            </div>
-          </div>
+          <section class="moonpik-scope" aria-label="Mühendislik ve ürün kapsamı">
+            <h2>Mühendislik ve ürün kapsamı</h2>
+            <dl>
+              <div><dt>Öne çıkan proje</dt><dd>{{ $visibleFeatured->count() }}</dd></div>
+              <div><dt>Özel geliştirme</dt><dd>Yazılım</dd></div>
+              <div><dt>Platformlar</dt><dd>Web + Mobil</dd></div>
+            </dl>
+          </section>
         </div>
       </div>
 
@@ -100,52 +88,11 @@
 <!-- Alt Katman: Dengeli Genişlikte Amiral Gemisi 4 Proje Vitrini -->
       <div class="mx-auto max-w-6xl rounded-xl border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden">
         <!-- Üst Vitrin Kontrol Çubuğu: Orijinal Logolu 4 Sekme + Önceki/Sonraki -->
-        <div class="flex flex-col lg:flex-row lg:items-stretch border-b border-light-outline-variant bg-light-surface-container-low">
-          <div class="grid grid-cols-2 lg:grid-cols-4 flex-1 divide-y lg:divide-y-0 lg:divide-x divide-light-outline-variant" role="tablist" aria-label="Öne çıkan projeler">
-            @if ($featureProjects->has('berbergo-beauty'))<button type="button" role="tab" aria-selected="{{ $visibleFeatured->first() === 'berbergo-beauty' ? 'true' : 'false' }}" data-mp-action="action-2" data-hero-tab="0" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm text-left border-b-2 border-moonpik-coral bg-light-surface-container-lowest transition-colors duration-state-change">
-              <div class="flex h-9 w-11 shrink-0 items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-1">
-                <img src="/studio/brand-berbergo-beauty.png" alt="BerberGo Beauty logosu" class="h-full w-full object-contain" loading="lazy" decoding="async">
-              </div>
-              <div class="flex min-w-0 flex-col">
-                <span class="hero-tab-eyebrow font-label text-label-sm text-moonpik-coral-dark tabular-nums" data-design-text-token="label-sm">01 · MOBİL &amp; CRM</span>
-                <span class="font-body text-label-lg text-light-on-surface" data-design-text-token="label-lg">BerberGo Beauty</span>
-              </div>
-            </button>@endif
-
-            @if ($featureProjects->has('berbergo-store'))<button type="button" role="tab" aria-selected="{{ $visibleFeatured->first() === 'berbergo-store' ? 'true' : 'false' }}" data-mp-action="action-3" data-hero-tab="1" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm text-left border-b-2 border-transparent hover:bg-light-surface-container transition-colors duration-state-change">
-              <div class="flex h-9 w-11 shrink-0 items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-1">
-                <img src="/studio/stitch/berbergo-store-logo.png" alt="BerberGo Store logosu" class="h-full w-full object-contain" loading="lazy" decoding="async">
-              </div>
-              <div class="flex min-w-0 flex-col">
-                <span class="hero-tab-eyebrow font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">02 · B2B MAĞAZA</span>
-                <span class="font-body text-label-lg text-light-on-surface" data-design-text-token="label-lg">BerberGo Store</span>
-              </div>
-            </button>@endif
-
-            @if ($featureProjects->has('moonpik-panel'))<button type="button" role="tab" aria-selected="{{ $visibleFeatured->first() === 'moonpik-panel' ? 'true' : 'false' }}" data-mp-action="action-4" data-hero-tab="2" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm text-left border-b-2 border-transparent hover:bg-light-surface-container transition-colors duration-state-change">
-              <div class="flex h-9 w-11 shrink-0 items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-1">
-                <img src="/studio/stitch/moonpik.svg" alt="MoonPik Web logosu" class="h-full w-full object-contain" loading="lazy" decoding="async">
-              </div>
-              <div class="flex min-w-0 flex-col">
-                <span class="hero-tab-eyebrow font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">03 · ÇOK KİRACILI SAAS</span>
-                <span class="font-body text-label-lg text-light-on-surface" data-design-text-token="label-lg">MoonPik Web</span>
-              </div>
-            </button>@endif
-
-            @if ($featureProjects->has('istanbul-erkek-berberleri-odasi'))<button type="button" role="tab" aria-selected="{{ $visibleFeatured->first() === 'istanbul-erkek-berberleri-odasi' ? 'true' : 'false' }}" data-mp-action="action-5" data-hero-tab="3" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm text-left border-b-2 border-transparent hover:bg-light-surface-container transition-colors duration-state-change">
-              <div class="flex h-9 w-11 shrink-0 items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-1">
-                <img src="/studio/stitch/istanbul-berberler-odasi.png" alt="İstanbul Erkek Berberleri Odası logosu" class="h-full w-full object-contain" loading="lazy" decoding="async">
-              </div>
-              <div class="flex min-w-0 flex-col">
-                <span class="hero-tab-eyebrow font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">04 · KURUMSAL PORTAL</span>
-                <span class="font-body text-label-lg text-light-on-surface" data-design-text-token="label-lg">İst. Berberler Odası</span>
-              </div>
-            </button>@endif
-          </div>
+        <div class="moonpik-showcase-rail">
+          @include('studio.stitch.showcase-tabs')
 
           <!-- Önceki / Sonraki Kontrolü -->
-          <div class="flex items-center justify-between lg:justify-end gap-gutter-sm border-t lg:border-t-0 lg:border-l border-light-outline-variant px-gutter-md py-gutter-sm lg:py-0">
-            <span class="font-label text-label-sm text-light-on-surface-variant lg:hidden">VİTRİN GEZİNTİSİ</span>
+          <div class="moonpik-showcase-controls">
             <div class="flex items-center gap-gutter-sm">
               <button type="button" data-mp-action="action-6" aria-label="Önceki proje" class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-colors duration-state-change hover:border-moonpik-teal">
                 <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
@@ -163,8 +110,8 @@
           <div class="hero-grid-overlay pointer-events-none absolute inset-0 opacity-60" aria-hidden="true"></div>
 
           <!-- PROJE 0: BerberGo Beauty (Salon Komuta Kartı + Gerçek Uygulama Ekranlı Akıllı Telefon) -->
-          <div data-hero-panel="0" class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center" @if (! $featureProjects->has('berbergo-beauty')) data-project-excluded @endif>
-            <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+          <div id="desktop-showcase-panel-0" role="tabpanel" aria-labelledby="desktop-showcase-tab-0" data-hero-panel="0" class="moonpik-showcase-panel relative z-10" @if ($visibleFeatured->first() !== 'berbergo-beauty') hidden @endif>
+            <div class="min-w-0 flex flex-col gap-gutter-lg">
               <div class="flex flex-wrap items-center gap-gutter-md">
                 <div class="flex h-16 items-center justify-center rounded-xl border border-light-on-primary/25 bg-light-surface-container-lowest px-gutter-md py-1.5">
                   <img src="/studio/brand-berbergo-beauty.png" alt="BerberGo Beauty resmi logosu" class="h-full w-auto object-contain" loading="lazy" decoding="async">
@@ -175,9 +122,7 @@
               </div>
 
               <div class="flex flex-col gap-gutter-sm">
-                <h2 class="font-display text-headline-lg-mobile lg:text-headline-lg text-light-on-primary text-balance" data-design-text-token="headline-lg">
-                  BerberGo Beauty
-                </h2>
+                <h2 class="moonpik-showcase-title"><span>Randevu ve</span><span>salon yönetimi</span></h2>
                 <p class="font-body text-body-md text-light-on-primary-container text-pretty" data-design-text-token="body-md">
                   Berber, kuaför, güzellik salonu, lazer epilasyon merkezi ve tırnak stüdyoları için randevu ve salon yönetimi. Randevu, müşteri, paket, kalan seans, ekip ve gelir-gider tek panelde; müşteriler Keşfet&#39;te bulur, işletmeler hikâye paylaşır ve kampanya oluşturur.
                 </p>
@@ -210,14 +155,14 @@
             </div>
 
             <!-- Sağ: Amiral Gemisi Akıllı Telefon Çerçevesi + Salon Komuta Kartı -->
-            <div class="lg:col-span-7 min-w-0">
-              @include('studio.stitch.project-stage', ['kind' => 'phone', 'art' => '/studio/stitch/beauty-app.png', 'alt' => 'BerberGo Beauty işletme paneli ekranı', 'caption' => 'BerberGo Beauty uygulamasından'])
+            <div class="min-w-0">
+              @include('studio.stitch.project-stage', ['kind' => 'phone-panel', 'art' => '/studio/stitch/beauty-app.png', 'alt' => 'BerberGo Beauty işletme paneli ekranı', 'caption' => 'BerberGo Beauty uygulamasından'])
             </div>
           </div>
 
           <!-- PROJE 1: BerberGo Store (B2B Tedarik Kartı + Gerçek Android Mağaza Ekranı) -->
-          <div data-hero-panel="1" hidden class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center" @if (! $featureProjects->has('berbergo-store')) data-project-excluded @endif>
-            <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+          <div id="desktop-showcase-panel-1" role="tabpanel" aria-labelledby="desktop-showcase-tab-1" data-hero-panel="1" class="moonpik-showcase-panel relative z-10" @if ($visibleFeatured->first() !== 'berbergo-store') hidden @endif>
+            <div class="min-w-0 flex flex-col gap-gutter-lg">
               <div class="flex flex-wrap items-center gap-gutter-md">
                 <div class="flex h-14 items-center justify-center rounded-xl border border-light-on-primary/25 bg-light-surface-container-lowest px-gutter-md py-2">
                   <img src="/studio/stitch/berbergo-store-logo.png" alt="BerberGo Store resmi logosu" class="h-full w-auto object-contain" loading="lazy" decoding="async">
@@ -228,9 +173,7 @@
               </div>
 
               <div class="flex flex-col gap-gutter-sm">
-                <h2 class="font-display text-headline-lg-mobile lg:text-headline-lg text-light-on-primary text-balance" data-design-text-token="headline-lg">
-                  BerberGo Store
-                </h2>
+                <h2 class="moonpik-showcase-title"><span>Profesyonel</span><span>ürün tedariki</span></h2>
                 <p class="font-body text-body-md text-light-on-primary-container text-pretty" data-design-text-token="body-md">
                   Salonların profesyonel ürün tedarik ettiği Android mobil mağaza. Hızlı ürün keşfi, toplu sipariş yönetimi, stok takibi ve Premium üyeliğe özel kademeli fiyatlandırma altyapısı.
                 </p>
@@ -262,14 +205,14 @@
               </div>
             </div>
 
-            <div class="lg:col-span-7 min-w-0">
+            <div class="min-w-0">
               @include('studio.stitch.project-stage', ['kind' => 'phone', 'art' => '/studio/stitch/store-app.png', 'alt' => 'BerberGo Store mobil mağaza ekranı', 'caption' => 'BerberGo Store uygulamasından'])
             </div>
           </div>
 
           <!-- PROJE 2: MoonPik Web Yönetim Sistemi (Çok Kiracılı SaaS Kontrol Kulesi) -->
-          <div data-hero-panel="2" hidden class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center" @if (! $featureProjects->has('moonpik-panel')) data-project-excluded @endif>
-            <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+          <div id="desktop-showcase-panel-2" role="tabpanel" aria-labelledby="desktop-showcase-tab-2" data-hero-panel="2" class="moonpik-showcase-panel relative z-10" @if ($visibleFeatured->first() !== 'moonpik-panel') hidden @endif>
+            <div class="min-w-0 flex flex-col gap-gutter-lg">
               <div class="flex flex-wrap items-center gap-gutter-md">
                 <div class="flex h-16 items-center justify-center rounded-xl border border-light-on-primary/25 bg-light-surface-container-lowest px-gutter-md py-2.5">
                   <img src="/studio/stitch/moonpik.svg" alt="MoonPik resmi logosu" class="h-full w-auto object-contain" loading="lazy" decoding="async">
@@ -280,9 +223,7 @@
               </div>
 
               <div class="flex flex-col gap-gutter-sm">
-                <h2 class="font-display text-headline-lg-mobile lg:text-headline-lg text-light-on-primary text-balance" data-design-text-token="headline-lg">
-                  MoonPik Web Yönetim Sistemi
-                </h2>
+                <h2 class="moonpik-showcase-title"><span>Merkezi web</span><span>yönetim sistemi</span></h2>
                 <p class="font-body text-body-md text-light-on-primary-container text-pretty" data-design-text-token="body-md">
                   Birden fazla kurumsal siteyi veya sektör portalını tek merkezden çalıştıran SaaS altyapısı. Merkezi teknik durum ve alan adı yönetimi; müşteri kendi panelinden sayfa ve içerik yönetir, kendi alan adıyla hızlıca yayına geçer.
                 </p>
@@ -311,14 +252,14 @@
               </div>
             </div>
 
-            <div class="lg:col-span-7 min-w-0">
+            <div class="min-w-0">
               @include('studio.stitch.project-stage', ['kind' => 'web', 'art' => '/studio/stitch/moonpik.svg', 'alt' => 'MoonPik Teknoloji logosu', 'caption' => 'MoonPik Web Yönetim Sistemi'])
             </div>
           </div>
 
           <!-- PROJE 3: İstanbul Erkek Berberleri Odası (Kurumsal Portal + Mobil Uygulama) -->
-          <div data-hero-panel="3" hidden class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center" @if (! $featureProjects->has('istanbul-erkek-berberleri-odasi')) data-project-excluded @endif>
-            <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+          <div id="desktop-showcase-panel-3" role="tabpanel" aria-labelledby="desktop-showcase-tab-3" data-hero-panel="3" class="moonpik-showcase-panel relative z-10" @if ($visibleFeatured->first() !== 'istanbul-erkek-berberleri-odasi') hidden @endif>
+            <div class="min-w-0 flex flex-col gap-gutter-lg">
               <div class="flex flex-wrap items-center gap-gutter-md">
                 <div class="flex h-16 items-center justify-center rounded-xl border border-light-on-primary/25 bg-light-surface-container-lowest px-gutter-md py-1.5">
                   <img src="/studio/stitch/istanbul-berberler-odasi.png" alt="İstanbul Erkek Berberleri Odası resmi logosu" class="h-full w-auto object-contain" loading="lazy" decoding="async">
@@ -329,9 +270,7 @@
               </div>
 
               <div class="flex flex-col gap-gutter-sm">
-                <h2 class="font-display text-headline-lg-mobile lg:text-headline-lg text-light-on-primary text-balance" data-design-text-token="headline-lg">
-                  İstanbul Erkek Berberleri Odası
-                </h2>
+                <h2 class="moonpik-showcase-title"><span>Kurumsal web</span><span>ve mobil uygulama</span></h2>
                 <p class="font-body text-body-md text-light-on-primary-container text-pretty" data-design-text-token="body-md">
                   Kurum için geliştirilen modern kurumsal web sitesi ve mobil uygulamalar. Kurumsal bilgiler, resmi duyurular ve doğrudan üyeye ulaşan dijital hizmetler tek ekosistemde toplanıyor.
                 </p>
@@ -360,7 +299,7 @@
               </div>
             </div>
 
-            <div class="lg:col-span-7 min-w-0">
+            <div class="min-w-0">
               @include('studio.stitch.project-stage', ['kind' => 'web', 'art' => '/studio/stitch/istanbul-berberler-odasi.png', 'alt' => 'İstanbul Erkek Berberleri Odası logosu', 'caption' => 'Kurumsal web ve mobil uygulama'])
             </div>
           </div>

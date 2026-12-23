@@ -48,11 +48,33 @@ export function enableProjectDetails(root, byId) {
 }
 const showcaseAnimations = new WeakMap();
 
+export function previewShowcaseTabs(tabs, select) {
+    const hovering = matchMedia('(hover: hover) and (pointer: fine)');
+    let timer = 0;
+    for (const tab of tabs) {
+        tab.addEventListener('mouseenter', () => {
+            if (!hovering.matches || tab.getAttribute('aria-selected') === 'true') return;
+            clearTimeout(timer);
+            timer = setTimeout(() => select(Number(tab.dataset.heroTab)), 220);
+        });
+        tab.addEventListener('mouseleave', () => clearTimeout(timer));
+        tab.addEventListener('click', () => clearTimeout(timer));
+    }
+}
+
+export function syncShowcaseTabs(tabs, index) {
+    tabs.forEach(tab => {
+        const current = Number(tab.dataset.heroTab) === index;
+        tab.setAttribute('aria-selected', String(current));
+        tab.tabIndex = current ? 0 : -1;
+    });
+}
+
 export function animateShowcase(element, direction) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     showcaseAnimations.get(element)?.cancel();
     showcaseAnimations.set(element, element.animate([
-        { opacity: .62, transform: `translateX(${direction * 14}px) translateY(5px)` },
+        { opacity: .5, transform: `translateX(${direction * 20}px) translateY(6px)` },
         { opacity: 1, transform: 'translate(0)' },
-    ], { duration: 360, easing: 'cubic-bezier(.22, 1, .36, 1)' }));
+    ], { duration: 610, easing: 'cubic-bezier(.2, .64, .24, 1)' }));
 }

@@ -52,38 +52,10 @@
 <section class="px-gutter-md pb-section-sm">
       <div class="overflow-hidden rounded-xl border border-light-outline-variant bg-light-surface-container-lowest">
         <!-- 2x2 Dokunmatik Proje Seçici -->
-        <div class="grid grid-cols-2 border-b border-light-outline-variant bg-light-surface-container-low" role="tablist" aria-label="Öne çıkan projeler">
-          @if ($featureProjects->has('berbergo-beauty'))<button type="button" role="tab" aria-selected="true" data-mp-action="action-2" id="mobile-m-tab-0" data-mp-id="m-tab-0" class="flex items-center gap-gutter-sm border-b-2 border-moonpik-coral bg-light-surface-container-lowest p-3 text-left transition-colors">
-            <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-1">
-              <img src="/studio/brand-berbergo-beauty.png" alt="BerberGo Beauty" class="h-full w-full object-contain" loading="lazy" decoding="async">
-            </span>
-            <span class="font-body text-body-sm font-semibold text-light-on-surface">BerberGo Beauty</span>
-          </button>@endif
-
-          @if ($featureProjects->has('berbergo-store'))<button type="button" role="tab" aria-selected="false" data-mp-action="action-3" id="mobile-m-tab-1" data-mp-id="m-tab-1" class="flex items-center gap-gutter-sm border-b-2 border-transparent p-3 text-left transition-colors">
-            <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-1">
-              <img src="/studio/stitch/berbergo-store-logo.png" alt="BerberGo Store" class="h-full w-full object-contain" loading="lazy" decoding="async">
-            </span>
-            <span class="font-body text-body-sm font-semibold text-light-on-surface-variant">BerberGo Store</span>
-          </button>@endif
-
-          @if ($featureProjects->has('moonpik-panel'))<button type="button" role="tab" aria-selected="false" data-mp-action="action-4" id="mobile-m-tab-2" data-mp-id="m-tab-2" class="flex items-center gap-gutter-sm border-b-2 border-transparent border-t border-light-outline-variant p-3 text-left transition-colors">
-            <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-1">
-              <img src="/studio/stitch/moonpik.svg" alt="MoonPik Web" class="h-full w-full object-contain" loading="lazy" decoding="async">
-            </span>
-            <span class="font-body text-body-sm font-semibold text-light-on-surface-variant">MoonPik Web</span>
-          </button>@endif
-
-          @if ($featureProjects->has('istanbul-erkek-berberleri-odasi'))<button type="button" role="tab" aria-selected="false" data-mp-action="action-5" id="mobile-m-tab-3" data-mp-id="m-tab-3" class="flex items-center gap-gutter-sm border-b-2 border-transparent border-t border-light-outline-variant p-3 text-left transition-colors">
-            <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-1">
-              <img src="/studio/stitch/istanbul-berberler-odasi.png" alt="İstanbul Erkek Berberleri Odası" class="h-full w-full object-contain" loading="lazy" decoding="async">
-            </span>
-            <span class="font-body text-body-sm font-semibold text-light-on-surface-variant">Berberler Odası</span>
-          </button>@endif
-        </div>
+        @include('studio.stitch.showcase-tabs')
 
         <!-- Koyu Turkuaz Sahne -->
-        <div class="hero-luminous-stage p-gutter-lg text-light-on-primary">
+        <div id="mobile-showcase-panel" role="tabpanel" aria-labelledby="mobile-showcase-tab-0" class="hero-luminous-stage p-gutter-lg text-light-on-primary">
           <div class="hero-grid-overlay pointer-events-none absolute inset-0 opacity-70" aria-hidden="true"></div>
           <div class="relative z-10 flex flex-col gap-gutter-md">
             <div class="flex items-center justify-between gap-gutter-sm">
@@ -95,15 +67,13 @@
               </span>
             </div>
 
-            <h2 id="mobile-m-slide-title" data-mp-id="m-slide-title" class="font-headline text-headline-lg-mobile text-light-on-primary text-balance" data-design-text-token="headline-lg-mobile">
-              Güzellik ve bakım işletmeleri için randevu ve salon yönetimi
-            </h2>
+            <h2 id="mobile-m-slide-title" data-mp-id="m-slide-title" class="moonpik-showcase-title"><span>Randevu ve</span><span>salon yönetimi</span></h2>
 
             <p id="mobile-m-slide-desc" data-mp-id="m-slide-desc" class="font-body text-body-md text-light-on-primary-container text-pretty" data-design-text-token="body-md">
               Randevu, paket ve seans takibi, ekip, gelir-gider ve müşteri keşfini bir araya getirir.
             </p>
 
-            @include('studio.stitch.project-stage', ['kind' => 'phone', 'art' => '/studio/stitch/beauty-app.png', 'alt' => 'BerberGo Beauty işletme paneli ekranı', 'caption' => 'BerberGo Beauty uygulamasından'])
+            @include('studio.stitch.project-stage', ['kind' => 'phone-panel', 'art' => '/studio/stitch/beauty-app.png', 'alt' => 'BerberGo Beauty işletme paneli ekranı', 'caption' => 'BerberGo Beauty uygulamasından'])
 
             <div class="grid grid-cols-2 gap-gutter-sm border-t border-light-on-primary-container/20 pt-gutter-md">
               <div>

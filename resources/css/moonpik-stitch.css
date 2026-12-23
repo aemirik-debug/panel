@@ -5,7 +5,7 @@
 @source '../views/studio/stitch';
 @source '../js/moonpik-stitch';
 
-[data-mp-device] { display: flex; min-height: 100svh; flex-direction: column; }
+[data-mp-device] { display: flex; min-height: 100svh; flex-direction: column; overflow-x: clip; }
 [data-mp-device='mobile'] { display: none; }
 [data-mp-id], [data-mp-anchor] { scroll-margin-top: 5rem; }
 .moonpik-skip-link {
@@ -48,18 +48,20 @@
         transition: transform 240ms ease-out, box-shadow 240ms ease-out;
     }
     [data-mp-card]:focus-within { box-shadow: 0 10px 26px #03414516; }
-    [data-mp-card-enter] { animation: moonpik-card-enter 430ms cubic-bezier(.22, 1, .36, 1) var(--mp-card-delay, 0ms) both; }
-    @keyframes moonpik-card-enter { from { opacity: .64; translate: 0 15px; } to { opacity: 1; translate: 0 0; } }
-    [data-mp-reveal] { animation: moonpik-section-enter 500ms cubic-bezier(.22, 1, .36, 1) both; }
+    [data-mp-card][data-mp-enter-pending] { opacity: .12; translate: 0 28px; }
+    [data-mp-card-enter] { animation: moonpik-card-enter 890ms cubic-bezier(.2, .62, .24, 1) var(--mp-card-delay, 0ms) both; }
+    @keyframes moonpik-card-enter { from { opacity: .12; translate: 0 28px; } to { opacity: 1; translate: 0 0; } }
+    [data-mp-reveal-from][data-mp-enter-pending] { opacity: .08; translate: var(--mp-reveal-x, 0) var(--mp-reveal-y, 36px); }
+    [data-mp-reveal] { animation: moonpik-section-enter 1150ms cubic-bezier(.2, .62, .24, 1) both; }
     @keyframes moonpik-section-enter {
-        from { opacity: .36; translate: var(--mp-reveal-x, 0) var(--mp-reveal-y, 18px); }
+        from { opacity: .08; translate: var(--mp-reveal-x, 0) var(--mp-reveal-y, 36px); }
         to { opacity: 1; translate: 0 0; }
     }
 }
 
 @media (min-width: 768px) {
-    [data-mp-reveal='left'] { --mp-reveal-x: -18px; --mp-reveal-y: 6px; }
-    [data-mp-reveal='right'] { --mp-reveal-x: 18px; --mp-reveal-y: 6px; }
+    [data-mp-reveal-from='left'] { --mp-reveal-x: -54px; --mp-reveal-y: 12px; }
+    [data-mp-reveal-from='right'] { --mp-reveal-x: 54px; --mp-reveal-y: 12px; }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
