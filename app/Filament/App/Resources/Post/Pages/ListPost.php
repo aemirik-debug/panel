@@ -18,7 +18,6 @@ class ListPost extends ListRecords
     }
     public function getSubheading(): ?string
     {
-        return 'Bu alanda ilgili kayitlari yonetebilirsiniz.';
+        return 'Bir yazı hazırlayın. Henüz hazır değilse yayına alma seçeneğini kapatarak taslak olarak kaydedin.';
     }
 }
-

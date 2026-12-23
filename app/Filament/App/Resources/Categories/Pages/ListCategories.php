@@ -18,7 +18,6 @@ class ListCategories extends ListRecords
     }
     public function getSubheading(): ?string
     {
-        return 'Bu alanda ilgili kayitlari yonetebilirsiniz.';
+        return 'Katalogda birlikte gösterilecek ürünleri aynı kategoriye ekleyin.';
     }
 }
-

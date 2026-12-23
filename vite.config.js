@@ -10,6 +10,8 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/css/filament/moonpik.css',
                 'resources/css/corporate.css',
+                'resources/css/studio.css',
+                'resources/js/studio.js',
             ],
             refresh: true,
         }),

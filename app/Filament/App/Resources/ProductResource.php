@@ -18,6 +18,8 @@ use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -37,6 +39,9 @@ class ProductResource extends Resource
 
     protected static ?string $model = Product::class;
 
+    protected static ?string $modelLabel = 'Ürün';
+    protected static ?string $pluralModelLabel = 'Ürünler';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingBag;
 
     public static function getNavigationLabel(): string
@@ -55,146 +60,151 @@ class ProductResource extends Resource
     {
         return $schema
             ->components([
-                Section::make('📦 Ürün Bilgileri')
-                    ->schema([
-                        TextInput::make('name')
-                            ->label('Ürün Adı')
-                            ->required()
-                            ->live(onBlur: true)
-                            ->afterStateUpdated(fn ($state, callable $set) => $set('slug', Str::slug($state)))
-                            ->maxLength(255)
-                            ->columnSpanFull(),
+                Tabs::make('Ürün')->columnSpanFull()->tabs([
+                    Tab::make('Ürün')->schema([
+                        Section::make('Ürün Bilgileri')
+                            ->schema([
+                                TextInput::make('name')
+                                    ->label('Ürün Adı')
+                                    ->required()
+                                    ->live(onBlur: true)
+                                    ->afterStateUpdated(fn ($state, callable $set, string $operation) => $operation === 'create' ? $set('slug', Str::slug((string) $state)) : null)
+                                    ->maxLength(255)
+                                    ->columnSpanFull(),
 
-                        TextInput::make('slug')
-                            ->label('URL (Slug)')
-                            ->required()
-                            ->unique(ignoreRecord: true)
-                            ->helperText('Otomatik olarak ürün adından oluşturulur.')
-                            ->maxLength(255)
-                            ->columnSpanFull(),
+                                TextInput::make('slug')
+                                    ->label('Sayfa adresi')
+                                    ->required()
+                                    ->unique(ignoreRecord: true)
+                                    ->helperText('Otomatik olarak ürün adından oluşturulur.')
+                                    ->maxLength(255)
+                                    ->columnSpanFull(),
 
-                        Select::make('categories')
-                            ->label('Kategoriler')
-                            ->multiple()
-                            ->relationship('categories', 'name', fn ($query) => $query->where('is_active', true))
-                            ->preload()
-                            ->searchable()
-                            ->helperText('Bu ürünün hangi kategorilerde görüneceğini seçin.')
-                            ->columnSpanFull(),
+                                Select::make('categories')
+                                    ->label('Kategoriler')
+                                    ->multiple()
+                                    ->relationship('categories', 'name', fn ($query) => $query->where('is_active', true))
+                                    ->preload()
+                                    ->searchable()
+                                    ->helperText('Bu ürünün hangi kategorilerde görüneceğini seçin.')
+                                    ->columnSpanFull(),
 
-                        Textarea::make('short_description')
-                            ->label('Kısa Açıklama')
-                            ->helperText('Ürün listesi sayfasında gösterilecek kısa açıklama.')
-                            ->rows(3)
-                            ->columnSpanFull(),
+                                Textarea::make('short_description')
+                                    ->label('Kısa Açıklama')
+                                    ->helperText('Ürün listesi sayfasında gösterilecek kısa açıklama.')
+                                    ->rows(3)
+                                    ->columnSpanFull(),
 
-                        RichEditor::make('description')
-                            ->label('Detaylı Açıklama')
-                            ->helperText('Ürünün detay sayfasında gösterilecek tam açıklama.')
-                            ->toolbarButtons([
-                                'bold','italic','link','bulletList',
-                                'orderedList','h2','h3',
-                                'attachFiles',
-                                'undo','redo'
+                                RichEditor::make('description')
+                                    ->label('Detaylı Açıklama')
+                                    ->helperText('Ürünün detay sayfasında gösterilecek tam açıklama.')
+                                    ->toolbarButtons([
+                                        'bold','italic','link','bulletList',
+                                        'orderedList','h2','h3',
+                                        'attachFiles',
+                                        'undo','redo'
+                                    ])
+                                    ->fileAttachmentsDisk('public')
+                                    ->fileAttachmentsDirectory('rich-editor/products')
+                                    ->fileAttachmentsVisibility('public')
+                                    ->columnSpanFull(),
                             ])
-                            ->fileAttachmentsDisk('public')
-                            ->fileAttachmentsDirectory('rich-editor/products')
-                            ->fileAttachmentsVisibility('public')
-                            ->columnSpanFull(),
-                    ])
-                    ->columns(2)
-                    ->collapsible(),
+                            ->columns(2)
+                            ->collapsible(),
+                        Section::make('Yayın Ayarları')
+                            ->schema([
+                                Toggle::make('is_active')
+                                    ->label('Aktif mi?')
+                                    ->helperText('Aktif ürünler sitede görünür.')
+                                    ->default(true),
+                            ])
+                            ->collapsible(),
+                    ]),
+                    Tab::make('Görseller')->schema([
+                        Section::make('Görseller')
+                            ->schema([
+                                FileUpload::make('main_image')
+                                    ->label('Ana Ürün Görseli')
+                                    ->helperText('Görsel otomatik olarak 1000x1000 boyutuna optimize edilecektir.')
+                                    ->image()
+                                    ->imageResizeMode('cover')
+                                    ->imageCropAspectRatio('1:1')
+                                    ->imageResizeTargetWidth('1000')
+                                    ->imageResizeTargetHeight('1000')
+                                    ->maxSize(5120)
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                    ->directory('products')
+                                    ->disk('public')
+                                    ->visibility('public')
+                                    ->columnSpanFull(),
 
-                Section::make('📷 Görseller')
-                    ->schema([
-                        FileUpload::make('main_image')
-                            ->label('Ana Ürün Görseli')
-                            ->helperText('🖼️ Görsel otomatik olarak 1000x1000 boyutuna optimize edilecektir.')
-                            ->image()
-                            ->imageResizeMode('cover')
-                            ->imageCropAspectRatio('1:1')
-                            ->imageResizeTargetWidth('1000')
-                            ->imageResizeTargetHeight('1000')
-                            ->maxSize(5120)
-                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                            ->directory('products')
-                            ->disk('public')
-                            ->visibility('public')
-                            ->columnSpanFull(),
+                                FileUpload::make('gallery_images')
+                                    ->label('Galeri Görselleri')
+                                    ->helperText('Görseller otomatik olarak 1000x1000 boyutuna optimize edilecektir.')
+                                    ->image()
+                                    ->imageResizeMode('cover')
+                                    ->imageCropAspectRatio('1:1')
+                                    ->imageResizeTargetWidth('1000')
+                                    ->imageResizeTargetHeight('1000')
+                                    ->multiple()
+                                    ->reorderable()
+                                    ->maxSize(5120)
+                                    ->maxFiles(10)
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                    ->directory('products/gallery')
+                                    ->disk('public')
+                                    ->visibility('public')
+                                    ->columnSpanFull(),
+                            ])
+                            ->collapsible(),
+                    ]),
+                    Tab::make('Fiyat ve stok')->schema([
+                        Section::make('Fiyat ve Stok')
+                            ->schema([
+                                TextInput::make('price')
+                                    ->label('Fiyat')
+                                    ->numeric()
+                                    ->prefix('₺')
+                                    ->helperText('Ürünün satış fiyatı.'),
 
-                        FileUpload::make('gallery_images')
-                            ->label('Galeri Görselleri')
-                            ->helperText('🖼️ Görseller otomatik olarak 1000x1000 boyutuna optimize edilecektir.')
-                            ->image()
-                            ->imageResizeMode('cover')
-                            ->imageCropAspectRatio('1:1')
-                            ->imageResizeTargetWidth('1000')
-                            ->imageResizeTargetHeight('1000')
-                            ->multiple()
-                            ->reorderable()
-                            ->maxSize(5120)
-                            ->maxFiles(10)
-                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                            ->directory('products/gallery')
-                            ->disk('public')
-                            ->visibility('public')
-                            ->columnSpanFull(),
-                    ])
-                    ->collapsible(),
+                                TextInput::make('old_price')
+                                    ->label('Eski Fiyat (İndirimli ise)')
+                                    ->numeric()
+                                    ->prefix('₺')
+                                    ->helperText('Varsa eski fiyat, çizili olarak gösterilir.'),
 
-                Section::make('💰 Fiyat ve Stok')
-                    ->schema([
-                        TextInput::make('price')
-                            ->label('Fiyat')
-                            ->numeric()
-                            ->prefix('₺')
-                            ->helperText('Ürünün satış fiyatı.'),
+                                TextInput::make('sku')
+                                    ->label('Stok Kodu (SKU)')
+                                    ->helperText('Ürün stok takip kodu.')
+                                    ->maxLength(255),
 
-                        TextInput::make('old_price')
-                            ->label('Eski Fiyat (İndirimli ise)')
-                            ->numeric()
-                            ->prefix('₺')
-                            ->helperText('Varsa eski fiyat, çizili olarak gösterilir.'),
+                                TextInput::make('stock')
+                                    ->label('Stok Miktarı')
+                                    ->numeric()
+                                    ->default(0)
+                                    ->helperText('Mevcut stok adedi.'),
+                            ])
+                            ->columns(2)
+                            ->collapsible(),
+                    ]),
+                    Tab::make('Arama sonuçları')->schema([
+                        Section::make('SEO Ayarları')
+                            ->schema([
+                                TextInput::make('meta_title')
+                                    ->label('SEO Başlığı')
+                                    ->helperText('Boş bırakılırsa ürün adı kullanılır.')
+                                    ->maxLength(255),
 
-                        TextInput::make('sku')
-                            ->label('Stok Kodu (SKU)')
-                            ->helperText('Ürün stok takip kodu.')
-                            ->maxLength(255),
-
-                        TextInput::make('stock')
-                            ->label('Stok Miktarı')
-                            ->numeric()
-                            ->default(0)
-                            ->helperText('Mevcut stok adedi.'),
-                    ])
-                    ->columns(2)
-                    ->collapsible(),
-
-                Section::make('⚙️ Yayın Ayarları')
-                    ->schema([
-                        Toggle::make('is_active')
-                            ->label('Aktif mi?')
-                            ->helperText('Aktif ürünler sitede görünür.')
-                            ->default(true),
-                    ])
-                    ->collapsible(),
-
-                Section::make('🔍 SEO Ayarları')
-                    ->schema([
-                        TextInput::make('meta_title')
-                            ->label('SEO Başlığı')
-                            ->helperText('Boş bırakılırsa ürün adı kullanılır.')
-                            ->maxLength(255),
-
-                        Textarea::make('meta_description')
-                            ->label('SEO Açıklaması')
-                            ->helperText('Arama motorlarında görünecek açıklama.')
-                            ->rows(3)
-                            ->maxLength(160),
-                    ])
-                    ->columns(2)
-                    ->collapsed()
-                    ->collapsible(),
+                                Textarea::make('meta_description')
+                                    ->label('SEO Açıklaması')
+                                    ->helperText('Arama motorlarında görünecek açıklama.')
+                                    ->rows(3)
+                                    ->maxLength(160),
+                            ])
+                            ->columns(2)
+                            ->collapsible(),
+                    ]),
+                ]),
             ]);
     }
 

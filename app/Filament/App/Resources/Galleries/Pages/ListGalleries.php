@@ -18,7 +18,6 @@ class ListGalleries extends ListRecords
     }
     public function getSubheading(): ?string
     {
-        return 'Bu alanda ilgili kayitlari yonetebilirsiniz.';
+        return 'Fotoğrafları albümlerde toplayın ve hangi sayfalarda görüneceklerini seçin.';
     }
 }
-

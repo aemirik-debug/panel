@@ -21,6 +21,9 @@ class ServiceResource extends Resource
 
     protected static ?string $packageModule = 'services';
     protected static ?string $model = Service::class;
+
+    protected static ?string $modelLabel = 'Hizmet';
+    protected static ?string $pluralModelLabel = 'Hizmetler';
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
     protected static ?string $recordTitleAttribute = 'title';
 

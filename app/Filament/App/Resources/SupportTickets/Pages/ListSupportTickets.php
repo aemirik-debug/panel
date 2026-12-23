@@ -21,7 +21,7 @@ class ListSupportTickets extends ListRecords
 
         if ($count > 0) {
             Notification::make()
-                ->title('Süper admin yanıtı var')
+                ->title('Destek ekibinden yanıt geldi')
                 ->body($count === 1 ? '1 destek talebiniz için yeni yanıt geldi.' : $count . ' destek talebiniz için yeni yanıt geldi.')
                 ->success()
                 ->send();
@@ -32,7 +32,7 @@ class ListSupportTickets extends ListRecords
     {
         return [
             Action::make('markAllRead')
-                ->label('Yanıtları Okundu İşaretle')
+                ->label('Tüm yanıtları okundu işaretle')
                 ->icon('heroicon-o-check')
                 ->color('gray')
                 ->visible(fn () => $this->getUnreadReplyCount() > 0)
@@ -43,7 +43,7 @@ class ListSupportTickets extends ListRecords
                         ->whereNotNull('admin_reply')
                         ->update(['customer_notified' => true]);
                 }),
-            CreateAction::make()->label('Yeni Destek Talebi Ekle'),
+            CreateAction::make()->label('Yeni destek talebi'),
         ];
     }
 

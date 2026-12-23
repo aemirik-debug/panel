@@ -18,7 +18,6 @@ class ListEvents extends ListRecords
     }
     public function getSubheading(): ?string
     {
-        return 'Bu alanda ilgili kayitlari yonetebilirsiniz.';
+        return 'Etkinlik bilgilerini ve tarihlerini güncelleyin.';
     }
 }
-

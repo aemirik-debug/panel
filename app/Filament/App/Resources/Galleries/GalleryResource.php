@@ -33,6 +33,9 @@ class GalleryResource extends Resource
 
     protected static ?string $model = Album::class;
 
+    protected static ?string $modelLabel = 'Fotoğraf albümü';
+    protected static ?string $pluralModelLabel = 'Fotoğraf galerisi';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
     protected static ?int $navigationSort = 20;
@@ -44,7 +47,7 @@ class GalleryResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Medya';
+        return 'Görseller';
     }
 
     public static function getPluralLabel(): string

@@ -28,6 +28,9 @@ class CategoryResource extends Resource
     protected static ?string $packageModule = 'categories';
     protected static ?string $model = Category::class;
 
+    protected static ?string $modelLabel = 'Ürün kategorisi';
+    protected static ?string $pluralModelLabel = 'Ürün kategorileri';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     // Bütün tip hatalarını önleyen garantili metodlar:

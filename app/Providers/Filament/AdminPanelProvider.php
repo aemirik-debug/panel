@@ -6,11 +6,10 @@ use App\Http\Middleware\SetPanelLocale;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages;
+use App\Filament\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -32,6 +31,8 @@ class AdminPanelProvider extends PanelProvider
             ->profile()
             ->brandName('MoonPik · Süper Admin')
             ->darkMode(false)
+            ->unsavedChangesAlerts()
+            ->brandLogo(fn () => view('filament.brand'))
             ->viteTheme('resources/css/filament/moonpik.css')
             ->sidebarCollapsibleOnDesktop()
             ->colors([
@@ -40,12 +41,9 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\\Filament\\Admin\\Resources')
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\\Filament\\Admin\\Pages')
             ->pages([
-                Pages\Dashboard::class,
+                Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
-            ->widgets([
-                Widgets\AccountWidget::class,
-            ])
             ->middleware([SetPanelLocale::class], isPersistent: true)
             ->middleware([
                 EncryptCookies::class,
@@ -62,7 +60,7 @@ class AdminPanelProvider extends PanelProvider
                 Authenticate::class,
             ])
             ->navigationGroups([
-                'Müşteri Siteleri',
+                'Siteler',
                 'Destek',
             ]);
     }

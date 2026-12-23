@@ -25,15 +25,15 @@ class ServicesTable
                     ->width(50),
 
                 TextColumn::make('title')
-                    ->label('Servis Başlığı')
+                    ->label('Hizmet adı')
                     ->searchable()
                     ->sortable(),
 
                 TextColumn::make('slug')
-                    ->label('URL Uzantısı'),
+                    ->label('Sayfa adresi')->prefix('/servis/')->toggleable(isToggledHiddenByDefault: true),
 
                 ToggleColumn::make('is_active')
-                    ->label('Durum'),
+                    ->label('Yayında'),
 
                 TextColumn::make('order')
                     ->label('Sıra')
@@ -43,6 +43,9 @@ class ServicesTable
                 //
             ])
             ->actions([
+                \Filament\Actions\Action::make('visit')->label('Sayfayı aç')->icon('heroicon-o-arrow-up-right')
+                    ->visible(fn (\App\Models\Service $record) => $record->is_active && \App\Support\MoonPikStudio::active())
+                    ->url(fn (\App\Models\Service $record) => url('/servis/'.$record->slug))->openUrlInNewTab(),
                 EditAction::make(),
                 DeleteAction::make(),
             ])

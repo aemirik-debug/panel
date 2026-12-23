@@ -62,13 +62,27 @@ Route::middleware([
             ->orderBy('created_at', 'desc')
             ->get();
         
-        return view("themes.{$theme}.pages.welcome", compact('services', 'sliders', 'settings', 'homeAlbums', 'references', 'posts'));
+        $home = \App\Support\MoonPikStudio::active() ? 'studio.home' : "themes.{$theme}.pages.welcome";
+
+        return view($home, compact('services', 'sliders', 'settings', 'homeAlbums', 'references', 'posts'));
     });
     
     // SERVİS DETAY
     Route::get('/servis/{slug}', function ($slug) {
         $theme = SiteTheme::resolve(tenant()?->theme);
         
+        if (\App\Support\MoonPikStudio::active()) {
+            $services = \App\Support\MoonPikStudio::items(
+                \App\Models\Service::where('is_active', true)->orderBy('order')->get(),
+                \App\Models\Service::class
+            );
+            $service = $services->first(fn ($row) => $row->slug === $slug);
+            abort_unless($service, 404);
+            $settings = \App\Models\Setting::first();
+
+            return view('studio.solution', compact('service', 'services', 'settings'));
+        }
+
         $service = \App\Models\Service::where('slug', $slug)
             ->where('is_active', true)
             ->firstOrFail();
@@ -88,6 +102,12 @@ Route::middleware([
             ->get();
         
         $settings = \App\Models\Setting::first();
+
+        if (\App\Support\MoonPikStudio::active()) {
+            $offers = \App\Support\MoonPikStudio::items($services, \App\Models\Service::class);
+
+            return view('studio.catalog', compact('offers', 'settings'));
+        }
 
         $serviceAlbums = \App\Models\Album::where('is_active', true)
             ->whereJsonContains('show_on', 'services')
@@ -245,7 +265,17 @@ Route::middleware([
     })->name('blog.detail');
     
     // PORTFOLYO
-    // (Eski route - artık kullanılmıyor, projeler.php sayfasında /projeler route'u var)
+    Route::get('/projeler/{projectSlug}', function (string $projectSlug) {
+        abort_unless(\App\Support\MoonPikStudio::active(), 404);
+        $projects = \App\Support\MoonPikStudio::projects();
+        $position = $projects->search(fn ($entry) => $entry->slug === $projectSlug);
+        abort_if($position === false, 404);
+        $project = $projects[$position];
+        $next = $projects->count() > 1 ? $projects[($position + 1) % $projects->count()] : null;
+        $settings = \App\Models\Setting::first();
+
+        return view('studio.case', compact('project', 'settings', 'next'));
+    })->name('studio.case');
 
     // İLETİŞİM
     Route::get('/iletisim', function () {

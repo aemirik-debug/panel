@@ -25,6 +25,8 @@ class SupportTicketCentralResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Destek';
 
+    protected static ?string $modelLabel = 'Destek talebi';
+
     protected static ?string $pluralLabel = 'Destek Talepleri';
 
     protected static ?int $navigationSort = 50;
@@ -102,6 +104,9 @@ class SupportTicketCentralResource extends Resource
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
+                \Filament\Tables\Filters\Filter::make('open')->label('Açık talepler')
+                    ->query(fn ($query) => $query->whereNotIn('status', [SupportTicket::STATUS_CLOSED, 'kapandi'])),
+
                 SelectFilter::make('status')
                     ->label('Durum')
                     ->options(SupportTicket::statusOptions()),
@@ -115,7 +120,7 @@ class SupportTicketCentralResource extends Resource
             ])
             ->actions([
                 EditAction::make()
-                    ->label('Görüntüle'),
+                    ->label('Talebi aç'),
             ])
             ->recordUrl(fn (SupportTicket $record) => static::getUrl('edit', ['record' => $record]));
     }

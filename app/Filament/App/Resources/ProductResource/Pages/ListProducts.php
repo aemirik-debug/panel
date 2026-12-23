@@ -16,4 +16,9 @@ class ListProducts extends ListRecords
             CreateAction::make(),
         ];
     }
+
+    public function getSubheading(): string
+    {
+        return 'Katalogdaki fiyatları, stokları ve ürünlerin görünürlüğünü yönetin.';
+    }
 }

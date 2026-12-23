@@ -18,7 +18,6 @@ class ListCustomPages extends ListRecords
     }
     public function getSubheading(): ?string
     {
-        return 'Bu alanda ilgili kayitlari yonetebilirsiniz.';
+        return 'Hakkımızda gibi sabit sayfaları burada hazırlayın. Ziyaretçilerinizin bulması için menüye ekleyin.';
     }
 }
-

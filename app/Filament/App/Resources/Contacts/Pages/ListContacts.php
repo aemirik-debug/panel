@@ -14,21 +14,19 @@ class ListContacts extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            // Efsanevi Excel'e Aktar Butonumuz
             ExportAction::make()
                 ->label('Excel\'e Aktar')
                 ->color('primary')
                 ->icon('heroicon-o-document-arrow-down')
                 ->exports([
                     ExcelExport::make()
-                        ->fromTable() // Tabloda hangi sÃ¼tunlar varsa otomatik onlarÄ± alÄ±r
-                        ->withFilename('form_kayitlari_' . date('Y_m_d')) // Ä°ndirilen dosyanÄ±n adÄ±
+                        ->fromTable()
+                        ->withFilename('form_kayitlari_' . date('Y_m_d'))
                 ]),
         ];
     }
     public function getSubheading(): ?string
     {
-        return 'Bu alanda ilgili kayitlari yonetebilirsiniz.';
+        return 'Mesajı açtığınızda okundu olarak işaretlenir. Ekibiniz için bir not bırakabilirsiniz.';
     }
 }
-

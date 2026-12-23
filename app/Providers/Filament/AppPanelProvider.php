@@ -8,11 +8,10 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
+use App\Filament\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -31,6 +30,8 @@ class AppPanelProvider extends PanelProvider
             ->profile()
             ->brandName('Site Yönetimi')
             ->darkMode(false)
+            ->unsavedChangesAlerts()
+            ->brandLogo(fn () => view('filament.brand'))
             ->viteTheme('resources/css/filament/moonpik.css')
             ->sidebarCollapsibleOnDesktop()
             ->colors([
@@ -42,15 +43,12 @@ class AppPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/App/Widgets'), for: 'App\Filament\App\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
             ->navigationGroups([
                 'İçerik',
-                'Medya',
+                'Görseller',
                 'Ürünler',
                 'İletişim ve Destek',
-                'Site Ayarları',
+                'Ayarlar',
             ])
             ->middleware([SetPanelLocale::class], isPersistent: true)
             ->middleware([

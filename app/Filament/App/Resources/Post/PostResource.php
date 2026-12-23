@@ -30,11 +30,14 @@ class PostResource extends Resource
     protected static ?string $packageModule = 'posts';
     protected static ?string $model = Post::class;
 
+    protected static ?string $modelLabel = 'Blog yazısı';
+    protected static ?string $pluralModelLabel = 'Blog yazıları';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
     public static function getNavigationLabel(): string
     {
-        return 'Yazılar / Blog';
+        return 'Blog yazıları';
     }
 
     public static function getNavigationGroup(): ?string
@@ -48,16 +51,16 @@ class PostResource extends Resource
     {
         return $schema
             ->components([
-                Section::make('İçerik Bilgileri')
+                Section::make('Blog yazısı')->columnSpanFull()
                     ->schema([
                         TextInput::make('title')
-                            ->label('Sayfa / İçerik Başlığı')
+                            ->label('Yazı başlığı')
                             ->required()
                             ->live(onBlur: true)
                             ->afterStateUpdated(fn (string $operation, $state, $set) => $operation === 'create' ? $set('slug', Str::slug($state)) : null),
 
                         TextInput::make('slug')
-                            ->label('URL (Slug)')
+                            ->label('Yazı adresi')->prefix('/blog/')
                             ->required()
                             ->unique(Post::class, 'slug', ignoreRecord: true),
 
@@ -75,9 +78,9 @@ class PostResource extends Resource
                             ->required()
                             ->columnSpanFull(),
 
-                        FileUpload::make('image_path')
+                        FileUpload::make('featured_image')
                             ->label('Kapak Görseli')
-                            ->helperText('🖼️ Görsel otomatik olarak 1200x675 boyutuna optimize edilecektir.')
+                            ->helperText('Görsel otomatik olarak 1200x675 boyutuna optimize edilecektir.')
                             ->image()
                             ->imageResizeMode('cover')
                             ->imageCropAspectRatio('16:9')
@@ -89,12 +92,13 @@ class PostResource extends Resource
                             ->disk('public')
                             ->columnSpanFull(),
 
-                        Toggle::make('is_active')
-                            ->label('Yayında mı?')
+                        Toggle::make('is_published')
+                            ->label('Yazıyı yayına al')
+                            ->helperText('Kapalı bırakırsanız yazı taslak olarak kaydedilir.')
                             ->default(true),
                     ])->columns(2),
                 
-                Section::make('SEO Ayarları')
+                Section::make('Arama sonuçları')->columnSpanFull()->collapsed()
                     ->description('Google aramalarında sayfanın nasıl görüneceğini belirleyin.')
                     ->schema([
                         TextInput::make('meta_title')->label('SEO Başlığı'),
@@ -106,11 +110,16 @@ class PostResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->defaultSort('updated_at', 'desc')
+            ->filters([
+                \Filament\Tables\Filters\TernaryFilter::make('is_published')->label('Yayın durumu')
+                    ->trueLabel('Yayında')->falseLabel('Taslak'),
+            ])
             ->columns([
-                ImageColumn::make('image_path')->label('Görsel')->circular(),
+                ImageColumn::make('featured_image')->label('Görsel')->disk('public')->square(),
                 TextColumn::make('title')->label('Başlık')->searchable()->sortable(),
-                TextColumn::make('slug')->label('URL'),
-                ToggleColumn::make('is_active')->label('Durum'),
+                TextColumn::make('slug')->label('Yazı adresi')->prefix('/blog/')->toggleable(isToggledHiddenByDefault: true),
+                ToggleColumn::make('is_published')->label('Yayında'),
                 TextColumn::make('created_at')->label('Tarih')->dateTime('d.m.Y'),
             ])
             ->actions([

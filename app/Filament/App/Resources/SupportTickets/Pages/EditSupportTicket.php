@@ -29,7 +29,7 @@ class EditSupportTicket extends EditRecord
     public function form(Schema $schema): Schema
     {
         return $schema->components([
-            Grid::make(3)
+            Grid::make(['default' => 1, 'lg' => 3])
                 ->columnSpanFull()
                 ->schema([
                     Grid::make(1)
@@ -45,7 +45,7 @@ class EditSupportTicket extends EditRecord
                                             'services' => 'Hizmetler',
                                             'categories' => 'Kategoriler',
                                             'gallery' => 'Galeri',
-                                            'slider' => 'Slider',
+                                            'slider' => 'Görsel vitrin',
                                             'menu' => 'Menüler',
                                             'settings' => 'Ayarlar',
                                             default => 'Diğer',
@@ -63,7 +63,7 @@ class EditSupportTicket extends EditRecord
                                         ->label('Ekran Görüntüsü')
                                         ->content(fn (SupportTicket $record) => $record->screenshot
                                             ? new \Illuminate\Support\HtmlString(
-                                                '<img src="' . asset('storage/' . $record->screenshot) . '" class="max-w-full rounded-xl border border-gray-200" style="max-height:320px" />'
+                                                '<img src="' . e(asset('storage/' . $record->screenshot)) . '" class="max-w-full rounded-xl border border-gray-200" style="max-height:320px" />'
                                             )
                                             : 'Eklenmemiş'
                                         )
@@ -78,7 +78,7 @@ class EditSupportTicket extends EditRecord
                                     Placeholder::make('reply_inline_notice')
                                         ->label(false)
                                         ->content(fn () => $this->replySentNotice
-                                            ? new HtmlString('<div class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Mesajınız gönderildi ve sağdaki yazışma geçmişine eklendi.</div>')
+                                            ? new HtmlString('<div class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Mesajınız gönderildi ve yazışma geçmişine eklendi.</div>')
                                             : new HtmlString('<div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">Kaydet butonuna bastığınızda mesajınız anında yazışma geçmişine eklenir.</div>')
                                         )
                                         ->columnSpanFull(),
@@ -92,7 +92,7 @@ class EditSupportTicket extends EditRecord
                         ]),
 
                     Section::make('Yazışma Geçmişi')
-                        ->columnSpan(2)
+                        ->columnSpan(['default' => 1, 'lg' => 2])
                         ->description('Müşteri ve süper admin arasındaki tüm yazışmalar burada sıralanır.')
                         ->schema([
                             Placeholder::make('conversation_history')

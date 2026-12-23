@@ -31,6 +31,9 @@ class EventResource extends Resource
     protected static ?string $packageModule = 'events';
     protected static ?string $model = Event::class;
 
+    protected static ?string $modelLabel = 'Etkinlik';
+    protected static ?string $pluralModelLabel = 'Etkinlik takvimi';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 
     public static function getNavigationLabel(): string
@@ -40,7 +43,7 @@ class EventResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'İletişim ve Destek';
+        return 'İçerik';
     }
 
     protected static ?int $navigationSort = 130;

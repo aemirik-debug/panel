@@ -2,8 +2,20 @@
     use App\Support\SiteTheme;
     use Illuminate\Support\Str;
 
+    $studio = \App\Support\MoonPikStudio::active();
+    if ($studio) {
+        $settings ??= new \App\Models\Setting;
+        foreach (\App\Support\MoonPikStudio::COPY as $key => $value) {
+            if (blank($settings->{$key})) {
+                $settings->{$key} = $value;
+            }
+        }
+    }
     $siteName = $settings?->site_name ?: Str::headline((string) tenant('id'));
     $pageTitle = trim($__env->yieldContent('title')) ?: ($settings?->meta_title ?: $siteName);
+    if ($studio && ! request()->is('/') && ! str_contains($pageTitle, 'MoonPik')) {
+        $pageTitle .= ' · MoonPik';
+    }
     $pageDescription = trim($__env->yieldContent('meta_description')) ?: ($settings?->meta_description ?: $settings?->hero_subtitle);
     $pageDescription = Str::limit(trim(strip_tags((string) $pageDescription)), 160, '');
     $canonical = request()->url();
@@ -26,7 +38,7 @@
         'name' => $siteName,
         'url' => url('/'),
         'description' => $settings?->meta_description,
-        'logo' => $logo ? url($logo) : null,
+        'logo' => $logo ? url($logo) : ($studio ? url('/studio/moonpik.svg') : null),
         'telephone' => $phone,
         'email' => $settings?->email,
         'sameAs' => array_values(array_filter($socialLinks, fn ($url) => str_starts_with($url, 'https://'))),
@@ -69,9 +81,20 @@
     <script type="application/ld+json">{!! json_encode($structuredData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!}</script>
     <link rel="stylesheet" href="{{ asset('fonts/filament/filament/inter/index.css') }}">
     @vite('resources/css/corporate.css')
+    @if ($studio)
+        @if (! $settings?->favicon)<link rel="icon" href="/studio/mark.svg" type="image/svg+xml">@endif
+        <meta property="og:image" content="{{ $shareImage ?? ($settings?->hero_background ? url($publicDisk->url($settings->hero_background)) : url('/studio/lunar-orbit.webp')) }}">
+        <meta name="theme-color" content="#060613">
+        @vite(['resources/css/studio.css', 'resources/js/studio.js'])
+    @endif
 </head>
-<body class="min-h-screen" @if ($accent) style="--site-action: color-mix(in srgb, #152a20 66%, {{ $accent }})" @endif>
+<body class="min-h-screen {{ $studio ? 'studio' : '' }}" @if ($accent) style="{{ $studio ? '--violet: '.$accent : '--site-action: color-mix(in srgb, #152a20 66%, '.$accent.')' }}" @endif>
     <a class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-4 focus:rounded-lg focus:bg-white focus:p-3" href="#icerik">İçeriğe geç</a>
+    @if ($studio)
+        @include('studio.header')
+        <main id="icerik">@yield('content')</main>
+        @include('studio.footer')
+    @else
     <header class="relative z-10 border-b border-line bg-white">
         <div class="site-shell flex min-h-18 items-center justify-between gap-4 py-3">
             <a href="/" class="flex min-w-0 items-center gap-3 text-lg font-semibold tracking-tight sm:text-xl">
@@ -131,5 +154,6 @@
             </div>
         </div>
     </footer>
+    @endif
 </body>
 </html>

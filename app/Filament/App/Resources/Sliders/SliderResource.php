@@ -22,6 +22,9 @@ class SliderResource extends Resource
     protected static ?string $packageModule = 'sliders';
     protected static ?string $model = Slider::class;
 
+    protected static ?string $modelLabel = 'Görsel vitrin';
+    protected static ?string $pluralModelLabel = 'Görsel vitrin';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'title';
@@ -31,17 +34,17 @@ class SliderResource extends Resource
 
     public static function getNavigationLabel(): string
     {
-        return 'Slider';
+        return 'Görsel vitrin';
     }
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Medya';
+        return 'Görseller';
     }
 
     public static function getPluralLabel(): string
     {
-        return 'Slider';
+        return 'Görsel vitrin';
     }
 
     public static function form(Schema $schema): Schema

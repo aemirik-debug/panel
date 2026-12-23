@@ -195,44 +195,14 @@ class SupportTicket extends Model
 
     public function renderConversationHtml(): HtmlString
     {
-        $viewerActorType = $this->getViewerActorType();
+        $viewer = \Filament\Facades\Filament::getCurrentPanel()?->getId() === 'admin'
+            ? self::ACTOR_SUPER_ADMIN
+            : self::ACTOR_TENANT_ADMIN;
 
-        $cards = array_map(function (array $entry): string {
-            $isOwnMessage = $entry['author_type'] === $this->getViewerActorType();
-            $isInitial = (bool) ($entry['is_initial'] ?? false);
-            $rowClasses = $isOwnMessage ? 'justify-content-end' : 'justify-content-start';
-            $bubbleClasses = $isOwnMessage ? 'bg-danger text-white' : 'bg-success text-white';
-            $title = $isInitial
-                ? 'Müşteri Talebi'
-                : ($entry['author_type'] === self::ACTOR_SUPER_ADMIN ? 'Süper Admin Yanıtı' : 'Müşteri Yanıtı');
-            $timestamp = static::formatConversationTimestamp($entry['created_at'] ?? null);
-            $message = $entry['is_html']
-                ? (string) $entry['message']
-                : nl2br(e((string) $entry['message']));
-
-            return '<div class="d-flex ' . $rowClasses . '">'
-                . '<div class="rounded-4 px-3 py-2 shadow-sm ' . $bubbleClasses . '" style="max-width: 75%;">'
-                . '<div class="d-flex align-items-center gap-2 mb-2 small fw-semibold">'
-                . '<span>' . e($title) . '</span>'
-                . '<span aria-hidden="true">&bull;</span>'
-                . '<span>' . e($timestamp) . '</span>'
-                . '</div>'
-                . '<div style="line-height: 1.5;">' . $message . '</div>'
-                . '</div>';
-        }, $this->conversationEntries());
-
-        return new HtmlString('<div class="d-flex flex-column gap-3 p-2">' . implode('', $cards) . '</div>');
-    }
-
-    protected function getViewerActorType(): string
-    {
-        $path = request()->path();
-
-        if (str_starts_with($path, 'admin')) {
-            return self::ACTOR_SUPER_ADMIN;
-        }
-
-        return self::ACTOR_TENANT_ADMIN;
+        return new HtmlString(view('filament.conversation', [
+            'entries' => $this->conversationEntries(),
+            'viewer' => $viewer,
+        ])->render());
     }
 
     public function appendReply(string $actorType, string $message, ?string $authorName = null): void
@@ -269,7 +239,7 @@ class SupportTicket extends Model
         $this->refresh();
     }
 
-    protected static function formatConversationTimestamp(string|null $timestamp): string
+    public static function formatConversationTimestamp(string|null $timestamp): string
     {
         if (blank($timestamp)) {
             return 'Zaman bilgisi yok';

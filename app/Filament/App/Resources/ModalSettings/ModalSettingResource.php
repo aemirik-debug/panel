@@ -22,19 +22,22 @@ class ModalSettingResource extends Resource
     protected static ?string $packageModule = 'modal_settings';
     protected static ?string $model = ModalSetting::class;
 
+    protected static ?string $modelLabel = 'Açılır pencere';
+    protected static ?string $pluralModelLabel = 'Açılır pencereler';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBell;
 
     // BURASI ÇOK ÖNEMLİ: Resimdeki gibi grupluyoruz
     public static function getNavigationGroup(): ?string
     {
-        return 'Site Ayarları';
+        return 'Ayarlar';
     }
 
     protected static ?int $navigationSort = 115;
 
     public static function getNavigationLabel(): string
     {
-        return 'Modal Ayarları';
+        return 'Açılır pencereler';
     }
 
     public static function form(Schema $schema): Schema

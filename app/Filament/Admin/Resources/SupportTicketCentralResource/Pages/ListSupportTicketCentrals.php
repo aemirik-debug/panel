@@ -14,4 +14,9 @@ class ListSupportTicketCentrals extends ListRecords
     {
         return [];
     }
+
+    public function getSubheading(): string
+    {
+        return 'Müşteri, gönderen veya konuya göre arayın. Yanıt vermek ve durumunu değiştirmek için talebi açın.';
+    }
 }

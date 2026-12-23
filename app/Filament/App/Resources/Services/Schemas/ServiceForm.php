@@ -12,12 +12,13 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\Select;
 use Illuminate\Support\Str;
-use Illuminate\Support\HtmlString;
 
 class ServiceForm
 {
     public static function configure(Schema $schema): Schema
     {
+        $studio = \App\Support\MoonPikStudio::active();
+
         return $schema
             ->components([
 
@@ -33,12 +34,12 @@ class ServiceForm
                                     ->label('Hizmet Adı')
                                     ->required()
                                     ->live(onBlur: true)
-                                    ->afterStateUpdated(fn ($state, callable $set) =>
-                                        $set('slug', Str::slug($state))
+                                    ->afterStateUpdated(fn ($state, callable $set, string $operation) =>
+                                        $operation === 'create' ? $set('slug', Str::slug((string) $state)) : null
                                     ),
 
                                 TextInput::make('slug')
-                                    ->label('URL Uzantısı')
+                                    ->label('Sayfa adresi')
                                     ->required()
                                     ->unique('services', 'slug', ignoreRecord: true)
                                     ->readOnly(),
@@ -49,7 +50,7 @@ class ServiceForm
 
                                 FileUpload::make('image')
                                     ->label('Hizmet Görseli')
-                                    ->helperText('🖼️ Görsel otomatik olarak 800x600 boyutuna optimize edilecektir.')
+                                    ->helperText('Görsel otomatik olarak 800x600 boyutuna optimize edilecektir.')
                                     ->image()
                                     ->imageResizeMode('cover')
                                     ->imageCropAspectRatio('4:3')
@@ -93,11 +94,11 @@ class ServiceForm
                         Grid::make(3)->schema([
 
                             Select::make('icon')
-                                ->label('Hizmet İkonu')
+                                ->label($studio ? 'Hizmet grubu' : 'Hizmet ikonu')
                                 ->searchable()
                                 ->preload()
                                 ->native(false)
-                                ->options([
+                                ->options($studio ? collect(array_keys(\App\Support\MoonPikStudio::GROUPS))->mapWithKeys(fn ($k) => [$k => $k])->all() : [
                                     'bi bi-code-slash' => 'Yazılım',
                                     'bi bi-bag' => 'Tekstil',
                                     'bi bi-building' => 'İnşaat',
@@ -106,16 +107,7 @@ class ServiceForm
                                     'bi bi-cup-hot' => 'Restoran',
                                     'bi bi-shop' => 'Mağaza',
                                     'bi bi-graph-up-arrow' => 'Danışmanlık',
-                                ])
-                                ->allowHtml()
-                                ->getOptionLabelUsing(fn ($value, $label) =>
-                                    new HtmlString("
-                                        <div style='display:flex;align-items:center;gap:8px;'>
-                                            <i class='{$value}'></i>
-                                            <span>{$label}</span>
-                                        </div>
-                                    ")
-                                ),
+                                ]),
 
                             TextInput::make('order')
                                 ->label('Sıralama')

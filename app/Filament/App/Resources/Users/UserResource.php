@@ -22,6 +22,9 @@ class UserResource extends Resource
     protected static ?string $packageModule = 'users';
     protected static ?string $model = User::class;
 
+    protected static ?string $modelLabel = 'Yönetici';
+    protected static ?string $pluralModelLabel = 'Yöneticiler';
+
     // HATAYI ÇÖZEN KISIM: Tip tanımını tam olarak Filament'in istediği formata getirdik
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-users';
 
@@ -29,7 +32,7 @@ class UserResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Site Ayarları';
+        return 'Ayarlar';
     }
 
     public static function getNavigationLabel(): string
@@ -47,11 +50,13 @@ class UserResource extends Resource
                             ->label('Kullanıcı Adı')
                             ->required(),
                         TextInput::make('email')
-                            ->label('Email Adresi')
+                            ->label('E-posta adresi')
                             ->email()
+                            ->unique(ignoreRecord: true)
                             ->required(),
                         TextInput::make('password')
-                            ->label('Şifre')
+                            ->label('Parola')
+                            ->helperText(fn (string $operation) => $operation === 'edit' ? 'Mevcut parolayı korumak için boş bırakın.' : null)
                             ->password()
                             ->dehydrateStateUsing(fn ($state) => Hash::make($state))
                             ->dehydrated(fn ($state) => filled($state))
@@ -64,9 +69,9 @@ class UserResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('id')->label('ID')->sortable(),
+                TextColumn::make('id')->label('No')->toggleable(isToggledHiddenByDefault: true)->sortable(),
                 TextColumn::make('name')->label('Kullanıcı Adı')->searchable(),
-                TextColumn::make('email')->label('Email Adresi')->searchable(),
+                TextColumn::make('email')->label('E-posta adresi')->searchable(),
             ])
             ->actions([
                 EditAction::make()->label('Düzenle')->button(),

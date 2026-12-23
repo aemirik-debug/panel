@@ -15,16 +15,15 @@ class ListSliders extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Yeni Slider Modeli')
+                ->label('Yeni vitrin')
                 ->disabled(fn (): bool => Slider::query()->where('is_active', true)->exists())
                 ->tooltip(fn (): ?string => Slider::query()->where('is_active', true)->exists()
-                    ? 'Yeni model secmek icin once aktif modeli pasife alin.'
+                    ? 'Önce mevcut vitrini kapatın.'
                     : null),
         ];
     }
     public function getSubheading(): ?string
     {
-        return 'Bu alanda ilgili kayitlari yonetebilirsiniz.';
+        return 'Ana sayfadaki görsel dizisini düzenleyin. Yeni bir düzen seçmeden önce mevcut vitrini kapatın.';
     }
 }
-

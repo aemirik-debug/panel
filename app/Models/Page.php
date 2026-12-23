@@ -29,7 +29,7 @@ class Page extends Model
     protected static function booted(): void
     {
         static::saving(function (Page $page): void {
-            if (empty($page->slug) || $page->isDirty('title')) {
+            if (empty($page->slug)) {
                 $page->slug = Str::slug($page->title);
             }
 

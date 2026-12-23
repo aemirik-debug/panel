@@ -29,17 +29,20 @@ class MapResource extends Resource
     protected static ?string $packageModule = 'maps';
     protected static ?string $model = Map::class;
 
+    protected static ?string $modelLabel = 'Harita';
+    protected static ?string $pluralModelLabel = 'Haritalar';
+
     // Menü için şık bir harita/konum ikonu
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMap;
 
     public static function getNavigationLabel(): string
     {
-        return 'Harita Yönetimi';
+        return 'Haritalar';
     }
 
     public static function getNavigationGroup(): ?string
     {
-        return 'İletişim ve Destek';
+        return 'Ayarlar';
     }
 
     protected static ?int $navigationSort = 20;

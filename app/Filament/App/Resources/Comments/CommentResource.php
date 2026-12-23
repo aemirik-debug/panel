@@ -25,16 +25,19 @@ class CommentResource extends Resource
     protected static ?string $packageModule = 'comments';
     protected static ?string $model = Comment::class;
 
+    protected static ?string $modelLabel = 'Referans';
+    protected static ?string $pluralModelLabel = 'Referanslar';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSparkles;
 
     public static function getNavigationLabel(): string
     {
-        return 'Referanslar';
+        return \App\Support\MoonPikStudio::active() ? 'Firma logoları' : 'Referanslar';
     }
 
     public static function getPluralLabel(): string
     {
-        return 'Referanslar';
+        return \App\Support\MoonPikStudio::active() ? 'Firma logoları' : 'Referanslar';
     }
 
     public static function getNavigationGroup(): ?string
@@ -51,28 +54,28 @@ class CommentResource extends Resource
                 \Filament\Schemas\Components\Section::make('Referans Detayları')
                     ->schema([
                         TextInput::make('name_surname')
-                            ->label('Firma Adi')
+                            ->label('Firma adı')
                             ->required()
                             ->maxLength(255),
 
                         TextInput::make('position')
-                            ->label('Proje / Hizmet Basligi')
-                            ->helperText('Orn: Kurumsal Web Sitesi, E-Ticaret Donusumu')
+                            ->label('Proje veya hizmet başlığı')
+                            ->helperText('Örneğin kurumsal web sitesi veya e-ticaret')
                             ->maxLength(255),
 
                         FileUpload::make('image')
                             ->label('Firma Logosu (250x250)')
                             ->image()
-                            ->directory('referrals')
+                            ->directory('referrals')->disk('public')
                             // Tum gorselleri merkezden kirp ve 250x250 standardina getir.
                             ->imageEditor()
                             ->imageResizeMode('cover')
                             ->imageResizeTargetWidth('250')
                             ->imageResizeTargetHeight('250')
-                            ->helperText('Sistem logoyu ortalayip 250x250 olarak kaydeder.'),
+                            ->helperText('Firma logosu 250 × 250 piksel olarak kaydedilir.'),
 
                         \Filament\Forms\Components\Textarea::make('comment')
-                            ->label('Kisa Proje Aciklamasi')
+                            ->label('Kısa proje açıklaması')
                             ->required()
                             ->rows(5),
 
@@ -102,7 +105,7 @@ class CommentResource extends Resource
                     ->limit(30),
 
                 TextColumn::make('comment')
-                    ->label('Aciklama')
+                    ->label('Açıklama')
                     ->limit(50),
 
                 ToggleColumn::make('is_active')

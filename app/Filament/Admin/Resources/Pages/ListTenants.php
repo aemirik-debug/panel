@@ -16,4 +16,9 @@ class ListTenants extends ListRecords
             CreateAction::make(),
         ];
     }
+
+    public function getSubheading(): string
+    {
+        return 'Müşteri kodu veya alan adıyla arayın. Siteyi açın ya da yönetim bağlantısına gidin.';
+    }
 }

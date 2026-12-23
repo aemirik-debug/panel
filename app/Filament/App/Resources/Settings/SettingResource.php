@@ -5,6 +5,7 @@ namespace App\Filament\App\Resources\Settings;
 use App\Filament\App\Resources\Settings\Pages;
 use App\Filament\Traits\HasPackageModule;
 use App\Models\Setting;
+use App\Support\MoonPikStudio;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
@@ -30,13 +31,16 @@ class SettingResource extends Resource
 
     protected static ?string $model = Setting::class;
 
+    protected static ?string $modelLabel = 'Site ayarları';
+    protected static ?string $pluralModelLabel = 'Site ayarları';
+
     protected static \BackedEnum|string|null $navigationIcon = 'heroicon-o-cog-6-tooth';
 
     protected static ?int $navigationSort = 100;
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Site Ayarları';
+        return 'Ayarlar';
     }
 
     public static function getNavigationLabel(): string
@@ -51,19 +55,21 @@ class SettingResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
+        $studio = MoonPikStudio::active();
+
         return $schema
             ->components([
                 Tabs::make('Site Ayarları')
                     ->persistTabInQueryString('ayar-sekmesi')
                     ->tabs([
-                        Tab::make('Genel')
+                        Tab::make('Genel')->icon('heroicon-o-building-office')
                             ->schema([
                                 Section::make('Temel Bilgiler')
-                                    ->description('Site kimlik bilgileri ve temel iletisim alanlari.')
+                                    ->description('Sitede görünecek adınızı ve size ulaşılabilecek iletişim bilgilerini girin.')
                                     ->schema([
                                         Grid::make(2)->schema([
-                                            TextInput::make('site_name')
-                                                ->label('Site Adi')
+                                            TextInput::make('site_name')->default($studio ? MoonPikStudio::COPY['site_name'] : null)
+                                                ->label('Site adı')
                                                 ->required()
                                                 ->maxLength(255),
 
@@ -84,13 +90,13 @@ class SettingResource extends Resource
                                         ]),
                                     ]),
 
-                                Section::make('Logo ve Favicon')
-                                    ->description('Sitede kullanilan temel marka gorselleri.')
+                                Section::make('Logo ve sekme simgesi')
+                                    ->description('Logo sitede, küçük simge tarayıcı sekmesinde görünür.')
                                     ->schema([
                                         Grid::make(2)->schema([
                                             FileUpload::make('logo')
                                                 ->label('Logo')
-                                                ->helperText('🖼️ Logo otomatik olarak 400x200 boyutuna optimize edilecektir.')
+                                                ->helperText('En fazla 2 MB. Logo 400 × 200 piksel alana sığdırılır.')
                                                 ->image()
                                                 ->imageResizeMode('contain')
                                                 ->imageResizeTargetWidth('400')
@@ -103,8 +109,8 @@ class SettingResource extends Resource
                                                 ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp']),
 
                                             FileUpload::make('favicon')
-                                                ->label('Favicon')
-                                                ->helperText('🖼️ Favicon otomatik olarak 64x64 boyutuna optimize edilecektir.')
+                                                ->label('Sekme simgesi')
+                                                ->helperText('En fazla 512 KB. Kare bir PNG veya ICO seçin.')
                                                 ->image()
                                                 ->imageResizeMode('contain')
                                                 ->imageResizeTargetWidth('64')
@@ -118,48 +124,49 @@ class SettingResource extends Resource
                                         ]),
                                     ]),
 
-                                Section::make('Iletisim Formu Bildirimleri')
+                                Section::make('İletişim formu bildirimleri')
                                     ->schema([
                                         Toggle::make('send_contact_notifications')
-                                            ->label('Form mesajlarini e-posta ile bildir')
+                                            ->label('Yeni mesajları e-posta ile bildir')
                                             ->default(false)
                                             ->live()
                                             ->inline(false),
 
                                         TextInput::make('contact_notification_email')
-                                            ->label('Bildirim E-Posta Adresi')
+                                            ->label('Bildirim adresi')
                                             ->email()
                                             ->maxLength(255)
                                             ->placeholder('ornek@firma.com')
                                             ->visible(fn (Get $get) => (bool) $get('send_contact_notifications'))
                                             ->required(fn (Get $get) => (bool) $get('send_contact_notifications'))
-                                            ->helperText('Acik oldugunda iletisim formu gonderimleri bu adrese iletilir.'),
+                                            ->helperText('Ziyaretçi mesajlarının bir kopyası bu adrese gönderilir.'),
                                     ]),
                             ]),
 
-                        Tab::make('Ana Sayfa')
+                        Tab::make('Ana Sayfa')->key('anasayfa')->icon('heroicon-o-home')
                             ->schema([
                                 Section::make('Açılış Alanı')
-                                    ->description('Modern Kurumsal temanın başlığını, görselini ve ana bağlantısını düzenleyin.')
+                                    ->description($studio ? 'MoonPik açılışını buradan düzenleyin. Kapak yüklemezseniz ay manzarası kullanılır.' : 'Modern Kurumsal temanın başlığını, görselini ve ana bağlantısını düzenleyin.')
                                     ->collapsible()
                                     ->schema([
-                                        TextInput::make('hero_title')->label('Ana başlık')->maxLength(255),
-                                        Textarea::make('hero_subtitle')->label('Kısa tanıtım')->rows(3),
-                                        TextInput::make('hero_button_text')->label('Düğme metni')->maxLength(255),
-                                        TextInput::make('hero_button_link')->label('Düğme bağlantısı')->maxLength(255)
+                                        TextInput::make('hero_title')->default($studio ? MoonPikStudio::COPY['hero_title'] : null)->label('Ana başlık')->maxLength(255),
+                                        Textarea::make('hero_subtitle')->default($studio ? MoonPikStudio::COPY['hero_subtitle'] : null)->label('Kısa tanıtım')->rows(3),
+                                        TextInput::make('hero_button_text')->default($studio ? MoonPikStudio::COPY['hero_button_text'] : null)->label('Düğme metni')->maxLength(255),
+                                        TextInput::make('hero_button_link')->default($studio ? MoonPikStudio::COPY['hero_button_link'] : null)->label('Düğme bağlantısı')->maxLength(255)
                                             ->helperText('Örnek: /iletisim veya https://ornek.com'),
                                         FileUpload::make('hero_background')->label('Kapak görseli')
                                             ->image()->disk('public')->directory('site-hero')->maxSize(8192)
                                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                                             ->columnSpanFull(),
                                     ])->columns(['md' => 2]),
-                                Section::make('Ana Sayfa Alan Sirasi ve Gorunurluk')
-                                    ->description('Slider her zaman 0. siradadir. Asagidaki alanlari surukleyerek siralayip gorunurlugu acip kapatabilirsiniz.')
+                                Section::make('Bölüm sırası ve görünürlük')
+                                    ->description('Bölümleri sürükleyerek veya oklarla sıralayın. İçeriği olmayan bölümler temaya göre gizlenebilir.')
                                     ->schema([
                                         Repeater::make('home_sections')
-                                            ->label('Alandaki Bolumler')
-                                            ->default(Setting::getDefaultHomeSections())
+                                            ->label('Ana sayfa bölümleri')
+                                            ->default($studio ? MoonPikStudio::sections(null) : Setting::getDefaultHomeSections())
                                             ->reorderableWithDragAndDrop()
+                                            ->reorderableWithButtons()
                                             ->addable(false)
                                             ->deletable(false)
                                             ->columns(2)
@@ -169,104 +176,90 @@ class SettingResource extends Resource
                                                     ->dehydrated(false),
 
                                                 Select::make('key')
-                                                    ->label('Bolum')
-                                                    ->options(Setting::HOME_SECTION_DEFINITIONS)
+                                                    ->label('Bölüm')
+                                                    ->options($studio ? MoonPikStudio::SECTIONS : Setting::HOME_SECTION_DEFINITIONS)
                                                     ->native(false)
                                                     ->disabled()
                                                     ->dehydrated(true),
 
                                                 Toggle::make('is_visible')
-                                                    ->label('Gorunsun')
+                                                    ->label('Sitede göster')
                                                     ->default(true)
                                                     ->inline(false),
                                             ]),
 
                                         Placeholder::make('section_preview')
-                                            ->label('Canli Onizleme')
-                                            ->content(function (Get $get) {
-                                                $sections = $get('home_sections') ?? Setting::getDefaultHomeSections();
-                                                
-                                                // Slider her zaman sabit
-                                                $preview = '<div style="font-family: sans-serif; background: #f9fafb; padding: 12px; border-radius: 6px; border: 1px solid #e5e7eb;">';
-                                                $preview .= '<div style="margin-bottom: 8px; font-weight: 600; color: #374151;">📌 Ana Sayfa Sıralama Önizlemesi:</div>';
-                                                $preview .= '<ol style="margin: 0; padding-left: 20px; color: #6b7280;">';
-                                                $preview .= '<li style="margin: 4px 0;"><strong style="color: #059669;">🔒 Slider</strong> <span style="font-size: 11px; color: #9ca3af;">(sabit)</span></li>';
-                                                
-                                                foreach ($sections as $index => $section) {
-                                                    $label = $section['label'] ?? Setting::HOME_SECTION_DEFINITIONS[$section['key']] ?? $section['key'];
-                                                    $isVisible = $section['is_visible'] ?? true;
-                                                    $status = $isVisible 
-                                                        ? '<span style="color: #059669;">✓ Görünür</span>' 
-                                                        : '<span style="color: #dc2626;">✗ Gizli</span>';
-                                                    
-                                                    $preview .= sprintf(
-                                                        '<li style="margin: 4px 0;"><strong>%s</strong> <span style="font-size: 11px;">%s</span></li>',
-                                                        htmlspecialchars($label),
-                                                        $status
-                                                    );
-                                                }
-                                                
-                                                $preview .= '</ol></div>';
-                                                
-                                                return new \Illuminate\Support\HtmlString($preview);
-                                            })
+                                            ->label('Görünür bölümler')
+                                            ->content(fn (Get $get) => view('filament.section-order', [
+                                                'sections' => $studio ? MoonPikStudio::sections($get('home_sections')) : Setting::normalizeHomeSections($get('home_sections')),
+                                            ]))
                                             ->columnSpanFull(),
                                     ]),
 
-                                Section::make('Ana Sayfa Yazi Alanlari')
+                                Section::make('Bölüm metinleri')->collapsed()
                                     ->schema([
                                         Grid::make(2)->schema([
                                             TextInput::make('services_section_title')
-                                                ->label('Hizmetler Bolumu Basligi')
-                                                ->default('Hizmetlerimiz')
+                                                ->label('Hizmetler bölümü başlığı')
+                                                ->default($studio ? MoonPikStudio::COPY['services_section_title'] : 'Hizmetlerimiz')
                                                 ->maxLength(255),
 
                                             Textarea::make('services_description')
-                                                ->label('Hizmetler Bolumu Aciklamasi')
+                                                ->label('Hizmetler bölümü açıklaması')
                                                 ->rows(3),
 
                                             TextInput::make('cta_title')
-                                                ->label('Harekete Gec Basligi')
-                                                ->default('Harekete Gec')
+                                                ->label('Çağrı başlığı')
+                                                ->default($studio ? MoonPikStudio::COPY['cta_title'] : 'İletişime geçin')
                                                 ->maxLength(255),
 
-                                            Textarea::make('cta_description')
-                                                ->label('Harekete Gec Aciklamasi')
+                                            Textarea::make('cta_description')->default($studio ? MoonPikStudio::COPY['cta_description'] : null)
+                                                ->label('Çağrı açıklaması')
                                                 ->rows(3),
 
+                                            TextInput::make('portfolio_section_title')
+                                                ->label($studio ? 'Referanslar başlığı' : 'Projeler bölümü başlığı')
+                                                ->default($studio ? MoonPikStudio::COPY['portfolio_section_title'] : 'Projelerimiz')
+                                                ->maxLength(255),
+
+                                            Textarea::make('portfolio_section_description')
+                                                ->label($studio ? 'Referanslar açıklaması' : 'Projeler bölümü açıklaması')
+                                                ->default($studio ? null : 'Projelerimiz ve çalışmalarımız')
+                                                ->rows(2),
+
                                             TextInput::make('references_section_title')
-                                                ->label('Referanslar Bolum Basligi')
-                                                ->default('Musteri Referanslari')
+                                                ->label($studio ? 'Çalışma süreci başlığı' : 'Referanslar bölümü başlığı')
+                                                ->default($studio ? MoonPikStudio::COPY['references_section_title'] : 'Müşteri referansları')
                                                 ->maxLength(255),
 
                                             Textarea::make('references_section_description')
-                                                ->label('Referanslar Bolum Aciklamasi')
-                                                ->default('Bizimle calisan musterilerimizin degerlendirmeleri')
+                                                ->label($studio ? 'Çalışma süreci açıklaması' : 'Referanslar bölümü açıklaması')
+                                                ->default($studio ? MoonPikStudio::COPY['references_section_description'] : 'Müşterilerimizin değerlendirmeleri')
                                                 ->rows(3),
                                         ]),
 
                                         Toggle::make('show_home_gallery_button')
-                                            ->label('Ana Sayfada "Tum Galeriyi Goruntule" butonu gorunsun')
+                                            ->label('Ana sayfada tüm galeriye bağlantı göster')
                                             ->default(true)
                                             ->inline(false),
                                     ]),
                             ]),
 
-                        Tab::make('SEO ve Alt Bilgi')
+                        Tab::make('Arama ve alt bilgi')->key('arama')->icon('heroicon-o-magnifying-glass')
                             ->schema([
-                                Section::make('SEO Ayarlari')
+                                Section::make('Arama sonuçları')
                                     ->schema([
-                                        TextInput::make('meta_title')
-                                            ->label('SEO Basligi')
+                                        TextInput::make('meta_title')->default($studio ? MoonPikStudio::COPY['meta_title'] : null)
+                                            ->label('Arama başlığı')
                                             ->maxLength(255),
 
-                                        Textarea::make('meta_description')
-                                            ->label('SEO Aciklamasi')
+                                        Textarea::make('meta_description')->default($studio ? MoonPikStudio::COPY['meta_description'] : null)
+                                            ->label('Arama açıklaması')->helperText('Sitenizi bir veya iki cümleyle tanıtın.')
                                             ->rows(2),
 
                                         TextInput::make('site_keywords')
                                             ->label('Anahtar Kelimeler')
-                                            ->placeholder('kurumsal site, web tasarim, ajans')
+                                            ->placeholder('kurumsal site, web tasarımı, ajans')
                                             ->maxLength(255),
 
                                         Textarea::make('google_analytics')
@@ -275,42 +268,32 @@ class SettingResource extends Resource
                                             ->placeholder('G-XXXXXXXXXX veya script kodu'),
                                     ]),
 
-                                Section::make('Footer')
+                                Section::make('Alt bilgi')
                                     ->schema([
-                                        Textarea::make('footer_text')
-                                            ->label('Footer Yazisi')
+                                        Textarea::make('footer_text')->default($studio ? MoonPikStudio::COPY['footer_text'] : null)
+                                            ->label('Alt bilgi metni')
                                             ->rows(3),
-
-                                        TextInput::make('portfolio_section_title')
-                                            ->label('Projeler Bolum Basligi')
-                                            ->default('Projelerimiz')
-                                            ->maxLength(255),
-
-                                        Textarea::make('portfolio_section_description')
-                                            ->label('Projeler Bolum Aciklamasi')
-                                            ->default('Gerceklestirdigimiz basarili projeler ve calismalarimiz')
-                                            ->rows(2),
                                     ]),
                             ]),
 
-                        Tab::make('Gelişmiş E-posta')
+                        Tab::make('E-posta sunucusu')->icon('heroicon-o-envelope')
                             ->schema([
-                                Section::make('Mail Sunucu Ayarlari')
-                                    ->description('Formlari kendi mail sunucunuz uzerinden gondermek icin bu bolumu doldurun. Bos birakildiktan .env dosyasindaki ayarlar kullanilir.')
+                                Section::make('E-posta sunucusu')
+                                    ->description('Varsayılan gönderim ayarları çoğu site için yeterlidir. Kendi sunucunuzu kullanacaksanız bu bölümü doldurun.')
                                     ->schema([
                                         Toggle::make('use_custom_mail_settings')
-                                            ->label('Ozel mail ayarlarini kullan')
-                                            ->helperText('Bu aktif oldugunda asagidaki mail ayarlari kullanilacak.')
+                                            ->label('Kendi e-posta sunucumu kullan')
+                                            ->helperText('Bu site için aşağıdaki ayarlar geçerli olur.')
                                             ->default(false)
                                             ->live()
                                             ->inline(false),
 
                                         Grid::make(2)->schema([
                                             Select::make('mail_driver')
-                                                ->label('Mail Surucu')
+                                                ->label('Gönderim yöntemi')
                                                 ->options([
                                                     'smtp' => 'SMTP (Gmail, Outlook, cPanel)',
-                                                    'log' => 'Log (Test - Gercekte gondermez)',
+                                                    'log' => 'Test kaydı (e-posta göndermez)',
                                                 ])
                                                 ->default('smtp')
                                                 ->native(false)
@@ -318,9 +301,9 @@ class SettingResource extends Resource
                                                 ->visible(fn (Get $get) => (bool) $get('use_custom_mail_settings')),
 
                                             Select::make('mail_encryption')
-                                                ->label('Sifreleme')
+                                                ->label('Şifreleme')
                                                 ->options([
-                                                    'tls' => 'TLS (Onerilir)',
+                                                    'tls' => 'TLS (önerilen)',
                                                     'ssl' => 'SSL',
                                                 ])
                                                 ->default('tls')
@@ -341,59 +324,59 @@ class SettingResource extends Resource
                                                 ->label('Port')
                                                 ->numeric()
                                                 ->default(587)
-                                                ->helperText('TLS icin 587, SSL icin 465')
+                                                ->helperText('TLS için 587, SSL için 465')
                                                 ->required(fn (Get $get) => (bool) $get('use_custom_mail_settings'))
                                                 ->visible(fn (Get $get) => (bool) $get('use_custom_mail_settings')),
                                         ]),
 
                                         Grid::make(2)->schema([
                                             TextInput::make('mail_username')
-                                                ->label('Kullanici Adi / E-posta')
+                                                ->label('Kullanıcı adı veya e-posta')
                                                 ->placeholder('info@firmaniz.com')
                                                 ->email()
                                                 ->required(fn (Get $get) => (bool) $get('use_custom_mail_settings'))
                                                 ->visible(fn (Get $get) => (bool) $get('use_custom_mail_settings')),
 
                                             TextInput::make('mail_password')
-                                                ->label('Sifre')
+                                                ->label('Parola')
                                                 ->password()
                                                 ->revealable()
-                                                ->helperText('Gmail icin "Uygulama Sifresi" olusturun.')
+                                                ->helperText('Kayıtlı parolanızı değiştirmeyecekseniz boş bırakın.')
                                                 ->dehydrated(fn ($state) => filled($state))
-                                                ->required(fn (Get $get) => (bool) $get('use_custom_mail_settings'))
+                                                ->required(fn (Get $get, ?Setting $record) => $get('use_custom_mail_settings') && blank($record?->mail_password))
                                                 ->visible(fn (Get $get) => (bool) $get('use_custom_mail_settings')),
                                         ]),
 
                                         Grid::make(2)->schema([
                                             TextInput::make('mail_from_address')
-                                                ->label('Gonderen Adresi')
+                                                ->label('Gönderen adresi')
                                                 ->email()
                                                 ->placeholder('info@firmaniz.com')
-                                                ->helperText('Maillerin hangi adresten gonderilecegi')
+                                                ->helperText('E-postaların gönderileceği adres.')
                                                 ->required(fn (Get $get) => (bool) $get('use_custom_mail_settings'))
                                                 ->visible(fn (Get $get) => (bool) $get('use_custom_mail_settings')),
 
                                             TextInput::make('mail_from_name')
-                                                ->label('Gonderen Adi')
+                                                ->label('Gönderen adı')
                                                 ->placeholder('Firma Adı')
-                                                ->helperText('Mailerde gorunecek gonderen ismi')
+                                                ->helperText('E-postalarda görünecek isim.')
                                                 ->required(fn (Get $get) => (bool) $get('use_custom_mail_settings'))
                                                 ->visible(fn (Get $get) => (bool) $get('use_custom_mail_settings')),
                                         ]),
                                     ]),
                             ]),
 
-                        Tab::make('Tema')
+                        Tab::make('Renkler')->icon('heroicon-o-swatch')
                             ->schema([
-                                Section::make('Tema Ayarlari')
+                                Section::make('Site renkleri')
                                     ->schema([
                                         Grid::make(2)->schema([
                                             ColorPicker::make('primary_color')
-                                                ->label('Ana Renk')
+                                                ->label('Ana renk')->default($studio ? '#b59aff' : '#4f46e5')
                                                 ->required(),
 
                                             ColorPicker::make('secondary_color')
-                                                ->label('Ikincil Renk'),
+                                                ->label('İkincil renk')->visible(! $studio),
                                         ]),
                                     ]),
                             ]),

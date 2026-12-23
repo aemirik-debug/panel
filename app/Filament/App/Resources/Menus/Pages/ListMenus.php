@@ -18,7 +18,6 @@ class ListMenus extends ListRecords
     }
     public function getSubheading(): ?string
     {
-        return 'Bu alanda ilgili kayitlari yonetebilirsiniz.';
+        return 'Bir sayfayı menüye ekleyin. Alt bağlantı oluşturmak için bir üst menü seçin.';
     }
 }
-

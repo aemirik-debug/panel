@@ -18,7 +18,6 @@ class ListMaps extends ListRecords
     }
     public function getSubheading(): ?string
     {
-        return 'Bu alanda ilgili kayitlari yonetebilirsiniz.';
+        return 'İşletmenizin konumunu iletişim sayfasında gösterin.';
     }
 }
-

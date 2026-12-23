@@ -18,7 +18,6 @@ class ListUsers extends ListRecords
     }
     public function getSubheading(): ?string
     {
-        return 'Bu alanda ilgili kayitlari yonetebilirsiniz.';
+        return 'Bu siteyi yönetebilecek kişileri belirleyin. Her yönetici için ayrı bir hesap kullanın.';
     }
 }
-

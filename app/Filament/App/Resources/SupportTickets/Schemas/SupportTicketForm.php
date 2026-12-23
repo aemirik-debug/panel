@@ -16,7 +16,7 @@ class SupportTicketForm
         return $schema
             ->components([
                 Section::make('Destek Talebi')
-                    ->description('Sorununuzu detaylıca yazın. Yanıtlar bu kayıt üzerinden size iletilecektir.')
+                    ->description('Sayfa adresini, ne yapmak istediğinizi ve gördüğünüz sorunu yazın. Parola veya özel bilgi eklemeyin.')
                     ->schema([
                         Select::make('category')
                             ->label('Sorun Kategorisi')
@@ -26,7 +26,7 @@ class SupportTicketForm
                                 'services' => 'Hizmetler',
                                 'categories' => 'Kategoriler',
                                 'gallery' => 'Galeri',
-                                'slider' => 'Slider',
+                                'slider' => 'Görsel vitrin',
                                 'menu' => 'Menüler',
                                 'settings' => 'Ayarlar',
                                 'other' => 'Diğer',

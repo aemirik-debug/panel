@@ -18,7 +18,10 @@ class ListComments extends ListRecords
     }
     public function getSubheading(): ?string
     {
-        return 'Bu alanda ilgili kayitlari yonetebilirsiniz.';
+        if (\App\Support\MoonPikStudio::active()) {
+            return 'Referanslar bölümünün altına firma logosu ve kısa açıklama ekleyin. Proje sayfası için Referanslar menüsünü kullanın.';
+        }
+
+        return 'Müşteri görüşlerini ve onlara eşlik eden görselleri düzenleyin.';
     }
 }
-

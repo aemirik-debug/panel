@@ -31,26 +31,26 @@ class SlidersTable
                 TextColumn::make('slider_model')
                     ->label('Model')
                     ->formatStateUsing(fn (?string $state): string => match ($state) {
-                        'split_layout' => 'Model 2 - Split',
-                        default => 'Model 1 - Full',
+                        'split_layout' => 'Bölünmüş',
+                        default => 'Tam genişlik',
                     })
                     ->badge(),
                 
                 ToggleColumn::make('is_active')
-                    ->label('Aktif/Pasif'),
+                    ->label('Yayında'),
             ])
             ->filters([
                 //
             ])
-            // Menü tarafındaki "doğru" dediğin yapı tam olarak budur:
+
             ->actions([
                 EditAction::make(),
             ])
             ->bulkActions([
-        // Group'u (BulkActionGroup::make) tamamen siliyoruz!
-        // Doğrudan silme eylemini koyuyoruz:
+
+
         \Filament\Actions\DeleteBulkAction::make()
-            ->label('Delete selected'), // İstersen buraya istediğin yazıyı yazabilirsin
+            ->label('Seçilenleri sil'),
     ]);
     }
 }

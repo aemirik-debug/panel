@@ -1,5 +1,7 @@
 @import '../../../vendor/filament/filament/resources/css/theme.css';
 
+@import './workspace.css';
+
 @source '../../../app/Filament';
 @source '../../views/filament';
 

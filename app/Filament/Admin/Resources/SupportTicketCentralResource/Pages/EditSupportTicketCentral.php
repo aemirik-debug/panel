@@ -36,7 +36,7 @@ class EditSupportTicketCentral extends EditRecord
     public function form(Schema $schema): Schema
     {
         return $schema->components([
-            Grid::make(3)
+            Grid::make(['default' => 1, 'lg' => 3])
                 ->columnSpanFull()
                 ->schema([
                     Grid::make(1)
@@ -60,7 +60,7 @@ class EditSupportTicketCentral extends EditRecord
                                             'services'   => 'Hizmetler',
                                             'categories' => 'Kategoriler',
                                             'gallery'    => 'Galeri',
-                                            'slider'     => 'Slider',
+                                            'slider'     => 'Görsel vitrin',
                                             'menu'       => 'Menüler',
                                             'settings'   => 'Ayarlar',
                                             default      => 'Diğer',
@@ -74,7 +74,7 @@ class EditSupportTicketCentral extends EditRecord
                                         ->label('Ekran Görüntüsü')
                                         ->content(fn (SupportTicket $record) => $record->screenshot
                                             ? new \Illuminate\Support\HtmlString(
-                                                '<img src="' . asset('storage/' . $record->screenshot) . '" class="max-w-full rounded-xl border border-gray-200" style="max-height:320px" />'
+                                                '<img src="' . e(asset('storage/' . $record->screenshot)) . '" class="max-w-full rounded-xl border border-gray-200" style="max-height:320px" />'
                                             )
                                             : 'Eklenmemiş'
                                         )
@@ -110,8 +110,8 @@ class EditSupportTicketCentral extends EditRecord
                         ]),
 
                     Section::make('Yazışma Geçmişi')
-                        ->columnSpan(2)
-                        ->description('Bu alanda sadece yazışmalar listelenir.')
+                        ->columnSpan(['default' => 1, 'lg' => 2])
+                        ->description('En yeni mesaj en altta görünür.')
                         ->schema([
                             Placeholder::make('conversation_history')
                                 ->label(false)
@@ -174,7 +174,7 @@ class EditSupportTicketCentral extends EditRecord
 
             Notification::make()
                 ->title('Yanıt gönderildi')
-                ->body('Yanıt admin paneline bildirildi ve konuşma geçmişine eklendi.')
+                ->body('Yanıt müşteri paneline ve yazışma geçmişine eklendi.')
                 ->success()
                 ->send();
 

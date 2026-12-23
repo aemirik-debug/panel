@@ -18,7 +18,7 @@ class CustomPageForm
     {
         return $schema
             ->components([
-                Section::make('📄 Sayfa İçeriği')
+                Section::make('Sayfa İçeriği')
                     ->description('Bu alanda menülere bağlayabileceğiniz özel sayfa içerikleri oluşturabilirsiniz.')
                     ->schema([
                         TextInput::make('title')
@@ -26,8 +26,8 @@ class CustomPageForm
                             ->required()
                             ->maxLength(255)
                             ->live(onBlur: true)
-                            ->afterStateUpdated(function (Set $set, ?string $state): void {
-                                if (filled($state)) {
+                            ->afterStateUpdated(function (Set $set, ?string $state, string $operation): void {
+                                if ($operation === 'create' && filled($state)) {
                                     $set('slug', Str::slug($state));
                                     $set('meta_title', $state);
                                 }
@@ -35,11 +35,11 @@ class CustomPageForm
                             ->helperText('Örn: Kurumsal Kimlik, KVKK, Gizlilik Politikası'),
 
                         TextInput::make('slug')
-                            ->label('URL Uzantısı')
+                            ->label('Sayfa adresi')
                             ->required()
                             ->maxLength(255)
                             ->unique('pages', 'slug', ignoreRecord: true)
-                            ->helperText('Örn: kurumsal-kimlik. Sayfa linki: /kurumsal-kimlik'),
+                            ->helperText('Mevcut adresi değiştirirseniz eski bağlantılar çalışmayabilir.'),
 
                         Textarea::make('excerpt')
                             ->label('Kısa Özet')
@@ -64,7 +64,7 @@ class CustomPageForm
 
                         FileUpload::make('featured_image')
                             ->label('Kapak Görseli')
-                            ->helperText('🖼️ Görsel otomatik olarak 1200x675 boyutuna optimize edilecektir.')
+                            ->helperText('Görsel otomatik olarak 1200x675 boyutuna optimize edilecektir.')
                             ->image()
                             ->imageResizeMode('cover')
                             ->imageCropAspectRatio('16:9')
@@ -83,16 +83,16 @@ class CustomPageForm
                     ])
                     ->columns(2),
 
-                Section::make('🔎 SEO Bilgileri')
+                Section::make('Arama sonuçları')->collapsed()
                     ->description('Arama motorlarında görünen başlık ve açıklamayı yönetin.')
                     ->schema([
                         TextInput::make('meta_title')
-                            ->label('Meta Title')
+                            ->label('Arama başlığı')
                             ->maxLength(60)
                             ->helperText('Önerilen uzunluk: 30-60 karakter.'),
 
                         Textarea::make('meta_description')
-                            ->label('Meta Description')
+                            ->label('Arama açıklaması')
                             ->rows(3)
                             ->maxLength(160)
                             ->helperText('Önerilen uzunluk: 120-160 karakter.'),

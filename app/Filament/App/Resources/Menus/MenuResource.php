@@ -27,7 +27,7 @@ class MenuResource extends Resource
 
     public static function getNavigationLabel(): string
     {
-        return 'Menü Ayarları';
+        return 'Menüler';
     }
 
     public static function getNavigationGroup(): ?string

@@ -24,11 +24,22 @@ use Filament\Tables\Table;
 
 class AnnouncementResource extends Resource
 {
-    use HasPackageModule;
+    use HasPackageModule {
+        shouldRegisterNavigation as private packageIncludesAnnouncements;
+    }
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return static::packageIncludesAnnouncements()
+            && \Illuminate\Support\Facades\Schema::connection('tenant')->hasTable('announcements');
+    }
 
     protected static ?string $packageModule = 'announcements';
 
     protected static ?string $model = Announcement::class;
+
+    protected static ?string $modelLabel = 'Duyuru';
+    protected static ?string $pluralModelLabel = 'Duyurular';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-megaphone';
 
@@ -46,7 +57,7 @@ class AnnouncementResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'İletişim ve Destek';
+        return 'İçerik';
     }
 
     public static function form(Schema $schema): Schema
@@ -201,20 +212,20 @@ class AnnouncementResource extends Resource
                         }
 
                         if ($record->starts_at && $record->starts_at->isFuture()) {
-                            return 'Yaklasiyor';
+                            return 'Yaklaşıyor';
                         }
 
                         if ($record->ends_at && $record->ends_at->lt($now)) {
-                            return 'Suresi Doldu';
+                            return 'Süresi doldu';
                         }
 
-                        return 'Yayinda';
+                        return 'Yayında';
                     })
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'Pasif' => 'gray',
-                        'Yaklasiyor' => 'warning',
-                        'Suresi Doldu' => 'danger',
+                        'Yaklaşıyor' => 'warning',
+                        'Süresi doldu' => 'danger',
                         default => 'success',
                     }),
 

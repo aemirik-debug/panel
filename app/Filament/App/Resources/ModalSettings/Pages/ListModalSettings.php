@@ -18,7 +18,6 @@ class ListModalSettings extends ListRecords
     }
     public function getSubheading(): ?string
     {
-        return 'Bu alanda ilgili kayitlari yonetebilirsiniz.';
+        return 'Ziyaretçiye gösterilecek açılır pencereyi düzenleyin.';
     }
 }
-

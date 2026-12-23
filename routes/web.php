@@ -246,6 +246,13 @@ Route::post('/iletisim', function () {
 
 // 6. PROJELER
 Route::get('/projeler', function () {
+    if (\App\Support\MoonPikStudio::active()) {
+        return view('studio.projects', [
+            'projects' => \App\Support\MoonPikStudio::projects(),
+            'settings' => \App\Models\Setting::first(),
+        ]);
+    }
+
     $theme = SiteTheme::resolve(tenant()?->theme);
     
     $portfolios = \App\Models\Portfolio::where('is_active', true)

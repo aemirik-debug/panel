@@ -11,23 +11,13 @@ class ListSettings extends ListRecords
 {
     protected static string $resource = SettingResource::class;
 
-    protected function getHeaderActions(): array
+    public function mount(): void
     {
-        return [];
-    }
-	public function mount(): void
-{
-    $setting = Setting::first();
+        parent::mount();
 
-    if ($setting) {
-        $this->redirect(static::getResource()::getUrl('edit', ['record' => $setting]));
-    } else {
-        $this->redirect(static::getResource()::getUrl('create'));
+        $setting = Setting::first();
+        $this->redirect($setting
+            ? SettingResource::getUrl('edit', ['record' => $setting])
+            : SettingResource::getUrl('create'));
     }
 }
-    public function getSubheading(): ?string
-    {
-        return 'Bu alanda ilgili kayitlari yonetebilirsiniz.';
-    }
-}
-

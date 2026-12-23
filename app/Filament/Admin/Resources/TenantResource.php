@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\Pages\CreateTenant;
 use App\Filament\Admin\Resources\Pages\EditTenant;
 use App\Filament\Admin\Resources\Pages\ListTenants;
 use App\Models\Tenant;
+use App\Support\MoonPikStudio;
 use App\Support\SiteTheme;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Tabs;
@@ -36,13 +37,13 @@ class TenantResource extends Resource
 {
     protected static ?string $model = Tenant::class;
 
-    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-globe-alt';
 
     protected static ?string $recordTitleAttribute = 'id';
 
-    protected static ?string $navigationLabel = 'Müşteriler';
+    protected static ?string $navigationLabel = 'Müşteri siteleri';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Müşteri Siteleri';
+    protected static string|UnitEnum|null $navigationGroup = 'Siteler';
 
     protected static ?string $modelLabel = 'Müşteri Sitesi';
 
@@ -56,13 +57,13 @@ class TenantResource extends Resource
                     ->tabs([
                     Tab::make('Müşteri')
                         ->schema([
-                            Section::make('Müşteri Kimlik Bilgileri')
+                            Section::make('Site kimliği')
                                 ->schema([
                                     TextInput::make('id')
                                         ->label('Müşteri kodu')
                                         ->disabled(fn ($record) => $record !== null) // Düzenlerken ID değişmesin
-                                        ->placeholder('musteri1')
-                                        ->helperText('Küçük harf, rakam ve kısa çizgi kullanın. Örnek: ornek-firma')
+                                        ->placeholder('ornek-firma')
+                                        ->helperText('Küçük harf, rakam ve kısa çizgi kullanın. Bu kod kayıttan sonra değiştirilemez.')
                                         ->required()
                                         ->maxLength(60)
                                         ->regex('/\A[a-z0-9][a-z0-9-]*\z/')
@@ -75,19 +76,19 @@ class TenantResource extends Resource
                     Tab::make('Paket ve Görünüm')
                         ->schema([
                             Section::make('Paket ve modüller')
-                                ->description('Müşterinize sunmak istediğiniz paketi seçin. Modüller otomatik aktif olacaktır.')
+                                ->description('Paket seçiminiz müşterinin panelde göreceği araçları belirler.')
                                 ->schema([
                                     Radio::make('package')
                                         ->label('Paket Türü')
                                         ->options([
-                                            'baslangic' => '🟢 BAŞLANGIÇ PAKETİ - Temel yönetim modülleri',
-                                            'kurumsal' => '🟡 KURUMSAL PAKETİ - Başlangıç + Referans, Proje, Blog, Duyuru, Etkinlik',
-                                            'pro' => '🔴 PRO PAKETİ - En üst paket (Kurumsal + Ürünler, Ürün Kategorileri)',
+                                            'baslangic' => 'Başlangıç',
+                                            'kurumsal' => 'Kurumsal',
+                                            'pro' => 'Pro',
                                         ])
                                         ->descriptions([
-                                            'baslangic' => '✓ Menü ✓ Sayfalar ✓ Hizmetler ✓ Slider ✓ Galeri ✓ Form Kayıtları ✓ Harita ✓ Sosyal Medya ✓ Site Ayarları ✓ Yöneticiler',
-                                            'kurumsal' => '✓ Başlangıç + ✓ Referanslar ✓ Projeler ✓ Blog ✓ Duyuru ✓ Etkinlik Takvimi',
-                                            'pro' => '✓ Kurumsal + ✓ Ürünler ✓ Ürün Kategorileri',
+                                            'baslangic' => 'Sayfalar, hizmetler, görseller, iletişim ve temel site yönetimi.',
+                                            'kurumsal' => 'Başlangıç paketine ek olarak referanslar, projeler, blog, duyurular ve etkinlikler.',
+                                            'pro' => 'Kurumsal pakete ek olarak ürün kataloğu ve kategoriler.',
                                         ])
                                         ->default('baslangic')
                                         ->required()
@@ -99,29 +100,29 @@ class TenantResource extends Resource
                                         }),
 
                                     Placeholder::make('module_info')
-                                        ->label('Aktif Olacak Modüller')
+                                        ->label('Pakete dahil modüller')
                                         ->content(function (Get $get) {
                                             $package = $get('package') ?? 'baslangic';
                                             $modules = Tenant::getPackageModules($package);
 
                                             $moduleLabels = [
-                                                'announcements' => '📣 Duyurular',
-                                                'services' => '🛠️ Hizmetler',
-                                                'contacts' => '📨 İletişim Formları',
-                                                'galleries' => '🖼️ Galeriler',
-                                                'sliders' => '🎬 Slider',
-                                                'social_media' => '🌐 Sosyal Medya',
-                                                'settings' => '⚙️ Site Ayarları',
-                                                'menus' => '🧭 Menü Yönetimi',
-                                                'posts' => '📝 Blog/İçerik',
-                                                'categories' => '📂 Ürün Kategorileri',
-                                                'comments' => '💬 Referanslar',
-                                                'events' => '📅 Etkinlikler',
-                                                'maps' => '🗺️ Haritalar',
-                                                'products' => '🛍️ Ürünler',
-                                                'users' => '👥 Kullanıcı Yönetimi',
-                                                'pages' => '📄 Sayfalar',
-                                                'portfolios' => '🗂️ Projeler',
+                                                'announcements' => 'Duyurular',
+                                                'services' => 'Hizmetler',
+                                                'contacts' => 'İletişim Formları',
+                                                'galleries' => 'Galeriler',
+                                                'sliders' => 'Görsel vitrin',
+                                                'social_media' => 'Sosyal Medya',
+                                                'settings' => 'Site Ayarları',
+                                                'menus' => 'Menü Yönetimi',
+                                                'posts' => 'Blog/İçerik',
+                                                'categories' => 'Ürün Kategorileri',
+                                                'comments' => 'Referanslar',
+                                                'events' => 'Etkinlikler',
+                                                'maps' => 'Haritalar',
+                                                'products' => 'Ürünler',
+                                                'users' => 'Kullanıcı Yönetimi',
+                                                'pages' => 'Sayfalar',
+                                                'portfolios' => 'Projeler',
                                             ];
 
                                             $list = collect($modules)
@@ -140,7 +141,10 @@ class TenantResource extends Resource
                                 ->schema([
                                     Select::make('theme')
                                         ->label('Web Sitesi Teması')
-                                        ->options(fn (?Tenant $record) => SiteTheme::options($record?->theme))
+                                        ->options(fn (?Tenant $record) => $record && MoonPikStudio::active($record)
+                                            ? [$record->theme => 'MoonPik Teknoloji']
+                                            : SiteTheme::options($record?->theme))
+                                        ->disabled(fn (?Tenant $record) => $record && MoonPikStudio::active($record))
                                         ->default(SiteTheme::CORPORATE)
                                         ->required(),
 
@@ -196,8 +200,8 @@ class TenantResource extends Resource
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'baslangic' => 'success',
-                        'kurumsal' => 'warning',
-                        'pro', 'profesyonel' => 'danger',
+                        'kurumsal' => 'info',
+                        'pro', 'profesyonel' => 'primary',
                         default => 'gray',
                     })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
@@ -209,12 +213,14 @@ class TenantResource extends Resource
                 
                 TextColumn::make('domains.domain')
                     ->label('Alan adı')
+                    ->searchable()
+                    ->placeholder('Tanımlanmadı')
                     ->badge()
                     ->color('info'),
 
                 TextColumn::make('theme')
                     ->label('Tema')
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                    ->formatStateUsing(fn (string $state, Tenant $record): string => MoonPikStudio::active($record) ? 'MoonPik Teknoloji' : match ($state) {
                         SiteTheme::CORPORATE => 'Modern Kurumsal',
                         SiteTheme::CLASSIC => 'Klasik Kurumsal',
                         default => 'Mevcut tema',
@@ -222,13 +228,28 @@ class TenantResource extends Resource
                     ->toggleable(),
 
                 TextColumn::make('created_at')
-                    ->label('Kayıt Tarihi')
+                    ->label('Kayıt tarihi')->toggleable(isToggledHiddenByDefault: true)
                     ->dateTime('d/m/Y H:i')
-                    ->sortable()
-                    ->toggleable(),
+                    ->sortable(),
             ])
+            ->defaultSort('created_at', 'desc')
+            ->searchPlaceholder('Müşteri kodu veya alan adı')
             ->filters([
-                //
+                \Filament\Tables\Filters\SelectFilter::make('package')->label('Paket')
+                    ->options(['baslangic' => 'Başlangıç', 'kurumsal' => 'Kurumsal', 'pro' => 'Pro', 'profesyonel' => 'Pro (eski)']),
+                \Filament\Tables\Filters\SelectFilter::make('theme')->label('Tema')->options(['moonpik' => 'MoonPik Teknoloji'] + SiteTheme::options())
+                    ->query(function (Builder $query, array $data): Builder {
+                        $theme = $data['value'] ?? null;
+                        if (blank($theme)) {
+                            return $query;
+                        }
+                        $studio = fn (Builder $domains) => $domains->where('domain', 'moonpik.com');
+
+                        return $theme === 'moonpik' ? $query->whereHas('domains', $studio)
+                            : $query->whereDoesntHave('domains', $studio)->where('theme', $theme);
+                    }),
+                \Filament\Tables\Filters\Filter::make('domain_missing')->label('Alan adı eksik')
+                    ->query(fn (Builder $query) => $query->doesntHave('domains')),
             ])
             ->actions([
                 Action::make('website')
@@ -243,7 +264,7 @@ class TenantResource extends Resource
                         ->url(fn (Tenant $record) => self::websiteUrl($record, '/yonetim'), shouldOpenInNewTab: true)
                         ->visible(fn (Tenant $record) => self::websiteUrl($record) !== null),
                     EditAction::make(),
-                    DeleteAction::make(),
+                    DeleteAction::make()->requiresConfirmation()->modalDescription('Siteyi silmek kayıtlı içerikleri de etkileyebilir. Devam etmeden önce yedeğinizi kontrol edin.'),
                 ]),
             ]);
     }

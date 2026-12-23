@@ -26,6 +26,9 @@ class SocialMediaResource extends Resource
 
     protected static ?string $model = SocialMedia::class;
 
+    protected static ?string $modelLabel = 'Sosyal medya';
+    protected static ?string $pluralModelLabel = 'Sosyal medya';
+
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedShare;
 
     public static function getNavigationLabel(): string
@@ -35,7 +38,7 @@ class SocialMediaResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'İletişim ve Destek';
+        return 'Ayarlar';
     }
 
     protected static ?int $navigationSort = 130;

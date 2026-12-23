@@ -17,18 +17,18 @@ class SliderForm
     {
         return $schema
             ->components([
-                Section::make('Slider Modeli Seçimi')
-                    ->description('Sitenizde kullanmak istediğiniz slider türünü seçin.')
+                Section::make('Vitrin düzeni')
+                    ->description('Görsellerin ana sayfada nasıl yerleşeceğini seçin.')
                     ->schema([
                         Radio::make('slider_model')
-                            ->label('Hangi slider modelini kullanmak istersiniz?')
+                            ->label('Görünüm')
                             ->options([
-                                'full_width' => '1. Slide Modeli (Tam Genişlik)',
-                                'split_layout' => '2. Slide Modeli (Bölünmüş Yapı)',
+                                'full_width' => 'Tam genişlik',
+                                'split_layout' => 'Bölünmüş',
                             ])
                             ->descriptions([
-                                'full_width' => 'Tam genişlikte tek büyük slider. Başlık, alt metin ve buton alanları ile kullanılır.',
-                                'split_layout' => 'Solda büyük kayar slider, sağda iki sabit görsel ve açıklama alanları ile kullanılır.',
+                                'full_width' => 'Tam genişlikte büyük görseller. Başlık, alt metin ve buton alanları ile kullanılır.',
+                                'split_layout' => 'Solda büyük kayan görsel, sağda iki sabit görsel ve açıklama alanları ile kullanılır.',
                             ])
                             ->columns(2)
                             ->live()
@@ -39,16 +39,16 @@ class SliderForm
                 // ==========================================
                 // MODEL 1: TAM GENISLIK SLIDER
                 // ==========================================
-                Section::make('📸 Slider Görselleri ve İçerikleri')
-                    ->description('Tam genişlik slider için görsellerinizi ve içeriklerinizi ekleyin. + butonuna basarak yeni slide ekleyebilirsiniz.')
+                Section::make('Vitrin görselleri ve metinleri')
+                    ->description('Tam genişlik vitrin için görsellerinizi ve içeriklerinizi ekleyin. + butonuna basarak yeni görsel ekleyebilirsiniz.')
                     ->visible(fn (Get $get) => $get('slider_model') === 'full_width')
                     ->schema([
                         Repeater::make('slides')
                             ->label('')
                             ->schema([
                                 FileUpload::make('image')
-                                    ->label('📷 Slide Görseli')
-                                    ->helperText('🖼️ Görsel otomatik olarak 1920x900 boyutuna optimize edilecektir.')
+                                    ->label('Vitrin görseli')
+                                    ->helperText('Görsel otomatik olarak 1920x900 boyutuna optimize edilecektir.')
                                     ->image()
                                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                                     ->maxSize(5120)
@@ -98,16 +98,16 @@ class SliderForm
                 // ==========================================
                 // MODEL 2: SPLIT LAYOUT (Sol Kayar + Sag Sabit)
                 // ==========================================
-                Section::make('🎬 Sol Taraf - Kayar Slider Görselleri')
-                    ->description('Solda görünecek kayar slider görsellerinizi ekleyin. + butonuna basarak yeni slide ekleyebilirsiniz.')
+                Section::make('Soldaki kayan görseller')
+                    ->description('Solda görünecek kayan görsel görsellerinizi ekleyin. + butonuna basarak yeni görsel ekleyebilirsiniz.')
                     ->visible(fn (Get $get) => $get('slider_model') === 'split_layout')
                     ->schema([
                         Repeater::make('slides')
                             ->label('')
                             ->schema([
                                 FileUpload::make('image')
-                                    ->label('📷 Sol Büyük Görsel')
-                                    ->helperText('🖼️ Görsel otomatik olarak 1920x900 boyutuna optimize edilecektir.')
+                                    ->label('Sol Büyük Görsel')
+                                    ->helperText('Görsel otomatik olarak 1920x900 boyutuna optimize edilecektir.')
                                     ->image()
                                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                                     ->maxSize(5120)
@@ -145,13 +145,13 @@ class SliderForm
                     ->columnSpanFull()
                     ->collapsible(),
 
-                Section::make('🖼️ Sağ Taraf - Sabit Görseller')
+                Section::make('Sağ Taraf - Sabit Görseller')
                     ->description('Sağ tarafta sabit olarak görünecek üst ve alt görselleri yükleyin.')
                     ->visible(fn (Get $get) => $get('slider_model') === 'split_layout')
                     ->schema([
                         FileUpload::make('right_top_image')
-                            ->label('📷 Sağ Üst Sabit Görsel')
-                            ->helperText('🖼️ Görsel otomatik olarak 900x450 boyutuna optimize edilecektir.')
+                            ->label('Sağ Üst Sabit Görsel')
+                            ->helperText('Görsel otomatik olarak 900x450 boyutuna optimize edilecektir.')
                             ->image()
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->maxSize(5120)
@@ -171,8 +171,8 @@ class SliderForm
                             ->columnSpanFull(),
 
                         FileUpload::make('right_bottom_image')
-                            ->label('📷 Sağ Alt Sabit Görsel')
-                            ->helperText('🖼️ Görsel otomatik olarak 900x450 boyutuna optimize edilecektir.')
+                            ->label('Sağ Alt Sabit Görsel')
+                            ->helperText('Görsel otomatik olarak 900x450 boyutuna optimize edilecektir.')
                             ->image()
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->maxSize(5120)
@@ -194,11 +194,11 @@ class SliderForm
                     ->columnSpanFull()
                     ->collapsible(),
 
-                Section::make('⚙️ Yayın Ayarları')
-                    ->description('Slider\'ınızı aktif veya pasif duruma getirebilirsiniz.')
+                Section::make('Yayın Ayarları')
+                    ->description('Vitrini yayından kaldırdığınızda görselleriniz korunur.')
                     ->schema([
                         Toggle::make('is_active')
-                            ->label('Slider Aktif mi?')
+                            ->label('Vitrin yayında')
                             ->helperText('Aktif edilirse anasayfada görünür.')
                             ->default(true),
                     ])

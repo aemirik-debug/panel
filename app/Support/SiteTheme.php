@@ -13,7 +13,7 @@ class SiteTheme
 
     public static function resolve(?string $theme): string
     {
-        return $theme === self::CORPORATE ? self::CORPORATE : self::CLASSIC;
+        return ($theme === self::CORPORATE || MoonPikStudio::active()) ? self::CORPORATE : self::CLASSIC;
     }
 
     public static function options(?string $current = null): array

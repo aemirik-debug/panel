@@ -10,12 +10,12 @@ class Setting extends Model
     use TenantConnection;
 
     public const HOME_SECTION_DEFINITIONS = [
-        'split_slider' => 'Bolunmus Slider',
+        'split_slider' => 'Görsel vitrin',
         'services' => 'Hizmetler',
-        'cta' => 'Harekete Gec',
+        'cta' => 'İletişim çağrısı',
         'references' => 'Referanslar',
-        'gallery' => 'Foto Galeri Akisi',
-        'posts' => 'Son Yazilar',
+        'gallery' => 'Fotoğraf galerisi',
+        'posts' => 'Son yazılar',
     ];
 
     // Formdan gelecek tüm alanları buraya yazıyoruz

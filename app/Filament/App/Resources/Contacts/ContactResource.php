@@ -12,7 +12,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Filament\Tables\Columns\TextColumn;
 
-// İŞTE ÇÖZÜM BURADA: "Tables" klasörünü aradan çıkardık, senin sisteminin tanıdığı yolları yazdık
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -26,11 +25,14 @@ class ContactResource extends Resource
     protected static ?string $packageModule = 'contacts';
     protected static ?string $model = Contact::class;
 
+    protected static ?string $modelLabel = 'Ziyaretçi mesajı';
+    protected static ?string $pluralModelLabel = 'Ziyaretçi mesajları';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedEnvelope;
 
     public static function getNavigationLabel(): string
     {
-        return 'Form Kayıtları';
+        return 'Ziyaretçi mesajları';
     }
 
     public static function getNavigationGroup(): ?string
@@ -42,7 +44,7 @@ class ContactResource extends Resource
 
     public static function getPluralLabel(): string
     {
-        return 'Form Kayıtları';
+        return 'Ziyaretçi mesajları';
     }
 
     public static function form(Schema $schema): Schema
@@ -53,7 +55,7 @@ class ContactResource extends Resource
                 ->disabled(),
 
             TextInput::make('email')
-                ->label('Email')
+                ->label('E-posta')
                 ->email()
                 ->disabled(),
 
@@ -71,7 +73,7 @@ class ContactResource extends Resource
                 ->rows(6),
 
             Textarea::make('note')
-                ->label('Not')
+                ->label('Ekip notu')
                 ->rows(3),
         ]);
     }
@@ -91,16 +93,22 @@ class ContactResource extends Resource
                 TextColumn::make('new_badge')
                     ->label('Durum')
                     ->badge()
-                    ->color('danger')
-                    ->state(fn (Contact $record): string => $record->is_read ? '' : 'Yeni'),
+                    ->color(fn (Contact $record) => $record->is_read ? 'gray' : 'info')
+                    ->state(fn (Contact $record): string => $record->is_read ? 'Okundu' : 'Yeni'),
+
+                TextColumn::make('created_at')->label('Geldiği tarih')->dateTime('d.m.Y H:i')->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
-            ->defaultPaginationPageOption(50)
+            ->filters([
+                \Filament\Tables\Filters\Filter::make('unread')->label('Sadece okunmamış mesajlar')
+                    ->query(fn ($query) => $query->where('is_read', false)),
+            ])
+            ->defaultPaginationPageOption(25)
             ->actions([
                 EditAction::make()
-                    ->label('Detay')
+                    ->label('Mesajı aç')
                     ->button()
-                    ->icon('heroicon-o-pencil')
+                    ->icon('heroicon-o-envelope-open')
                     ->modalHeading(fn ($record) => "İletişim Formu - {$record->name}")
                     ->fillForm(function (Contact $record): array {
                         if (! $record->is_read) {
@@ -115,7 +123,7 @@ class ContactResource extends Resource
                             ->disabled(),
 
                         TextInput::make('email')
-                            ->label('Email')
+                            ->label('E-posta')
                             ->email()
                             ->disabled(),
 
@@ -133,7 +141,7 @@ class ContactResource extends Resource
                             ->rows(6),
 
                         Textarea::make('note')
-                            ->label('Not')
+                            ->label('Ekip notu')
                             ->rows(3),
                     ]),
 
