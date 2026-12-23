@@ -8,6 +8,7 @@ if (stage) {
     const viewport = stage.querySelector('.studio-stage-viewport')
     const photo = stage.querySelector('.studio-stage-photo img')
     const nav = stage.querySelector('nav')
+    const arrows = stage.querySelector('.studio-stage-arrows')
     const links = [...nav.querySelectorAll('[data-scene]')]
     const kind = stage.querySelector('.studio-stage-kind')
     const title = stage.querySelector('h2')
@@ -16,6 +17,8 @@ if (stage) {
     const field = stage.querySelector('fieldset')
     const choices = stage.querySelector('.studio-stage-choices')
     const selections = new Map()
+    const transitions = [stage.querySelector('.studio-stage-heading'), field, detail]
+    let animations = []
     let index = 0
     let scene
     let ticking = false
@@ -33,16 +36,16 @@ if (stage) {
         }
     }
 
-    function selectChoice(position) {
+    function selectChoice(position, direction = 1) {
         const link = links[index]
         const { scene: slug, accent } = link.dataset
         selections.set(slug, position)
         Array.from(choices.children).forEach((choice, i) => choice.setAttribute('aria-pressed', String(i === position)))
         result.textContent = describe(slug, choices.children[position].textContent, position)
-        scene?.select(slug, accent, position)
+        scene?.select(slug, accent, position, direction)
     }
 
-    function selectProject(position) {
+    function selectProject(position, direction = Math.sign(position - index)) {
         index = position
         const link = links[index]
         const { scene: slug, accent, image, prompt } = link.dataset
@@ -54,7 +57,7 @@ if (stage) {
             else item.removeAttribute('aria-current')
         })
         kind.textContent = link.dataset.kind
-        title.textContent = link.querySelector('span').textContent
+        title.textContent = link.querySelector('.studio-project-name').textContent
         detail.href = link.href
         field.querySelector('legend').textContent = prompt
         choices.replaceChildren(...JSON.parse(link.dataset.choices).map((label, i) => {
@@ -64,7 +67,15 @@ if (stage) {
             button.addEventListener('click', () => selectChoice(i))
             return button
         }))
-        selectChoice(selections.get(slug) ?? 0)
+        selectChoice(selections.get(slug) ?? 0, direction)
+        animations.forEach(animation => animation.cancel())
+        if (direction && !motion.matches) {
+            animations = transitions.map((element, i) => element.animate(
+                [{ opacity: .24, transform: `translateX(${direction * 16}px) translateY(7px)` },
+                    { opacity: 1, transform: 'translate(0)' }],
+                { duration: 430 + 60 * i, easing: 'cubic-bezier(.16, 1, .3, 1)' },
+            ))
+        }
     }
 
     function updateScroll() {
@@ -77,6 +88,15 @@ if (stage) {
     const firstPhoto = photo?.getAttribute('src')
     field.hidden = false
     selectProject(0)
+    if (arrows) {
+        arrows.hidden = false
+        for (const button of arrows.querySelectorAll('button')) {
+            button.addEventListener('click', () => {
+                const direction = Number(button.dataset.slide)
+                selectProject((index + direction + links.length) % links.length, direction)
+            })
+        }
+    }
     links.forEach((link, i) => link.addEventListener('click', event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
         event.preventDefault()
@@ -93,10 +113,17 @@ if (stage) {
     viewport.addEventListener('pointermove', event => {
         if (!scene || motion.matches || !finePointer.matches || event.pointerType !== 'mouse') return
         const bounds = viewport.getBoundingClientRect()
-        scene.move((event.clientX - bounds.left) / bounds.width * 2 - 1,
-            (event.clientY - bounds.top) / bounds.height * 2 - 1)
+        const x = (event.clientX - bounds.left) / bounds.width
+        const y = (event.clientY - bounds.top) / bounds.height
+        stage.style.setProperty('--spot-x', `${52 + x * 30}%`)
+        stage.style.setProperty('--spot-y', `${28 + y * 34}%`)
+        scene.move(x * 2 - 1, y * 2 - 1)
     }, { passive: true })
-    viewport.addEventListener('pointerleave', () => scene?.move(0, 0), { passive: true })
+    viewport.addEventListener('pointerleave', () => {
+        stage.style.removeProperty('--spot-x')
+        stage.style.removeProperty('--spot-y')
+        scene?.move(0, 0)
+    }, { passive: true })
     window.addEventListener('scroll', () => {
         if (!scene || ticking) return
         ticking = true

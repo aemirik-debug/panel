@@ -254,6 +254,10 @@ export function createProjectScene(canvas, { reducedMotion, onReady }) {
     const fill = new PointLight('#9d79ff', 55, 13)
     fill.position.set(3, .5, 1.8)
     scene.add(fill)
+    const rim = new PointLight('#c0a5ff', 24, 10)
+    rim.position.set(-1.8, 1.25, -2.1)
+    scene.add(rim)
+    const accentColor = new Color('#c0a5ff')
     const base = new Group()
     base.position.set(0, -1.73, -.1)
     scene.add(base)
@@ -268,6 +272,7 @@ export function createProjectScene(canvas, { reducedMotion, onReady }) {
     let cameraDistance = 7.7
     let active
     let leaving
+    let change
     let frame = 0
     let portrait = false
     let visible = true
@@ -295,7 +300,7 @@ export function createProjectScene(canvas, { reducedMotion, onReady }) {
         request()
     }
 
-    function render() {
+    function render(time) {
         frame = 0
         if (!active || !width || !height || !visible || !contextAvailable) return
         const blend = reducedMotion.matches ? 1 : .12
@@ -308,37 +313,52 @@ export function createProjectScene(canvas, { reducedMotion, onReady }) {
         const mouseX = reducedMotion.matches ? 0 : pointerX
         const mouseY = reducedMotion.matches ? 0 : pointerY
         const progress = reducedMotion.matches ? 0 : scroll
-        ease(camera.position, 'x', mouseX * .58 + progress * 1.24)
-        ease(camera.position, 'y', 1.1 - mouseY * .41 + progress * .72)
-        ease(camera.position, 'z', cameraDistance + progress * .63)
+        let sweep = 0
+        if (change) {
+            const elapsed = Math.max(0, time - change.started)
+            const t = reducedMotion.matches ? 1 : Math.min(1, elapsed / 690)
+            const enter = 1 - (1 - t) ** 3
+            const exit = t * (2 - t)
+            sweep = Math.sin(t * Math.PI) * change.direction
+            active.position.set(change.direction * 2.35 * (1 - enter), -.12 * (1 - enter), -3.8 * (1 - enter))
+            active.rotation.y = change.direction * .94 * (1 - enter)
+            if (leaving) {
+                leaving.position.x = MathUtils.lerp(change.fromX, -change.direction * 3.8, exit)
+                leaving.position.z = MathUtils.lerp(change.fromZ, -5.3, exit)
+                leaving.rotation.y = MathUtils.lerp(change.fromAngle, -change.direction * 1.13, exit)
+            }
+            if (t === 1) {
+                if (leaving) leaving.visible = false
+                leaving = undefined
+                change = undefined
+            } else {
+                moving = true
+            }
+        }
+
+        ease(camera.position, 'x', mouseX * .58 + progress * 1.24 + sweep * .8)
+        ease(camera.position, 'y', 1.1 - mouseY * .41 + progress * .72 + Math.abs(sweep) * .32)
+        ease(camera.position, 'z', cameraDistance + progress * .63 + Math.abs(sweep) * .4)
         camera.lookAt(0, portrait ? .02 : .08, 0)
         ease(pivot.rotation, 'y', mouseX * .16 - progress * .22)
-        ease(wall.rotation, 'y', mouseX * -.21 + progress * .32)
+        ease(wall.rotation, 'y', mouseX * -.21 + progress * .32 - sweep * .24)
         ease(base.rotation, 'y', -progress * .24)
-        ease(active.rotation, 'y', 0)
-        ease(active.position, 'x', 0)
-        ease(active.position, 'z', 0)
+        ease(rim, 'intensity', 24 + Math.abs(sweep) * 38)
+        fill.color.lerp(accentColor, blend)
+        lightRing.color.lerp(accentColor, blend)
+        rim.color.copy(lightRing.color)
+        if (Math.abs(lightRing.color.r - accentColor.r) + Math.abs(lightRing.color.g - accentColor.g)
+            + Math.abs(lightRing.color.b - accentColor.b) > .003) moving = true
         active.children.forEach(child => {
             if (child.userData.lift !== undefined) ease(child.position, 'y', child.userData.lift)
         })
-        if (leaving) {
-            ease(leaving.position, 'x', -2.8)
-            ease(leaving.position, 'z', -4.1)
-            ease(leaving.rotation, 'y', -.78)
-            if (leaving.position.z < -3.6) {
-                leaving.visible = false
-                leaving = undefined
-            }
-        }
         renderer.render(scene, camera)
         onReady()
         if (moving) request()
     }
 
-    function select(slug, accent, choice) {
-        const color = new Color(accent)
-        fill.color.copy(color)
-        lightRing.color.copy(color)
+    function select(slug, accent, choice, direction = 1) {
+        accentColor.set(accent)
         let model = models.get(slug)
         if (!model) {
             const group = new Group()
@@ -351,8 +371,15 @@ export function createProjectScene(canvas, { reducedMotion, onReady }) {
             if (leaving) leaving.visible = false
             leaving = reducedMotion.matches ? undefined : active
             if (!leaving && active) active.visible = false
-            model.group.position.set(active && !reducedMotion.matches ? 3.1 : 0, 0, active && !reducedMotion.matches ? -3.7 : 0)
-            model.group.rotation.y = active && !reducedMotion.matches ? .88 : 0
+            change = leaving ? {
+                started: performance.now(),
+                direction,
+                fromX: leaving.position.x,
+                fromZ: leaving.position.z,
+                fromAngle: leaving.rotation.y,
+            } : undefined
+            model.group.position.set(0, 0, 0)
+            model.group.rotation.y = 0
             active = model.group
             active.visible = true
         }
