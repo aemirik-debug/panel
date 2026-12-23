@@ -16,6 +16,8 @@ chown www-data:www-data "$DB_DATABASE"
 chmod 0640 "$DB_DATABASE"
 
 cd /var/www/html
+# Compiled views live on the persistent volume and can outlast a release.
+runuser -u www-data -- php artisan view:clear
 runuser -u www-data -- php artisan migrate --force
 runuser -u www-data -- php artisan tenants:migrate --force
 runuser -u www-data -- php artisan storage:link --force
