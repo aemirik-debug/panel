@@ -97,6 +97,8 @@ class SectorSaasTest extends TestCase
         $studio = $this->site('kurumsal');
         $studio->domains()->create(['domain' => 'moonpik.com']);
         $root = 'http://moonpik.com/ornek-siteler';
+        $this->get('http://moonpik.com/sektorler')->assertOk()
+            ->assertSee('id="mobile-ornek-siteler"', false)->assertSee('data-mp-anchor="ornek-siteler"', false);
         foreach (SectorPortfolio::PROFILES as $key => $preset) {
             $module = $preset['modules'][0];
             $path = SectorCatalog::MODULES[$module]['path'];

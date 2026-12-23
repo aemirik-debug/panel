@@ -1,4 +1,6 @@
-<section class="mx-auto max-w-7xl px-page-margin py-section-sm" id="ornek-siteler" aria-label="Kurulabilir sektör siteleri">
+<section class="mx-auto max-w-7xl px-page-margin py-section-sm"
+    id="{{ $device === 'mobile' ? 'mobile-ornek-siteler' : 'ornek-siteler' }}"
+    data-mp-anchor="ornek-siteler" aria-label="Kurulabilir sektör siteleri">
     <div class="mb-gutter-lg max-w-2xl">
         <h2 class="font-headline text-headline-md text-light-on-surface">Hazır sektör siteleri</h2>
         <p class="mt-2 font-body text-body-md text-light-on-surface-variant">Çalışan örnekleri açın. Menüleri, filtreleri ve sektör modüllerini inceleyin, tasarım dilleri arasında geçiş yapın.</p>
