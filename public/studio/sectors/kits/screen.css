@@ -47,6 +47,18 @@
     overflow-wrap: anywhere;
   }
 }
+@media (max-width: 520px) {
+  [data-sector-theme="lumina-klinik"] [data-kit-screen="index"] footer .grid-cols-12,
+  [data-sector-theme="teknoform-sanayi"] [data-kit-screen="about"] main .grid-cols-12 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  [data-sector-theme="lumina-klinik"] [data-kit-screen="index"] footer .grid-cols-12 > *,
+  [data-sector-theme="teknoform-sanayi"] [data-kit-screen="about"] main .grid-cols-12 > * {
+    grid-column: auto;
+    min-width: 0;
+  }
+}
 .kit-preview {
   box-sizing: border-box;
   padding: .4rem 1rem;
