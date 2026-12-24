@@ -12,7 +12,7 @@
         $files = [];
         $photos = [];
         foreach ($definition['fields'] as $key => [$label, $type]) {
-            if (in_array($key, ['starts_at', 'capacity', 'document_url', 'priority'], true) || ! isset($record->details[$key])) {
+            if (in_array($key, ['starts_at', 'capacity', 'document_url', 'priority', 'approach'], true) || ! isset($record->details[$key])) {
                 continue;
             }
             $translation = SectorPortal::text('fields.'.$key);
@@ -37,8 +37,21 @@
             $facts['Hizmet'] = $publishedService->title;
         }
     @endphp
+    @if ($arkon ?? false)
+        <header class="arkon-wrap arkon-project-hero">
+            <nav aria-label="Sayfa yolu" class="arkon-kicker">
+                <a href="{{ SectorPortal::url('home') }}">Ana Sayfa</a> /
+                <a href="{{ $navigation[$module]['url'] }}">{{ $navigation[$module]['label'] }}</a> /
+                <span>{{ SectorPortal::copy($record, 'title') }}</span>
+            </nav>
+            <h1>{{ SectorPortal::copy($record, 'title') }}</h1>
+            @if ($excerpt = SectorPortal::copy($record, 'summary'))<p class="arkon-lede">{{ $excerpt }}</p>@endif
+            @if ($record->image)<img class="arkon-project-cover" src="{{ SectorPortal::image($record->image, 1440) }}" alt="{{ SectorPortal::copy($record, 'title') }}" width="1280" height="565" decoding="async" fetchpriority="high">@endif
+        </header>
+    @endif
     <div @class(['sector-wrap sector-inner', 'sector-stitch-detail-grid' => $stitch && $requestLabel])>
         <article class="sector-detail">
+            @unless ($arkon ?? false)
             <div class="sector-detail-heading">
                 <p class="sector-kicker">
                     @if ($stitch)<a href="{{ SectorPortal::url('home') }}">{{ $siteName }}</a> <span aria-hidden="true">/</span>@endif
@@ -58,13 +71,21 @@
             @if ($record->image)
                 <img class="sector-detail-image" src="{{ SectorPortal::image($record->image, 960) }}" alt="{{ SectorPortal::copy($record, 'title') }}" width="960" height="580" decoding="async">
             @endif
+            @endunless
+            @if (($arkon ?? false) && ($body = SectorPortal::copy($record, 'body')))
+                <section><h2>Genel Bakış</h2><div class="sector-prose">{{ $body }}</div></section>
+            @endif
             @if ($facts)
                 <dl class="sector-facts">
                     @foreach ($facts as $label => $value)<div><dt>{{ $label }}</dt><dd>{{ $value }}</dd></div>@endforeach
                 </dl>
             @endif
-            @if ($body = SectorPortal::copy($record, 'body'))<div class="sector-prose">{{ $body }}</div>@endif
+            @if (! ($arkon ?? false) && ($body = SectorPortal::copy($record, 'body')))<div class="sector-prose">{{ $body }}</div>@endif
+            @if (($arkon ?? false) && ($approach = $record->details['approach'] ?? null))
+                <section><h2>Süreç ve Avantajlar</h2><div class="sector-prose">{{ $approach }}</div></section>
+            @endif
             @if ($photos || ! empty($record->details['gallery']))
+                @if ($arkon ?? false)<h2>Proje Galerisi</h2>@endif
                 <div class="sector-detail-gallery">
                     @foreach ($photos as $label => $asset)
                         <figure><img src="{{ $asset }}" alt="{{ $label }}" loading="lazy" width="640" height="420"><figcaption>{{ $label }}</figcaption></figure>
@@ -104,7 +125,7 @@
         </article>
         @if ($requestLabel)
             <div class="sector-request-column">
-                @include('themes.sector.application-form', ['formTitle' => $language === 'en' ? SectorPortal::text('apply') : $requestLabel, 'action' => ($demo ?? false) ? null : SectorPortal::url('request', [$definition['path'], $record->slug]), 'available' => $record->bookable()])
+                @include('themes.sector.application-form', ['formTitle' => ($arkon ?? false) ? 'Hızlı Teklif Al' : ($language === 'en' ? SectorPortal::text('apply') : $requestLabel), 'action' => ($demo ?? false) ? null : SectorPortal::url('request', [$definition['path'], $record->slug]), 'available' => $record->bookable()])
             </div>
         @endif
     </div>

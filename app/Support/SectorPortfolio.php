@@ -16,7 +16,7 @@ class SectorPortfolio
             'label' => 'İnşaat, mimarlık ve gayrimenkul', 'name' => 'Kıyı Mimarlık', 'title' => 'Yaşam alanlarını yeniden düşünürüz.',
             'intro' => 'Güncel projelerimizi, tamamlanan yapıları ve portföyümüzdeki taşınmazları inceleyin.',
             'style' => 'editoryal-minimal', 'image' => 'sectors/build.webp', 'accent' => '#6e4b32',
-            'modules' => ['developments', 'properties', 'people', 'documents', 'requests'],
+            'modules' => ['developments', 'properties', 'people', 'documents', 'faq', 'photo_sets', 'project_metrics', 'requests'],
             'request' => 'Proje veya portföy görüşmesi', 'types' => 'Müteahhitler · Mimarlık ofisleri · Emlak danışmanları · Yapı malzemesi firmaları',
         ],
         'sanayi' => [
@@ -74,10 +74,16 @@ class SectorPortfolio
         'articles' => ['label' => 'Makaleler ve yayınlar', 'singular' => 'Makale', 'path' => 'makaleler', 'icon' => 'pencil-square', 'relations' => ['people' => 'Yazar', 'topics' => 'Kategori'], 'fields' => [
             'reference' => ['Kaynak veya mevzuat', 'url'],
         ]],
-        'developments' => ['label' => 'İnşaat ve mimarlık projeleri', 'singular' => 'Proje', 'path' => 'yapi-projeleri', 'icon' => 'building-office-2', 'gallery' => true, 'request' => 'Proje görüşmesi', 'fields' => [
+        'developments' => ['label' => 'İnşaat ve mimarlık projeleri', 'singular' => 'Proje', 'path' => 'yapi-projeleri', 'icon' => 'building-office-2', 'gallery' => true, 'specifications' => true, 'request' => 'Proje görüşmesi', 'fields' => [
             'stage' => ['Proje durumu', ['ongoing' => 'Devam ediyor', 'completed' => 'Tamamlandı'], true],
             'location' => ['Konum', 'text'], 'area' => ['Alan (m²)', 'integer'],
+            'project_type' => ['Proje türü', ['residential' => 'Konut', 'commercial' => 'Ticari', 'interior' => 'İç mimarlık', 'transformation' => 'Kentsel dönüşüm']],
+            'delivery_year' => ['Teslim yılı', 'integer'],
+            'approach' => ['Süreç ve avantajlar', 'textarea'],
             'plan_pdf' => ['Kat planı (PDF)', 'pdf'], 'catalog_pdf' => ['Proje broşürü (PDF)', 'pdf'],
+        ]],
+        'project_metrics' => ['label' => 'Proje göstergeleri', 'singular' => 'Gösterge', 'path' => null, 'icon' => 'chart-bar', 'fields' => [
+            'value' => ['Gösterilecek değer', 'text', true],
         ]],
         'certificates' => ['label' => 'Kalite ve sertifikalar', 'singular' => 'Sertifika', 'path' => 'sertifikalar', 'icon' => 'shield-check', 'fields' => [
             'reference' => ['Belge numarası', 'text'], 'issuer' => ['Veren kurum', 'text'], 'certificate_pdf' => ['Sertifika (PDF)', 'pdf'],

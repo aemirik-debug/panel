@@ -11,6 +11,15 @@
     $summary = Str::limit(strip_tags($description ?? $opening['meta_description'] ?? $opening['hero_intro'] ?? $settings?->meta_description ?? $preset['intro']), 155, '');
     $logo = $settings?->logo ? Storage::disk('public')->url($settings->logo) : null;
     $canonical = request()->url().($language === 'en' ? '?dil=en' : '');
+    if ($arkon ?? false) {
+        $arkonNav = array_filter([
+            'Projeler' => $navigation['developments']['url'] ?? null,
+            'Hizmetler' => $demo ? SectorPortal::url('home').'#hizmetler' : (tenant()->publishesModule('services') ? route('services.index') : null),
+            'Satılık Portföy' => isset($navigation['properties']) ? SectorPortal::url('index', ['catalog' => 'ilanlar', 'deal' => 'satilik']) : null,
+            'Hakkımızda' => SectorPortal::url('about'),
+            'İletişim' => $requestsEnabled ? SectorPortal::url('apply') : null,
+        ]);
+    }
     $schema = array_filter([
         '@context' => 'https://schema.org',
         '@type' => ($module ?? null) === 'news' && isset($record) ? 'NewsArticle' : 'WebPage',
@@ -33,12 +42,18 @@
         <link rel="alternate" hreflang="tr" href="{{ request()->url() }}">
         <link rel="alternate" hreflang="en" href="{{ request()->url() }}?dil=en">
     @endif
-    @if ($demo)<meta name="robots" content="noindex,follow">@endif
+    @if ($demo || ($arkonExample ?? false))<meta name="robots" content="noindex,follow">@endif
     @if ($settings?->favicon)
         <link rel="icon" href="{{ Storage::disk('public')->url($settings->favicon) }}">
     @endif
     <script type="application/ld+json">{!! json_encode($schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) !!}</script>
     @vite('resources/css/sector-portal.css')
+    @if ($arkon ?? false)
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap">
+        @vite('resources/js/arkon-portal.js')
+    @endif
 </head>
 <body @class(['sector-site', 'sector-'.($profile ?? 'kurumsal'), 'sector-style-'.$style => $style, 'sector-demo' => $demo, 'sector-stitch' => $stitch]) @if ($theme) data-sector-theme="{{ $theme }}" @endif @if ($accent) style="--sector-brand: {{ $accent }}" @endif>
     <a class="sector-skip" href="#icerik">{{ SectorPortal::text('skip') }}</a>
@@ -58,6 +73,9 @@
             </div>
         </aside>
     @endif
+    @if ($arkon ?? false)
+        @include('themes.arkon.header')
+    @else
     <header class="sector-header">
         @if (in_array($style, ['classic', 'lumina-klinik', 'kaya-hukuk', 'anadolu-odasi'], true) && ($settings?->phone || $settings?->email || $settings?->address || $demo))
             <div class="sector-contact-strip"><div class="sector-wrap">
@@ -102,7 +120,11 @@
             @include('themes.sector.navigation', ['navClass' => 'sector-wrap sector-nav'])
         @endif
     </header>
+    @endif
     <main id="icerik">@yield('content')</main>
+    @if ($arkon ?? false)
+        @include('themes.arkon.footer')
+    @else
     <footer class="sector-footer">
         <div class="sector-wrap sector-footer-inner">
             <div><strong>{{ $siteName }}</strong>@if ($settings?->address)<p>{{ $settings->address }}</p>@endif</div>
@@ -123,5 +145,6 @@
             @endif
         </div>
     </footer>
+    @endif
 </body>
 </html>

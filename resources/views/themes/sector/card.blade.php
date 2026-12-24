@@ -7,12 +7,15 @@
     $excerpt = SectorPortal::copy($record, 'summary');
     $publishedTopic = $record->relationLoaded('topic') ? $record->topic : null;
     $publishedPerson = $record->relationLoaded('person') ? $record->person : null;
+    $status = ($arkon ?? false) && $module === 'developments'
+        ? (\App\Support\SectorCatalog::MODULES['developments']['fields']['stage'][1][$record->details['stage'] ?? ''] ?? null) : null;
 @endphp
 <article @class(['sector-card', 'sector-card--feature' => $featured ?? false])>
     @if ($record->image)
         <a class="sector-card-image" href="{{ $detailUrl }}" tabindex="-1" aria-hidden="true">
             <img src="{{ SectorPortal::image($record->image, 480) }}"
                 alt="" width="480" height="320" loading="lazy" decoding="async">
+            @if ($status)<span class="arkon-status">{{ $status }}</span>@endif
         </a>
     @endif
     <div class="sector-card-copy">
@@ -32,12 +35,14 @@
         @if ($excerpt)<p>{{ $excerpt }}</p>@endif
         <div class="sector-card-meta">
             @if (isset($record->details['location']))<span>{{ $record->details['location'] }}</span>@endif
+            @if (($arkon ?? false) && isset($record->details['delivery_year']))<span>Teslim {{ $record->details['delivery_year'] }}</span>@endif
+            @if (($arkon ?? false) && $module === 'people' && isset($record->details['role']))<span>{{ $record->details['role'] }}</span>@endif
             @if (isset($record->details['sku']))<span>{{ $record->details['sku'] }}</span>@endif
             @if ($publishedPerson)<span>{{ $publishedPerson->title }}</span>@endif
             @if (isset($record->details['price']))<strong>{{ number_format($record->details['price'], 2, ',', '.') }} TL</strong>@endif
         </div>
-        @if ($style === 'catalog')
-            <a class="sector-card-link" href="{{ $detailUrl }}">{{ SectorPortal::text('open') }} <span aria-hidden="true">↗</span></a>
+        @if ($style === 'catalog' || ($arkon ?? false))
+            <a class="sector-card-link" href="{{ $detailUrl }}">{{ ($arkon ?? false) && $module === 'developments' ? 'Projeyi İncele' : SectorPortal::text('open') }} <span aria-hidden="true">↗</span></a>
         @endif
     </div>
 </article>

@@ -98,6 +98,34 @@
 .mp-login-context nav a:hover, .mp-login-context nav a:focus-visible { background: white; color: var(--mp-accent); }
 .mp-login-context [aria-current] { color: var(--mp-selected-ink); background: var(--mp-selected); }
 
+.fi-panel-app:has([data-mp-arkon]) {
+    --mp-surface: #f6f3ef;
+    --mp-panel: #fffdfa;
+    --mp-tint: #eee8de;
+    --mp-ink: #161920;
+    --mp-muted: #60574a;
+    --mp-border: #d6cbbb;
+    --mp-line: #e4dacd;
+    --mp-accent: #765329;
+    --mp-primary: #5a3c1e;
+    --mp-secondary: #745637;
+    --mp-selected: #eadac1;
+    --mp-selected-ink: #42270e;
+    --mp-radius: .25rem;
+}
+
+.fi-panel-app:has([data-mp-arkon]) :is(.fi-main-sidebar,.fi-sidebar-footer) { background: #161920; border-color: #272b35; }
+.fi-panel-app:has([data-mp-arkon]) .fi-main-sidebar {
+    --mp-ink: #f4f4f2;
+    --mp-muted: #c0b7aa;
+    --mp-border: #3a404e;
+    --mp-tint: #272b35;
+    --mp-selected: #c6a46c;
+    --mp-selected-ink: #0d0f12;
+}
+.fi-panel-app:has([data-mp-arkon]) :is(.fi-sidebar-item-btn,.mp-button,.fi-tabs-item) { border-radius: .25rem; }
+.fi-panel-app:has([data-mp-arkon]) .mp-stat:hover { background: #f6f3ef; }
+
 @media (min-width: 64rem) {
     .fi-body-has-topbar.fi-body-has-navigation { --mp-sidebar-size: var(--sidebar-collapsed-width); }
     .fi-body-has-topbar:has(.fi-main-sidebar.fi-sidebar-open) { --mp-sidebar-size: var(--sidebar-width); }

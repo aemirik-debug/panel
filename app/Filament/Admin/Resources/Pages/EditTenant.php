@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources\Pages;
 use App\Filament\Admin\Resources\TenantResource;
 use App\Filament\Pages\WebsiteAssistant;
 use App\Models\Tenant;
+use App\Support\ArkonExampleContent;
 use App\Support\MoonPikStudio;
 use App\Support\SectorCatalog;
 use Filament\Actions\Action;
@@ -32,6 +33,16 @@ class EditTenant extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('arkonExample')->label('Arkon örneklerini yayımla')->icon('heroicon-o-squares-plus')
+                ->visible(fn (): bool => TenantResource::canEdit($this->record) && ArkonExampleContent::supports($this->record))
+                ->requiresConfirmation()
+                ->modalDescription('Bu test sitesine Arkon’un proje, hizmet, portföy, ekip, SSS, galeri ve PDF örneklerini ekler.')
+                ->action(function (): void {
+                    abort_unless(TenantResource::canEdit($this->record), 403);
+                    app(ArkonExampleContent::class)->install($this->record);
+                    $this->refreshFormData(['modules']);
+                    Notification::make()->success()->title('Arkon örnekleri yayımlandı')->send();
+                }),
             Action::make('websiteAssistant')->label('Site asistanı')->icon('heroicon-o-sparkles')
                 ->visible(fn (): bool => TenantResource::canEdit($this->record) && $this->record->sectorProfile() !== null && $this->record->hasModule('settings'))
                 ->url(fn (): string => WebsiteAssistant::getUrl(['site' => $this->record->getKey()], panel: 'admin')),

@@ -3,8 +3,13 @@
         <header class="mp-dashboard-heading">
             <div>
                 @if ($central)<span class="sr-only">Müşteri merkezi</span>@endif
-                <h1>{{ $central ? 'Platform Genel Bakışı' : 'Hoş geldiniz, '.filament()->auth()->user()->name }}</h1>
-                <p>{{ $central ? 'Müşteri sitelerini, alan adlarını ve destek taleplerini yönetin.' : 'Sitenizin kurulum durumunu, hızlı içerik işlemlerini ve bekleyen yanıtları buradan takip edebilirsiniz.' }}</p>
+                @if (! $central && tenant()?->sector_style === 'arkon-mimarlik')
+                    <h1>{{ \App\Filament\PanelIdentity::siteName() }} · Site Yönetimi</h1>
+                    <p>Projeleri, emlak portföyünü, hizmet içeriklerini ve gelen teklif taleplerini yönetin.</p>
+                @else
+                    <h1>{{ $central ? 'Platform Genel Bakışı' : 'Hoş geldiniz, '.filament()->auth()->user()->name }}</h1>
+                    <p>{{ $central ? 'Müşteri sitelerini, alan adlarını ve destek taleplerini yönetin.' : 'Sitenizin kurulum durumunu, hızlı içerik işlemlerini ve bekleyen yanıtları buradan takip edebilirsiniz.' }}</p>
+                @endif
             </div>
             @if ($central)
                 <span class="mp-isolation"><x-heroicon-o-shield-check/>Site veritabanları ayrı</span>

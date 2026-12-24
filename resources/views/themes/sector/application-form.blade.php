@@ -12,7 +12,11 @@
     @elseif ($available)
         <form class="sector-form" method="post" action="{{ $action }}">
             @csrf
+            @if ($arkonExample ?? false)<p class="sector-form-wide arkon-example-note">Örnek site. Formu denemek için temsili iletişim bilgileri kullanın.</p>@endif
             <label>{{ SectorPortal::text('name') }} <input name="name" autocomplete="name" value="{{ old('name') }}" required maxlength="120"></label>
+            @if (($arkon ?? false) && ! isset($record))
+                <label>Firma / kurum <input name="company" autocomplete="organization" value="{{ old('company') }}" maxlength="120"></label>
+            @endif
             <label>{{ SectorPortal::text('email') }} <input name="email" type="email" autocomplete="email" value="{{ old('email') }}" required maxlength="254"></label>
             <label>{{ SectorPortal::text('phone') }} <input name="phone" type="tel" autocomplete="tel" value="{{ old('phone') }}" maxlength="40"></label>
             @if (($module ?? null) === 'supplies')
@@ -23,11 +27,25 @@
                 <label>{{ SectorPortal::text('end') }} <input name="departure" type="date" required min="{{ now()->addDay()->toDateString() }}" value="{{ old('departure') }}"></label>
             @endif
             @if ($profile !== 'saglik')
+                @if (($arkon ?? false) && ! isset($record))
+                    <label class="sector-form-wide">İlgilendiğiniz hizmet
+                        <select name="interest">
+                            <option value="">Konu seçin</option>
+                            @foreach (array_unique(array_filter([$interest ?? null, 'Mimari Tasarım', 'Anahtar Teslim İnşaat', 'İç Mimarlık', 'Kentsel Dönüşüm', 'Satılık Portföy', 'Diğer'])) as $purpose)
+                                <option @selected(old('interest', $interest ?? null) === $purpose)>{{ $purpose }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                @endif
                 <label class="sector-form-wide">{{ SectorPortal::text('message') }} <textarea name="message" rows="4" maxlength="3500">{{ old('message') }}</textarea></label>
             @endif
             <input type="text" name="website" hidden tabindex="-1" autocomplete="off">
             <div class="sector-form-wide sector-form-submit">
-                <p>{{ SectorPortal::text($profile === 'saglik' ? 'clinical_privacy' : 'privacy') }}</p>
+                @if ($arkon ?? false)
+                    <label class="arkon-consent"><input type="checkbox" name="consent" value="1" required @checked(old('consent'))> Talebimi yanıtlamak için iletişim bilgilerimin kullanılmasını kabul ediyorum.</label>
+                @else
+                    <p>{{ SectorPortal::text($profile === 'saglik' ? 'clinical_privacy' : 'privacy') }}</p>
+                @endif
                 <button class="sector-action">{{ SectorPortal::text('submit') }} <span aria-hidden="true">↗</span></button>
             </div>
         </form>

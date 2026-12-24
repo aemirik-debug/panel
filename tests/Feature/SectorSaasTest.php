@@ -13,6 +13,7 @@ use App\Models\SectorRequest;
 use App\Models\Setting;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Support\ArkonExampleContent;
 use App\Support\SectorCatalog;
 use App\Support\SectorPortfolio;
 use App\Support\SectorThemeCatalog;
@@ -87,6 +88,37 @@ class SectorSaasTest extends TestCase
             ->assertOk()
             ->assertSee('data-sector-theme="arkon-mimarlik"', false)
             ->assertSee('Amasya’da Yeni Yaşam Alanları');
+    }
+
+    public function test_arkon_demo_populates_each_public_screen_and_keeps_forms_in_its_own_panel(): void
+    {
+        Storage::fake('public');
+        Storage::fake('local');
+        $site = Tenant::create([
+            'id' => 'moonpik-insaat-test', 'package' => 'baslangic',
+            'sector_profile' => 'yapi', 'sector_style' => 'arkon-mimarlik',
+        ]);
+        $site->domains()->create(['domain' => 'arkon.test']);
+        app(ArkonExampleContent::class)->install($site);
+        $root = 'http://arkon.test';
+        $home = $this->get($root)->assertOk()->assertSee('Zamansız Mimari, Güvenilir Yaşam Alanları.')
+            ->assertSee('Öne Çıkan Projeler')->assertSee('Uzmanlık Alanlarımız')->assertSee('data-arkon-step', false)
+            ->assertSee('noindex,follow', false)->assertSee('Proje Kataloğunu İndir');
+        $this->get($root.'/portal/yapi-projeleri?project_type=commercial')
+            ->assertOk()->assertSee('Levent Obsidian Plaza')->assertDontSee('Arkon Vadi Rezidans');
+        $this->get($root.'/portal/yapi-projeleri/arkon-vadi-rezidans')
+            ->assertOk()->assertSee('Genel Bakış')->assertSee('Süreç ve Avantajlar')->assertSee('Proje Galerisi')->assertSee('Hızlı Teklif Al');
+        $this->get($root.'/portal/yapi-projeleri/arkon-vadi-rezidans/dosya/plan_pdf')->assertOk()->assertDownload();
+        $this->get($root.'/portal/kurumsal')->assertOk()->assertSee('Kurucu Ekibimiz')->assertSee('Sık Sorulan Sorular');
+        $this->get($root.'/hizmetler')->assertOk()->assertSee('Kentsel Dönüşüm');
+        $this->get($root.'/servis/mimari-tasarim')->assertOk()->assertSee('Hizmet İçin Teklif Al');
+        $this->get($root.'/portal/ilanlar?deal=satilik')->assertOk()->assertSee('Yalıkavak taş villa');
+        $this->get($root.'/portal/basvuru')->assertOk()->assertSee('Projenizi Birlikte Planlayalım.')->assertSee('Firma / kurum');
+        $this->post($root.'/portal/basvuru', [
+            'name' => 'Örnek kullanıcı', 'email' => 'test@example.com', 'company' => 'Örnek Firma',
+            'interest' => 'Mimari Tasarım', 'consent' => '1', 'message' => 'Proje talebi',
+        ])->assertRedirect($root.'/portal/basvuru#basvuru');
+        $site->run(fn () => $this->assertStringContainsString('Firma: Örnek Firma', SectorRequest::query()->sole()->message));
     }
 
     public function test_super_admin_wizard_presets_modules_and_creates_a_tenant_manager(): void

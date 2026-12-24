@@ -2,13 +2,37 @@
 
 @section('content')
     @use('App\Support\SectorPortal')
+    @if ($arkon ?? false)
+        <header class="arkon-list-heading"><div class="arkon-wrap">
+            <p class="arkon-kicker"><a href="{{ SectorPortal::url('home') }}">Ana Sayfa</a> / {{ $title }}</p>
+            <h1>{{ $title }}</h1>
+            @if ($module === 'developments')<p class="arkon-lede">Mimari vizyonumuzu, devam eden ve tamamlanan projelerimizi inceleyin.</p>@endif
+        </div></header>
+    @endif
     <div class="sector-wrap sector-inner">
+        @unless ($arkon ?? false)
         <p class="sector-kicker"><a href="{{ SectorPortal::url('home') }}">{{ $siteName }}</a></p>
         <h1>{{ $title }}</h1>
+        @endunless
+        @if (($arkon ?? false) && $module === 'developments')
+            <nav class="arkon-pills" aria-label="Proje durumuna göre filtrele">
+                @foreach (['Tümü' => [null, null], 'Devam Eden' => ['ongoing', null], 'Tamamlanan' => ['completed', null], 'Ticari' => [null, 'commercial']] as $label => [$stage, $type])
+                    <a href="{{ request()->fullUrlWithQuery(['stage' => $stage, 'project_type' => $type, 'page' => null]) }}" @if (($filters['stage'] ?? null) === $stage && ($filters['project_type'] ?? null) === $type) aria-current="page" @endif>{{ $label }}</a>
+                @endforeach
+            </nav>
+        @endif
         <form class="sector-filters" method="get">
             @if ($language === 'en')<input type="hidden" name="dil" value="en">@endif
             @if ($demo ?? false)<input type="hidden" name="stil" value="{{ $theme }}">@endif
-            <label>{{ SectorPortal::text('search') }} <input name="q" type="search" value="{{ $filters['q'] ?? '' }}" maxlength="120"></label>
+            <label>{{ SectorPortal::text('search') }} <input name="q" type="search" placeholder="Ara…" value="{{ $filters['q'] ?? '' }}" maxlength="120"></label>
+            @if ($arkon ?? false)
+                <label>Sıralama
+                    <select name="sort">
+                        <option value="newest" @selected(($filters['sort'] ?? '') !== 'oldest')>En yeni</option>
+                        <option value="oldest" @selected(($filters['sort'] ?? '') === 'oldest')>En eski</option>
+                    </select>
+                </label>
+            @endif
             @if (isset(\App\Support\SectorCatalog::MODULES[$module]['fields']['starts_at']))
                 <label>{{ SectorPortal::text('month') }} <input name="ay" type="month" value="{{ $filters['ay'] ?? (isset($filters['gun']) ? substr($filters['gun'], 0, 7) : '') }}"></label>
             @endif

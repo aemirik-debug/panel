@@ -12,6 +12,7 @@ export default defineConfig({
                 'resources/css/corporate.css',
                 'resources/css/sector-portal.css',
                 'resources/js/sector-qr.js',
+                'resources/js/arkon-portal.js',
                 'resources/css/studio.css',
                 'resources/js/studio.js',
                 'resources/css/moonpik-stitch.css',

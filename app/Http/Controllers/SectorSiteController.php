@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Menu;
+use App\Models\Service;
+use App\Models\Slider;
 use App\Models\Page;
 use App\Models\SectorEntry;
 use App\Models\SectorRequest;
@@ -29,6 +31,14 @@ use Symfony\Component\HttpFoundation\Response;
 
 class SectorSiteController
 {
+    public function arkonServices(Collection $services, ?Service $service = null): View
+    {
+        $data = $this->context();
+        abort_unless($data['arkon'], 404);
+
+        return view('themes.arkon.services', $data + compact('services', 'service') + ['title' => $service?->title ?? 'Hizmetler']);
+    }
+
     public function home(): View
     {
         $profile = tenant()->sectorProfile();
@@ -47,7 +57,13 @@ class SectorSiteController
             ? $this->catalogQuery('news')->where('details->priority', 'manset')->first()
             : null;
 
-        return view('themes.sector.home', $data + compact('profile', 'groups', 'headline'));
+        if ($data['arkon']) {
+            $data['services'] = tenant()->publishesModule('services') ? Service::query()->where('is_active', true)->orderBy('order')->get() : collect();
+            $data['slides'] = tenant()->publishesModule('sliders')
+                ? (Slider::query()->where('is_active', true)->orderBy('order')->first()?->slides ?? []) : [];
+        }
+
+        return view($data['arkon'] ? 'themes.arkon.home' : 'themes.sector.home', $data + compact('profile', 'groups', 'headline'));
     }
 
     public function index(Request $request, string $catalog): View
@@ -78,6 +94,9 @@ class SectorSiteController
                 $query->where('details->'.$key, $filters[$key]);
             }
         }
+        if (($filters['sort'] ?? null) === 'oldest') {
+            $query->reorder('published_at')->orderBy('id');
+        }
         $topics = $this->filterOptions($definition, 'topics');
         $people = $this->filterOptions($definition, 'people');
         if ($topics->has((int) ($filters['topic'] ?? 0))) {
@@ -102,7 +121,7 @@ class SectorSiteController
             'selectFilters' => $this->selectFilters($module),
             'month' => $month, 'calendar' => $calendar,
             'records' => $query->paginate(12)->withQueryString(),
-            'title' => $data['navigation'][$module]['label'],
+            'title' => $data['arkon'] && $module === 'developments' ? 'Projeler & Portföy' : $data['navigation'][$module]['label'],
         ]);
     }
 
@@ -113,6 +132,8 @@ class SectorSiteController
             'location' => 'nullable|string|max:120',
             'deal' => ['nullable', Rule::in(['satilik', 'kiralik'])],
             'stage' => ['nullable', Rule::in(['ongoing', 'completed'])],
+            'project_type' => ['nullable', Rule::in(array_keys(SectorCatalog::MODULES['developments']['fields']['project_type'][1]))],
+            'sort' => ['nullable', Rule::in(['newest', 'oldest'])],
             'segment' => ['nullable', Rule::in(['passenger', 'commercial', 'heavy'])],
             'max_price' => 'nullable|integer|min:0|max:10000000000',
             'topic' => 'nullable|integer|min:1',
@@ -146,7 +167,7 @@ class SectorSiteController
     private function selectFilters(string $module): array
     {
         $filters = [];
-        foreach (['deal', 'stage', 'segment'] as $key) {
+        foreach (['deal', 'stage', 'segment', 'project_type'] as $key) {
             $field = SectorCatalog::MODULES[$module]['fields'][$key] ?? null;
             if ($field !== null) {
                 $filters[$key] = $field[1];
@@ -199,7 +220,7 @@ class SectorSiteController
         $data = $this->context();
         abort_unless($data['requestsEnabled'] && $data['profile'], 404);
 
-        return view('themes.sector.application', $data + ['title' => $data['applicationLabel']]);
+        return view($data['arkon'] ? 'themes.arkon.contact' : 'themes.sector.application', $data + ['title' => $data['applicationLabel']]);
     }
 
     public function about(): View
@@ -209,7 +230,7 @@ class SectorSiteController
         $page = tenant()->publishesModule('pages')
             ? Page::query()->where('slug', 'hakkimizda')->where('is_active', true)->first() : null;
 
-        return view('themes.sector.about', $data + [
+        return view($data['arkon'] ? 'themes.arkon.about' : 'themes.sector.about', $data + [
             'page' => $page, 'title' => $page?->title ?? SectorPortal::text('about'),
             'people' => isset($data['navigation']['people']) ? $this->catalogQuery('people')->limit(4)->get() : collect(),
             'faq' => isset($data['navigation']['faq']) ? $this->catalogQuery('faq')->limit(12)->get() : collect(),
@@ -230,7 +251,7 @@ class SectorSiteController
             return back()->withErrors(['entry' => 'Bu kayıt şu anda başvuruya açık değil.']);
         }
 
-        $this->context();
+        $data = $this->context();
         $reservation = $definition['reservation'] ?? false;
         $validated = $request->validate([
             'name' => 'required|string|max:120',
@@ -239,10 +260,21 @@ class SectorSiteController
             'message' => $profile === 'saglik' ? 'prohibited' : 'nullable|string|max:3500',
             'quantity' => $module === 'supplies' ? 'required|integer|min:'.max(1, $record->details['minimum'] ?? 1).'|max:1000000' : 'prohibited',
             'website' => 'prohibited',
+            'consent' => $data['arkon'] ? 'required|accepted' : 'nullable',
+            'company' => $data['arkon'] ? 'nullable|string|max:120' : 'prohibited',
+            'interest' => $data['arkon'] ? 'nullable|string|max:160' : 'prohibited',
             'arrival' => $reservation ? 'required|date_format:Y-m-d|after_or_equal:today' : 'prohibited',
             'departure' => $reservation ? 'required|date_format:Y-m-d|after:arrival' : 'prohibited',
         ]);
 
+        if ($data['arkon']) {
+            $notes = array_filter([
+                filled($validated['company'] ?? null) ? 'Firma: '.$validated['company'] : null,
+                filled($validated['interest'] ?? null) ? 'Konu: '.$validated['interest'] : null,
+                $validated['message'] ?? null,
+            ]);
+            $validated['message'] = implode("\n", $notes);
+        }
         if ($reservation) {
             $validated['message'] = 'Giriş: '.$validated['arrival'].' · Çıkış: '.$validated['departure']."\n".($validated['message'] ?? '');
         }
@@ -310,6 +342,7 @@ class SectorSiteController
         $theme = SectorCatalog::style($site->sector_style, $profile);
         $style = SectorThemeCatalog::THEMES[$theme]['renderer'] ?? null;
         $stitch = isset(SectorThemeCatalog::STITCH[$theme]);
+        $arkon = $theme === 'arkon-mimarlik';
         if ($stitch) {
             $preset['image'] = SectorThemeCatalog::cover($theme);
         }
@@ -329,9 +362,13 @@ class SectorSiteController
         $requestsEnabled = $site->hasModule('requests');
         $contactEnabled = $site->hasModule('contacts');
         $whatsapp = $site->hasModule('social_media') ? $this->whatsapp(SocialMedia::query()->value('whatsapp_number')) : null;
-        $applicationLabel = $language === 'en' ? SectorPortal::text('apply') : $this->applicationLabel($profile);
+        $applicationLabel = $arkon ? 'Teklif & Bilgi Al' : ($language === 'en' ? SectorPortal::text('apply') : $this->applicationLabel($profile));
+        $metrics = $arkon && $site->hasModule('project_metrics') ? $this->catalogQuery('project_metrics')->limit(4)->get() : collect();
+        $office = $arkon && $site->hasModule('pages')
+            ? Page::query()->where('slug', 'iletisim-bilgileri')->where('is_active', true)->first() : null;
+        $arkonExample = $arkon && $site->getKey() === 'moonpik-insaat-test';
 
-        return compact('settings', 'siteName', 'profile', 'preset', 'theme', 'style', 'stitch', 'navigation', 'links', 'requestsEnabled', 'contactEnabled', 'whatsapp', 'english', 'language', 'applicationLabel');
+        return compact('settings', 'siteName', 'profile', 'preset', 'theme', 'style', 'stitch', 'arkon', 'navigation', 'links', 'requestsEnabled', 'contactEnabled', 'whatsapp', 'english', 'language', 'applicationLabel', 'metrics', 'office', 'arkonExample') + ['demo' => false];
     }
 
     private function applicationLabel(?string $profile): string
@@ -381,7 +418,7 @@ class SectorSiteController
                 $groups[$module] = SectorExamples::records($profile, $module);
             }
 
-            return view('themes.sector.home', $data + ['groups' => $groups, 'headline' => null]);
+            return view($data['arkon'] ? 'themes.arkon.home' : 'themes.sector.home', $data + ['groups' => $groups, 'headline' => null, 'services' => collect(), 'slides' => []]);
         }
 
         $module = collect(array_keys($data['navigation']))->first(fn (string $key) => SectorCatalog::MODULES[$key]['path'] === $catalog);
@@ -431,7 +468,7 @@ class SectorSiteController
     {
         $data = $this->demoContext($request, $profile);
 
-        return view('themes.sector.application', $data + ['title' => $data['applicationLabel']]);
+        return view($data['arkon'] ? 'themes.arkon.contact' : 'themes.sector.application', $data + ['title' => $data['applicationLabel']]);
     }
 
     public function demoAbout(Request $request, string $profile): View
@@ -439,7 +476,7 @@ class SectorSiteController
         $data = $this->demoContext($request, $profile);
         abort_unless($data['stitch'], 404);
 
-        return view('themes.sector.about', $data + [
+        return view($data['arkon'] ? 'themes.arkon.about' : 'themes.sector.about', $data + [
             'page' => null, 'title' => SectorPortal::text('about'),
             'people' => SectorExamples::records($profile, 'people'), 'faq' => SectorExamples::records($profile, 'faq'),
         ]);
@@ -475,6 +512,7 @@ class SectorSiteController
         $applicationLabel = $language === 'en' ? SectorPortal::text('apply') : $preset['request'];
 
         return compact('profile', 'preset', 'theme', 'style', 'stitch', 'navigation', 'english', 'language', 'applicationLabel') + [
+            'arkon' => $theme === 'arkon-mimarlik', 'metrics' => collect(), 'office' => null, 'arkonExample' => false,
             'demo' => true, 'settings' => null, 'siteName' => $preset['name'], 'links' => collect(),
             'requestsEnabled' => true, 'contactEnabled' => false, 'whatsapp' => null,
         ];

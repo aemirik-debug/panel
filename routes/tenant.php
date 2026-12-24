@@ -7,6 +7,7 @@ use App\Http\Controllers\SectorSiteController;
 use App\Http\Controllers\SiteImageController;
 use App\Http\Middleware\RequirePublicSiteModule;
 use App\Support\MoonPikStudio;
+use App\Support\SectorCatalog;
 use App\Support\SiteTheme;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -124,6 +125,10 @@ Route::middleware([
         
         $settings = \App\Models\Setting::first();
         $services = \App\Models\Service::where('is_active', true)->get();
+
+        if (SectorCatalog::style(tenant()->sector_style, tenant()->sectorProfile()) === 'arkon-mimarlik') {
+            return app(SectorSiteController::class)->arkonServices($services, $service);
+        }
         
         return view("themes.{$theme}.pages.service-detail", compact('service', 'settings', 'services'));
     })->middleware(RequirePublicSiteModule::class)->name('service.detail');
@@ -137,6 +142,10 @@ Route::middleware([
             ->get();
         
         $settings = \App\Models\Setting::first();
+
+        if (SectorCatalog::style(tenant()->sector_style, tenant()->sectorProfile()) === 'arkon-mimarlik') {
+            return app(SectorSiteController::class)->arkonServices($services);
+        }
 
         if (\App\Support\MoonPikStudio::active()) {
             $offers = \App\Support\MoonPikStudio::items($services, \App\Models\Service::class);
