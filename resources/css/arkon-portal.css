@@ -74,7 +74,7 @@
 .arkon-status { position: absolute; top: 1rem; left: 1rem; padding: .3rem .55rem; border: 1px solid var(--arkon-outline-strong); border-radius: .25rem; color: var(--sector-brand); background: #161920ed; font-size: .78rem; }
 .arkon-band,.arkon-metric-strip,.arkon-list-heading { background: #16192066; border-block: 1px solid var(--sector-line); }
 .arkon-service-grid,.arkon-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1.4rem; }
-.arkon-service-card { display: block; text-decoration: none; color: var(--sector-ink); padding: 1.35rem; background: var(--sector-card); border: 1px solid var(--sector-line); border-radius: .25rem; }
+.arkon-service-card { display: block; min-width: 0; overflow-wrap: anywhere; text-decoration: none; color: var(--sector-ink); padding: 1.35rem; background: var(--sector-card); border: 1px solid var(--sector-line); border-radius: .25rem; }
 .arkon-service-card:hover { border-color: var(--sector-brand); }
 .arkon-service-card h3 { margin: .85rem 0 .4rem; font-size: 1.17rem; }
 .arkon-service-card p,.arkon-footer p,.arkon-contact-card p { color: var(--sector-muted); }
