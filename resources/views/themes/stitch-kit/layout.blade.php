@@ -47,9 +47,9 @@
     @if ($demo)<aside class="kit-preview" aria-label="Şablon önizlemesi"><a href="{{ \App\Filament\Admin\Pages\ThemeCatalog::getUrl(panel: 'admin') }}">← Tema kataloğu</a> · Şablon önizlemesi</aside>@endif
     @include('themes.site.notice')
     @if (in_array($screen, ['contact', 'detail'], true))<span id="basvuru" aria-hidden="true"></span>@endif
-    @unless ($hasMobile)
+    @if (! $hasMobile && $theme !== 'anadolu-odasi')
         <button type="button" class="kit-floating-menu" data-kit-menu-toggle aria-expanded="false" aria-label="Menüyü aç">☰</button>
-    @endunless
+    @endif
     @if ($hasMobile)
         <div class="kit-mobile {{ $kit['screens'][$mobile]['body'] }}" data-kit-screen="{{ $mobile }}">
             @include('themes.stitch-kit.'.$theme.'.'.$mobile)
@@ -61,7 +61,7 @@
         @include('themes.stitch-kit.'.$theme.'.'.$screen)
         @include('themes.site.blocks', ['placement' => 'footer'])
     </div>
-    <dialog class="kit-menu {{ $desktop['body'] }}" data-kit-menu aria-label="Site menüsü">
+    <dialog class="kit-menu" id="kit-site-menu" data-kit-menu aria-label="Site menüsü">
         <form method="dialog" class="kit-menu-header">
             <strong>{{ $siteName }}</strong>
             <button type="submit" aria-label="Menüyü kapat">×</button>

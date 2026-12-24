@@ -94,6 +94,7 @@
 @endif
 </nav>
 <div class="flex items-center gap-gutter-sm shrink-0">
+@include('themes.stitch-kit.anadolu-odasi.menu-toggle')
 
 @if ($contactUrl)
 <a class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-lg py-2.5 rounded font-label text-label-lg hover:bg-tertiary transition-colors duration-state-change" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ $contactUrl }}">

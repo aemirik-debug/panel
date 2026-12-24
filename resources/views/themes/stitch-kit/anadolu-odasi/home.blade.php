@@ -92,6 +92,7 @@
 @endif
 </nav>
 <div class="flex items-center gap-gutter-sm shrink-0">
+@include('themes.stitch-kit.anadolu-odasi.menu-toggle')
 
 
 @if ($contactUrl)
