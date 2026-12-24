@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\Pages\CreateTenant;
 use App\Filament\Admin\Resources\Pages\EditTenant;
 use App\Filament\Admin\Resources\Pages\ListTenants;
 use App\Filament\App\Pages\SectorModule;
+use App\Filament\App\Resources\Settings\Pages\EditSetting;
 use App\Filament\Pages\WebsiteAssistant;
 use App\Models\SectorEntry;
 use App\Models\SectorRequest;
@@ -65,6 +66,27 @@ class SectorSaasTest extends TestCase
             $this->get("http://{$key}.test/portal/{$path}/ilk")->assertOk()->assertSee('Canlı sektör kaydı');
             tenancy()->end();
         }
+    }
+
+    public function test_customer_can_edit_the_construction_homepage_without_overriding_its_theme_color(): void
+    {
+        $site = $this->site('yapi');
+        $site->update(['sector_style' => 'arkon-mimarlik']);
+        tenancy()->initialize($site);
+        Filament::setCurrentPanel(Filament::getPanel('app'));
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_SITE_MANAGER]));
+        $setting = Setting::query()->sole();
+        $this->assertNull($setting->primary_color);
+
+        Livewire::test(EditSetting::class, ['record' => $setting->id])
+            ->fillForm(['hero_title' => 'Amasya’da Yeni Yaşam Alanları'])
+            ->call('save')->assertHasNoFormErrors();
+
+        $this->assertNull($setting->fresh()->primary_color);
+        $this->get('http://yapi.test/')
+            ->assertOk()
+            ->assertSee('data-sector-theme="arkon-mimarlik"', false)
+            ->assertSee('Amasya’da Yeni Yaşam Alanları');
     }
 
     public function test_super_admin_wizard_presets_modules_and_creates_a_tenant_manager(): void

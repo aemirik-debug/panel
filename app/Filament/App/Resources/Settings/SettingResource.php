@@ -379,8 +379,9 @@ class SettingResource extends Resource
                                     ->schema([
                                         Grid::make(2)->schema([
                                             ColorPicker::make('primary_color')
-                                                ->label('Ana renk')->default($studio ? '#b59aff' : '#4f46e5')
-                                                ->required(),
+                                                ->label('Ana renk')
+                                                ->default($studio ? '#b59aff' : ($preset ? null : '#4f46e5'))
+                                                ->helperText('Boş bırakırsanız şablonun kendi rengi kullanılır.'),
 
                                             ColorPicker::make('secondary_color')
                                                 ->label('İkincil renk')->visible(! $studio),
