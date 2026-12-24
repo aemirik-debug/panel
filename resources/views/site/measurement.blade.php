@@ -18,7 +18,7 @@
             </div>
         </aside>
         <button type="button" class="mp-privacy-toggle" data-consent-open aria-expanded="false" hidden>{{ $en ? 'Privacy preferences' : 'Gizlilik tercihleri' }}</button>
-        <link rel="stylesheet" href="{{ asset('studio/privacy-preferences.css') }}">
-        <script src="{{ asset('studio/site-measurement.js') }}" defer></script>
+        <link rel="stylesheet" href="{{ \App\Support\SiteQuality::versionedAsset('studio/privacy-preferences.css') }}">
+        <script src="{{ \App\Support\SiteQuality::versionedAsset('studio/site-measurement.js') }}" defer></script>
     @endif
 @endunless

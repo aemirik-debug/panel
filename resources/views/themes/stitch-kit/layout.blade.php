@@ -38,7 +38,7 @@
     @endforeach
     <link rel="stylesheet" href="{{ asset($assetBase.$screen.'.css') }}" @if ($hasMobile) media="(min-width: 768px)" @endif>
     @if ($hasMobile)<link rel="stylesheet" href="{{ asset($assetBase.$mobile.'.css') }}" media="(max-width: 767px)">@endif
-    <link rel="stylesheet" href="{{ asset('studio/sectors/kits/screen.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\SiteQuality::versionedAsset('studio/sectors/kits/screen.css') }}">
     <link rel="stylesheet" href="{{ asset('studio/sectors/presentation.css') }}">
     <script src="{{ asset('studio/sectors/kits/screen.js') }}" defer></script>
 </head>

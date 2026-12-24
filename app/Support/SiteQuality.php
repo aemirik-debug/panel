@@ -64,6 +64,11 @@ final class SiteQuality
         return $url.($query ? '?'.http_build_query($query) : '');
     }
 
+    public static function versionedAsset(string $path): string
+    {
+        return asset($path).'?v='.filemtime(public_path($path));
+    }
+
     public static function description(?string ...$options): string
     {
         foreach ($options as $option) {
