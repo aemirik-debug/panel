@@ -48,26 +48,61 @@ export function enableProjectDetails(root, byId) {
 }
 const showcaseAnimations = new WeakMap();
 
-export function previewShowcaseTabs(tabs, select) {
+export function connectShowcase(root, render) {
+    const group = root.querySelector('.moonpik-showcase-tabs');
+    if (!group) return;
+
+    const tabs = [...group.querySelectorAll('[data-hero-tab]')];
+    const indexes = tabs.map(tab => Number(tab.dataset.heroTab));
+    const counter = root.querySelector('[data-hero-counter]');
     const hovering = matchMedia('(hover: hover) and (pointer: fine)');
-    let timer = 0;
-    for (const tab of tabs) {
+    let current = -1;
+    let timer;
+
+    function select(position) {
+        clearTimeout(timer);
+        if (position === current) return;
+
+        const previous = indexes[current];
+        current = position;
+        tabs.forEach((tab, offset) => {
+            tab.setAttribute(tab.tagName === 'A' ? 'aria-current' : 'aria-pressed', String(offset === position));
+        });
+        counter.textContent = [position + 1, tabs.length].map(value => String(value).padStart(2, '0')).join(' / ');
+        render(indexes[position], previous);
+    }
+
+    tabs.forEach((tab, position) => {
         tab.addEventListener('mouseenter', () => {
-            if (!hovering.matches || tab.getAttribute('aria-selected') === 'true') return;
+            if (!hovering.matches || position === current) return;
             clearTimeout(timer);
-            timer = setTimeout(() => select(Number(tab.dataset.heroTab)), 220);
+            timer = setTimeout(() => select(position), 220);
         });
         tab.addEventListener('mouseleave', () => clearTimeout(timer));
-        tab.addEventListener('click', () => clearTimeout(timer));
-    }
-}
-
-export function syncShowcaseTabs(tabs, index) {
-    tabs.forEach(tab => {
-        const current = Number(tab.dataset.heroTab) === index;
-        tab.setAttribute('aria-selected', String(current));
-        tab.tabIndex = current ? 0 : -1;
+        if (tab.tagName === 'BUTTON') tab.addEventListener('click', () => select(position));
+        tab.addEventListener('keydown', event => {
+            const destinations = {
+                ArrowLeft: (position + tabs.length - 1) % tabs.length,
+                ArrowRight: (position + 1) % tabs.length,
+                Home: 0,
+                End: tabs.length - 1,
+            };
+            if (!Object.hasOwn(destinations, event.key)) return;
+            event.preventDefault();
+            const destination = destinations[event.key];
+            tabs[destination].focus();
+            select(destination);
+        });
     });
+
+    root.querySelectorAll('[data-hero-step]').forEach(button => {
+        button.addEventListener('click', () => {
+            const step = Number(button.dataset.heroStep);
+            select((current + step + tabs.length) % tabs.length);
+        });
+    });
+
+    if (tabs.length) select(0);
 }
 
 export function animateShowcase(element, direction) {

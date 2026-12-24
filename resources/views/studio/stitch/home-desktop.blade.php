@@ -84,25 +84,11 @@
         </div>
       </div>
 
-      @if ($sections->contains('references') && $featureProjects->keys()->intersect(array_keys(\App\Support\MoonPikStudio::PROJECTS))->isNotEmpty())
-<!-- Alt Katman: Dengeli Genişlikte Amiral Gemisi 4 Proje Vitrini -->
+      @if ($sections->contains('references') && $visibleFeatured->isNotEmpty())
       <div class="mx-auto max-w-6xl rounded-xl border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden">
-        <!-- Üst Vitrin Kontrol Çubuğu: Orijinal Logolu 4 Sekme + Önceki/Sonraki -->
         <div class="moonpik-showcase-rail">
           @include('studio.stitch.showcase-tabs')
-
-          <!-- Önceki / Sonraki Kontrolü -->
-          <div class="moonpik-showcase-controls">
-            <div class="flex items-center gap-gutter-sm">
-              <button type="button" data-mp-action="action-6" aria-label="Önceki proje" class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-colors duration-state-change hover:border-moonpik-teal">
-                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
-              </button>
-              <span id="hero-slide-counter" data-mp-id="hero-slide-counter" class="font-label text-label-sm text-light-on-surface-variant tabular-nums px-1">01 / 04</span>
-              <button type="button" data-mp-action="action-7" aria-label="Sonraki proje" class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-colors duration-state-change hover:border-moonpik-teal">
-                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
-              </button>
-            </div>
-          </div>
+          @include('studio.stitch.showcase-controls')
         </div>
 
         <!-- Işıltılı Sahne Alanı -->
@@ -110,7 +96,7 @@
           <div class="hero-grid-overlay pointer-events-none absolute inset-0 opacity-60" aria-hidden="true"></div>
 
           <!-- PROJE 0: BerberGo Beauty (Salon Komuta Kartı + Gerçek Uygulama Ekranlı Akıllı Telefon) -->
-          <div id="desktop-showcase-panel-0" role="tabpanel" aria-labelledby="desktop-showcase-tab-0" data-hero-panel="0" class="moonpik-showcase-panel relative z-10" @if ($visibleFeatured->first() !== 'berbergo-beauty') hidden @endif>
+          <div id="desktop-showcase-panel-0" role="region" aria-labelledby="desktop-showcase-tab-0" data-hero-panel="0" class="moonpik-showcase-panel relative z-10" @if ($visibleFeatured->first() !== 'berbergo-beauty') hidden @endif>
             <div class="min-w-0 flex flex-col gap-gutter-lg">
               <div class="flex flex-wrap items-center gap-gutter-md">
                 <div class="flex h-16 items-center justify-center rounded-xl border border-light-on-primary/25 bg-light-surface-container-lowest px-gutter-md py-1.5">
@@ -161,7 +147,7 @@
           </div>
 
           <!-- PROJE 1: BerberGo Store (B2B Tedarik Kartı + Gerçek Android Mağaza Ekranı) -->
-          <div id="desktop-showcase-panel-1" role="tabpanel" aria-labelledby="desktop-showcase-tab-1" data-hero-panel="1" class="moonpik-showcase-panel relative z-10" @if ($visibleFeatured->first() !== 'berbergo-store') hidden @endif>
+          <div id="desktop-showcase-panel-1" role="region" aria-labelledby="desktop-showcase-tab-1" data-hero-panel="1" class="moonpik-showcase-panel relative z-10" @if ($visibleFeatured->first() !== 'berbergo-store') hidden @endif>
             <div class="min-w-0 flex flex-col gap-gutter-lg">
               <div class="flex flex-wrap items-center gap-gutter-md">
                 <div class="flex h-14 items-center justify-center rounded-xl border border-light-on-primary/25 bg-light-surface-container-lowest px-gutter-md py-2">
@@ -211,7 +197,7 @@
           </div>
 
           <!-- PROJE 2: MoonPik Web Yönetim Sistemi (Çok Kiracılı SaaS Kontrol Kulesi) -->
-          <div id="desktop-showcase-panel-2" role="tabpanel" aria-labelledby="desktop-showcase-tab-2" data-hero-panel="2" class="moonpik-showcase-panel relative z-10" @if ($visibleFeatured->first() !== 'moonpik-panel') hidden @endif>
+          <div id="desktop-showcase-panel-2" role="region" aria-labelledby="desktop-showcase-tab-2" data-hero-panel="2" class="moonpik-showcase-panel relative z-10" @if ($visibleFeatured->first() !== 'moonpik-panel') hidden @endif>
             <div class="min-w-0 flex flex-col gap-gutter-lg">
               <div class="flex flex-wrap items-center gap-gutter-md">
                 <div class="flex h-16 items-center justify-center rounded-xl border border-light-on-primary/25 bg-light-surface-container-lowest px-gutter-md py-2.5">
@@ -258,7 +244,7 @@
           </div>
 
           <!-- PROJE 3: İstanbul Erkek Berberleri Odası (Kurumsal Portal + Mobil Uygulama) -->
-          <div id="desktop-showcase-panel-3" role="tabpanel" aria-labelledby="desktop-showcase-tab-3" data-hero-panel="3" class="moonpik-showcase-panel relative z-10" @if ($visibleFeatured->first() !== 'istanbul-erkek-berberleri-odasi') hidden @endif>
+          <div id="desktop-showcase-panel-3" role="region" aria-labelledby="desktop-showcase-tab-3" data-hero-panel="3" class="moonpik-showcase-panel relative z-10" @if ($visibleFeatured->first() !== 'istanbul-erkek-berberleri-odasi') hidden @endif>
             <div class="min-w-0 flex flex-col gap-gutter-lg">
               <div class="flex flex-wrap items-center gap-gutter-md">
                 <div class="flex h-16 items-center justify-center rounded-xl border border-light-on-primary/25 bg-light-surface-container-lowest px-gutter-md py-1.5">
@@ -303,6 +289,7 @@
               @include('studio.stitch.project-stage', ['kind' => 'web', 'art' => '/studio/stitch/istanbul-berberler-odasi.png', 'alt' => 'İstanbul Erkek Berberleri Odası logosu', 'caption' => 'Kurumsal web ve mobil uygulama'])
             </div>
           </div>
+          @include('studio.stitch.showcase-owned-panels')
         </div>
       </div>
 @endif

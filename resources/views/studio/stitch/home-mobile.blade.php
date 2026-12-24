@@ -48,16 +48,18 @@
     </section>
 
     <!-- İnteraktif Mobil Vitrin Slide Alanı -->
-    @if ($sections->contains('references') && $featureProjects->keys()->intersect(array_keys(\App\Support\MoonPikStudio::PROJECTS))->isNotEmpty())
+    @if ($sections->contains('references') && $visibleFeatured->isNotEmpty())
 <section class="px-gutter-md pb-section-sm">
       <div class="overflow-hidden rounded-xl border border-light-outline-variant bg-light-surface-container-lowest">
-        <!-- 2x2 Dokunmatik Proje Seçici -->
-        @include('studio.stitch.showcase-tabs')
+        <div class="moonpik-showcase-rail">
+          @include('studio.stitch.showcase-tabs')
+          @include('studio.stitch.showcase-controls')
+        </div>
 
         <!-- Koyu Turkuaz Sahne -->
-        <div id="mobile-showcase-panel" role="tabpanel" aria-labelledby="mobile-showcase-tab-0" class="hero-luminous-stage p-gutter-lg text-light-on-primary">
+        <div class="hero-luminous-stage p-gutter-lg text-light-on-primary">
           <div class="hero-grid-overlay pointer-events-none absolute inset-0 opacity-70" aria-hidden="true"></div>
-          <div class="relative z-10 flex flex-col gap-gutter-md">
+          <div id="mobile-showcase-panel" role="region" aria-labelledby="mobile-showcase-tab-{{ $visibleFeatured->keys()->first() }}" class="relative z-10 flex flex-col gap-gutter-md" @if ($visibleFeatured->keys()->first() >= count(\App\Support\MoonPikStudio::PROJECTS)) hidden @endif>
             <div class="flex items-center justify-between gap-gutter-sm">
               <div class="inline-flex items-center justify-center rounded-lg bg-light-surface-container-lowest px-3 py-1.5">
                 <img id="mobile-m-slide-logo" data-mp-id="m-slide-logo" src="/studio/brand-berbergo-beauty.png" alt="BerberGo Beauty" class="h-7 w-auto object-contain" loading="lazy" decoding="async">
@@ -91,6 +93,7 @@
               <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
             </a>
           </div>
+          @include('studio.stitch.showcase-owned-panels')
         </div>
       </div>
     </section>

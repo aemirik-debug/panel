@@ -1,30 +1,7 @@
-import { animateShowcase, enableProjectDetails, featuredSlugs, previewShowcaseTabs, projectRecords, syncShowcaseTabs } from './interactions';
+import { animateShowcase, connectShowcase, enableProjectDetails, featuredSlugs, projectRecords } from './interactions';
 
 export default function init(root, byId, listen) {
-    let currentHeroIndex = null;
     const records = projectRecords(root);
-    const tabs = [...root.querySelectorAll('[data-hero-tab]')];
-    const visible = tabs.map(tab => Number(tab.dataset.heroTab));
-
-        function selectHeroProject(index) {
-          const previous = currentHeroIndex;
-          currentHeroIndex = index;
-          const counterEl = byId('hero-slide-counter');
-          if (counterEl) {
-            counterEl.textContent = [visible.indexOf(index) + 1, visible.length].map(n => String(n).padStart(2,'0')).join(' / ');
-          }
-          root.querySelectorAll('[data-hero-panel]').forEach((panel, idx) => {
-            panel.hidden = idx !== index;
-            if (idx === index && previous !== null && previous !== index) animateShowcase(panel, Math.sign(index - previous));
-          });
-          syncShowcaseTabs(tabs, index);
-        }
-
-        function stepHeroProject(delta) {
-          if (!visible.length) return;
-          const nextIndex = (visible.indexOf(currentHeroIndex) + delta + visible.length) % visible.length;
-          selectHeroProject(visible[nextIndex]);
-        }
 
         const sectorData = [
           {
@@ -178,12 +155,6 @@ export default function init(root, byId, listen) {
         }
     listen(root, {
         'action-1': function (event) { byId('mobile-nav-drawer').showModal() },
-        'action-2': function (event) { selectHeroProject(0) },
-        'action-3': function (event) { selectHeroProject(1) },
-        'action-4': function (event) { selectHeroProject(2) },
-        'action-5': function (event) { selectHeroProject(3) },
-        'action-6': function (event) { stepHeroProject(-1) },
-        'action-7': function (event) { stepHeroProject(1) },
         'action-8': function (event) { openCaseDetail('berbergo-beauty') },
         'action-9': function (event) { openCaseDetail('berbergo-store') },
         'action-10': function (event) { openCaseDetail('moonpik-web') },
@@ -203,6 +174,11 @@ export default function init(root, byId, listen) {
         'action-24': function (event) { byId('mobile-nav-drawer').close() },
     });
     enableProjectDetails(root, byId);
-    previewShowcaseTabs(tabs, selectHeroProject);
-    if (visible.length) selectHeroProject(visible[0]);
+    const panels = root.querySelectorAll('[data-hero-panel]');
+    connectShowcase(root, (index, previous) => {
+        panels.forEach(panel => {
+            panel.hidden = Number(panel.dataset.heroPanel) !== index;
+            if (!panel.hidden && previous !== undefined) animateShowcase(panel, Math.sign(index - previous));
+        });
+    });
 }
