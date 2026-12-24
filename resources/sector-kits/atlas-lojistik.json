@@ -1,0 +1,270 @@
+{
+  "title": "Zamanında Teslimat, Güvenilir Filo ve Kesintisiz Destek.",
+  "intro": "Türkiye'nin 81 iline yayılan 250+ özmal araçlık modern filomuz, GPS canlı takip altyapımız ve 7/24 teknik destek ekibimizle tedarik zincirinizi hızlandırıyoruz.",
+  "about_title": "2011'den Bugüne Türkiye'nin Operasyonel Gücü",
+  "primary_module": "fleet",
+  "listing_module": "fleet",
+  "hero": "studio/sectors/kits/atlas-lojistik/116481768d60c0.webp",
+  "screens": {
+    "home": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "detail": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "index": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "about": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "contact": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-home": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-detail": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-contact": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    }
+  },
+  "records": {
+    "rates": [
+      {
+        "title": "Şehir İçi & Şehirler Arası Taşımacılık",
+        "summary": "Şehir İçi & Şehirler Arası Taşımacılık",
+        "body": "Şehir İçi & Şehirler Arası Taşımacılık"
+      },
+      {
+        "title": "Kurumsal Filo Kiralama",
+        "summary": "Kurumsal Filo Kiralama",
+        "body": "Kurumsal Filo Kiralama"
+      },
+      {
+        "title": "Depolama & Dağıtım",
+        "summary": "Depolama & Dağıtım",
+        "body": "Depolama & Dağıtım"
+      },
+      {
+        "title": "7/24 Teknik Destek",
+        "summary": "7/24 Teknik Destek",
+        "body": "7/24 Teknik Destek"
+      }
+    ],
+    "fleet": [
+      {
+        "title": "Euro 6 Frigorifik Filo & Soğuk Zincir Taşımacılığı",
+        "summary": "Atlas Lojistik soğuk zincir filosu, yükleme noktasından nihai teslimat rampasına kadar ürün bütünlüğünü koruyan çift evaporatörlü Thermo King ve Carrier üniteli dorselerden oluşur. Tüm araçlarımız 7/24 uydu telemetrisiyle izlenir ve müşterilerimize anlık sıcaklık grafiği sunulur.",
+        "body": "Atlas Lojistik soğuk zincir filosu, yükleme noktasından nihai teslimat rampasına kadar ürün bütünlüğünü koruyan çift evaporatörlü Thermo King ve Carrier üniteli dorselerden oluşur. Tüm araçlarımız 7/24 uydu telemetrisiyle izlenir ve müşterilerimize anlık sıcaklık grafiği sunulur.",
+        "image": "studio/sectors/kits/atlas-lojistik/f69dc58b04a21b.webp",
+        "details": {
+          "segment": "heavy",
+          "seats": 3,
+          "gallery": [
+            "studio/sectors/kits/atlas-lojistik/44b658fac38441.webp",
+            "studio/sectors/kits/atlas-lojistik/116481768d60c0.webp"
+          ]
+        }
+      },
+      {
+        "title": "Euro 6 Çekici & Frigorifik Dorse",
+        "summary": "-24°C ile +18°C arası dijital ısı sensörlü, çift şoförlü ve uydu takipli uzun yol taşımacılık paketi.",
+        "body": "-24°C ile +18°C arası dijital ısı sensörlü, çift şoförlü ve uydu takipli uzun yol taşımacılık paketi.",
+        "image": "studio/sectors/kits/atlas-lojistik/f69dc58b04a21b.webp",
+        "details": {
+          "segment": "heavy",
+          "seats": 3
+        }
+      },
+      {
+        "title": "Ekspres Panelvan & Kamyonet",
+        "summary": "Şehir içi kısıtlamalarına takılmadan aynı gün teslimat ve kurumsal saha dağıtım operasyonları için ideal.",
+        "body": "Şehir içi kısıtlamalarına takılmadan aynı gün teslimat ve kurumsal saha dağıtım operasyonları için ideal.",
+        "image": "studio/sectors/kits/atlas-lojistik/44cee76333e581.webp",
+        "details": {
+          "segment": "commercial",
+          "seats": 3
+        }
+      },
+      {
+        "title": "Mega Tenteli & Depo Entegrasyonu",
+        "summary": "Otomotiv ve sanayi tedarikçileri için yüksek hacimli mega dorse taşımacılığı ve WMS stok yönetimi.",
+        "body": "Otomotiv ve sanayi tedarikçileri için yüksek hacimli mega dorse taşımacılığı ve WMS stok yönetimi.",
+        "image": "studio/sectors/kits/atlas-lojistik/44b658fac38441.webp",
+        "details": {
+          "segment": "heavy",
+          "seats": 3
+        }
+      },
+      {
+        "title": "Şehir İçi Ekspres Panelvan",
+        "summary": "15 m³ iç hacim ile hızlı şehir içi dağıtım ve kurye operasyonları.",
+        "body": "15 m³ iç hacim ile hızlı şehir içi dağıtım ve kurye operasyonları.",
+        "image": "studio/sectors/kits/atlas-lojistik/44cee76333e581.webp",
+        "details": {
+          "segment": "commercial",
+          "seats": 3
+        }
+      },
+      {
+        "title": "Bursa-Gebze Otomotiv Milk-Run Hattı",
+        "summary": "14 yan sanayi tedarikçisinden günlük JIT (Tam Zamanında) parça toplama operasyonu.",
+        "body": "14 yan sanayi tedarikçisinden günlük JIT (Tam Zamanında) parça toplama operasyonu.",
+        "image": "studio/sectors/kits/atlas-lojistik/44b658fac38441.webp",
+        "details": {
+          "segment": "heavy",
+          "seats": 3
+        }
+      },
+      {
+        "title": "Gebze 12.000 m² Aktarma Merkezi Açıldı",
+        "summary": "24 rampalı yeni aktarma merkezimiz ile Marmara bölgesi teslimat hızımız %35 arttı.",
+        "body": "24 rampalı yeni aktarma merkezimiz ile Marmara bölgesi teslimat hızımız %35 arttı.",
+        "image": "studio/sectors/kits/atlas-lojistik/116481768d60c0.webp",
+        "details": {
+          "segment": "heavy",
+          "seats": 3
+        }
+      },
+      {
+        "title": "Ulusal Perakende Zinciri 60 Araçlık Filo",
+        "summary": "81 ildeki mağaza dağıtımları için özel giydirmeli ve GPS entegreli kiralık filo projesi.",
+        "body": "81 ildeki mağaza dağıtımları için özel giydirmeli ve GPS entegreli kiralık filo projesi.",
+        "image": "studio/sectors/kits/atlas-lojistik/e1f7cdf7b05177.webp",
+        "details": {
+          "segment": "heavy",
+          "seats": 3
+        }
+      },
+      {
+        "title": "İlaç Lojistiği GDP Sertifikası Yenilendi",
+        "summary": "Soğuk zincir filomuz uluslararası medikal taşımacılık denetimini başarıyla geçti.",
+        "body": "Soğuk zincir filomuz uluslararası medikal taşımacılık denetimini başarıyla geçti.",
+        "image": "studio/sectors/kits/atlas-lojistik/f69dc58b04a21b.webp",
+        "details": {
+          "segment": "heavy",
+          "seats": 3
+        }
+      }
+    ],
+    "bulletins": [
+      {
+        "title": "Gebze Yeni Aktarma Merkezi Devreye Alındı",
+        "summary": "Marmara sanayi koridorundaki sevkiyat hızını %35 artıran 12.000 m² yeni tesisimiz tam kapasite çalışmaya başladı.",
+        "body": "Marmara sanayi koridorundaki sevkiyat hızını %35 artıran 12.000 m² yeni tesisimiz tam kapasite çalışmaya başladı."
+      },
+      {
+        "title": "Filomuza 40 Adet Yeni Euro 6 Çekici Katıldı",
+        "summary": "Düşük emisyonlu ve yakıt tasarruflu yeni nesil çekicilerimizle 2027 karbon azaltım hedeflerimizi destekliyoruz.",
+        "body": "Düşük emisyonlu ve yakıt tasarruflu yeni nesil çekicilerimizle 2027 karbon azaltım hedeflerimizi destekliyoruz."
+      },
+      {
+        "title": "İlaç & Soğuk Zincir GDP Sertifikasyonu Yenilendi",
+        "summary": "Medikal ve gıda taşımacılığında kesintisiz ısı doğrulama sistemimiz uluslararası GDP denetiminden tam puan aldı.",
+        "body": "Medikal ve gıda taşımacılığında kesintisiz ısı doğrulama sistemimiz uluslararası GDP denetiminden tam puan aldı."
+      }
+    ],
+    "people": [
+      {
+        "title": "Murat Karahan",
+        "summary": "20 yıllık ağır vasıta filo yönetimi ve entegre lojistik yatırımları deneyimi.",
+        "body": "20 yıllık ağır vasıta filo yönetimi ve entegre lojistik yatırımları deneyimi.",
+        "image": "studio/sectors/kits/atlas-lojistik/6f35085dcdc378.webp",
+        "details": {
+          "role": "20 yıllık ağır vasıta filo yönetimi ve entegre lojistik yatırımları deneyimi."
+        }
+      },
+      {
+        "title": "Selin Aksoy",
+        "summary": "81 il dağıtım ağı, soğuk zincir ve SLA performans süreçlerinden sorumlu.",
+        "body": "81 il dağıtım ağı, soğuk zincir ve SLA performans süreçlerinden sorumlu.",
+        "image": "studio/sectors/kits/atlas-lojistik/d6ecac461edc92.webp",
+        "details": {
+          "role": "81 il dağıtım ağı, soğuk zincir ve SLA performans süreçlerinden sorumlu."
+        }
+      },
+      {
+        "title": "Emre Çetin",
+        "summary": "250+ araçlık parkurun bakım, telemetri ve 7/24 yol yardım koordinasyonu.",
+        "body": "250+ araçlık parkurun bakım, telemetri ve 7/24 yol yardım koordinasyonu.",
+        "image": "studio/sectors/kits/atlas-lojistik/4a82d587b4be40.webp",
+        "details": {
+          "role": "250+ araçlık parkurun bakım, telemetri ve 7/24 yol yardım koordinasyonu."
+        }
+      }
+    ],
+    "faq": [
+      {
+        "title": "81 ilin tamamına sevkiyat yapıyor musunuz?",
+        "summary": "Evet. Türkiye genelindeki 14 bölge aktarma merkezimiz ve 250+ araçlık özmal filomuzla 81 ile planlı komple ve parsiyel teslimat sağlıyoruz.",
+        "body": "Evet. Türkiye genelindeki 14 bölge aktarma merkezimiz ve 250+ araçlık özmal filomuzla 81 ile planlı komple ve parsiyel teslimat sağlıyoruz."
+      },
+      {
+        "title": "Kurumsal filo kiralama sözleşme süreleri nedir?",
+        "summary": "Minimum 12 aydan 48 aya kadar esnek operasyonel kiralama seçenekleri sunuyoruz. Periyodik bakım, kasko, sigorta ve lastik değişimi pakete dahildir.",
+        "body": "Minimum 12 aydan 48 aya kadar esnek operasyonel kiralama seçenekleri sunuyoruz. Periyodik bakım, kasko, sigorta ve lastik değişimi pakete dahildir."
+      },
+      {
+        "title": "7/24 yol yardım ve ikame araç desteği nasıl işler?",
+        "summary": "Arıza veya kaza durumunda 7/24 çağrı hattımız üzerinden anında mobil ekip yönlendirilir ve 4 saat içinde ikame araç tahsis edilir.",
+        "body": "Arıza veya kaza durumunda 7/24 çağrı hattımız üzerinden anında mobil ekip yönlendirilir ve 4 saat içinde ikame araç tahsis edilir."
+      },
+      {
+        "title": "Yüklerimiz sigortalı mı ve canlı takip yapabilir miyiz?",
+        "summary": "Tüm sevkiyatlar CMR ve Emtia Nakliyat Sigortası kapsamındadır. Müşteri portalımız üzerinden araç konumunu ve ısı verilerini anlık izleyebilirsiniz.",
+        "body": "Tüm sevkiyatlar CMR ve Emtia Nakliyat Sigortası kapsamındadır. Müşteri portalımız üzerinden araç konumunu ve ısı verilerini anlık izleyebilirsiniz."
+      }
+    ]
+  }
+}

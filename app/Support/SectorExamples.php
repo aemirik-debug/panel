@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\SectorEntry;
 use App\Models\Tenant;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class SectorExamples
@@ -113,18 +114,41 @@ class SectorExamples
             return;
         }
 
+        $theme = SectorCatalog::style($site->sector_style, $profile);
+        $originalKit = StitchSectorKit::available($theme);
         foreach (array_intersect(array_keys(SectorCatalog::MODULES), $site->activeModules()) as $module) {
             if (SectorCatalog::MODULES[$module]['publicationConsent'] ?? false) {
                 continue;
             }
-            foreach (self::records($profile, $module) as $sample) {
+            $samples = $originalKit ? StitchSectorKit::records($theme, $profile, $module) : self::records($profile, $module);
+            foreach ($samples as $sample) {
+                if (SectorEntry::query()->where('module', $module)->where('slug', $sample->slug)->exists()) {
+                    continue;
+                }
                 $attributes = $sample->getAttributes();
                 $attributes['details'] = $sample->details;
                 unset($attributes['details']['document_url']);
                 $attributes['published_at'] = null;
-                $attributes['image'] = null;
+                $attributes['image'] = $originalKit ? self::copyKitImage($sample->image, $site) : null;
+                if ($originalKit && isset($attributes['details']['gallery'])) {
+                    $attributes['details']['gallery'] = array_values(array_filter(array_map(
+                        fn (string $path) => self::copyKitImage($path, $site),
+                        $attributes['details']['gallery'],
+                    )));
+                }
                 SectorEntry::firstOrCreate(['module' => $module, 'slug' => $sample->slug], $attributes);
             }
         }
+    }
+
+    private static function copyKitImage(?string $path, Tenant $site): ?string
+    {
+        if (! $path || ! str_starts_with($path, 'studio/sectors/kits/') || ! is_file(public_path($path))) {
+            return null;
+        }
+
+        $target = 'sector-media/'.$site->getKey().'/'.basename($path);
+
+        return Storage::disk('public')->put($target, file_get_contents(public_path($path))) ? $target : null;
     }
 }

@@ -18,6 +18,7 @@ use App\Support\SectorCatalog;
 use App\Support\SectorPortfolio;
 use App\Support\SectorThemeCatalog;
 use App\Support\SiteTheme;
+use App\Support\StitchSectorKit;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -206,15 +207,27 @@ class SectorSaasTest extends TestCase
             $profile = $design['example'];
             $module = SectorPortfolio::PROFILES[$profile]['modules'][0];
             $path = SectorCatalog::MODULES[$module]['path'];
-            $example = \App\Support\SectorExamples::records($profile, $module)->first();
+            $originalKit = StitchSectorKit::available($code);
+            $example = ($originalKit ? StitchSectorKit::records($code, $profile, $module)
+                : \App\Support\SectorExamples::records($profile, $module))->first();
             $root = rtrim(config('app.url'), '/')."/admin/sablon-onizleme/$profile";
             $theme = 'data-sector-theme="'.$code.'"';
 
             $this->get("$root?stil=$code")->assertOk()->assertSee($design['name'])->assertSee($theme, false);
+            if ($originalKit) {
+                $this->get("$root/$path?stil=$code")->assertOk()
+                    ->assertSee('data-kit-record', false)->assertSee($example->title);
+            }
             $this->get("$root/$path?stil=$code&q=eslesmeyen-kayit")->assertOk()->assertSee('Gösterilecek kayıt bulunamadı.')->assertSee($theme, false);
             $this->get("$root/$path/{$example->slug}?stil=$code")->assertOk()->assertSee($example->title)->assertSee($theme, false);
             $this->get("$root/kurumsal?stil=$code")->assertOk()->assertSee($theme, false);
             $this->get("$root/basvuru?stil=$code")->assertOk()->assertSee('Bu örnek form veri göndermez')->assertSee($theme, false);
+            if ($originalKit) {
+                foreach (['home', 'index', 'detail', 'about', 'contact', 'mobile-home', 'mobile-detail', 'mobile-contact'] as $screen) {
+                    $this->assertFileExists(public_path("studio/sectors/kits/{$code}/{$screen}.css"));
+                    $this->assertTrue(view()->exists("themes.stitch-kit.{$code}.{$screen}"));
+                }
+            }
         }
 
         $site = $this->site('turizm');

@@ -1,0 +1,238 @@
+{
+  "title": "Ritmini Keşfet, Sahneye Adım At.",
+  "intro": "Dans, müzik ve sahne sanatlarında her yaştan öğrenciye ilham veren modern stüdyolarımızda profesyonel eğitmenlerle kendi ritmini bul.",
+  "about_title": "Sanatı Herkes İçin Erişilebilir Kılıyoruz.",
+  "primary_module": "courses",
+  "listing_module": "courses",
+  "hero": "studio/sectors/kits/ritim-akademi/c2e6bbc9663b21.webp",
+  "screens": {
+    "home": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "detail": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "index": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "about": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "contact": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-home": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased pb-24",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-detail": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased pb-24",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-contact": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    }
+  },
+  "records": {
+    "courses": [
+      {
+        "title": "Salsa & Bachata Akademi Programı",
+        "summary": "Salsa & Bachata programımız daha önce hiç dans etmemiş katılımcılar için adım adım ritim duygusu ve vücut koordinasyonu oluşturur. Her dersin sonunda eş değiştirmeli pratiklerle sosyal dans ortamına hızla adapte olursunuz.",
+        "body": "Salsa & Bachata programımız daha önce hiç dans etmemiş katılımcılar için adım adım ritim duygusu ve vücut koordinasyonu oluşturur. Her dersin sonunda eş değiştirmeli pratiklerle sosyal dans ortamına hızla adapte olursunuz.",
+        "image": "studio/sectors/kits/ritim-akademi/c76cb57dad4d56.webp",
+        "details": {
+          "gallery": [
+            "studio/sectors/kits/ritim-akademi/c2e6bbc9663b21.webp",
+            "studio/sectors/kits/ritim-akademi/2717fb2ac6515d.webp",
+            "studio/sectors/kits/ritim-akademi/55b028d3cd8c65.webp"
+          ]
+        }
+      },
+      {
+        "title": "Salsa & Bachata",
+        "summary": "Sosyal dans geceleriyle desteklenen ritim, partner uyumu ve akıcı dönüş teknikleri eğitimi.",
+        "body": "Sosyal dans geceleriyle desteklenen ritim, partner uyumu ve akıcı dönüş teknikleri eğitimi.",
+        "image": "studio/sectors/kits/ritim-akademi/c76cb57dad4d56.webp"
+      },
+      {
+        "title": "Modern Dans",
+        "summary": "Beden farkındalığı, nefes kontrolü ve çağdaş koreografi üretimi.",
+        "body": "Beden farkındalığı, nefes kontrolü ve çağdaş koreografi üretimi.",
+        "image": "studio/sectors/kits/ritim-akademi/c2e6bbc9663b21.webp"
+      },
+      {
+        "title": "Çocuk Balesi",
+        "summary": "Duruş, esneklik ve müzik kulağını geliştiren eğlenceli temel bale eğitimi.",
+        "body": "Duruş, esneklik ve müzik kulağını geliştiren eğlenceli temel bale eğitimi.",
+        "image": "studio/sectors/kits/ritim-akademi/d32597413871b4.webp"
+      },
+      {
+        "title": "Hip-Hop",
+        "summary": "Yüksek enerjili street dance, groove ve yarışma koreografi takımları.",
+        "body": "Yüksek enerjili street dance, groove ve yarışma koreografi takımları.",
+        "image": "studio/sectors/kits/ritim-akademi/724f513a33d0dc.webp"
+      },
+      {
+        "title": "Piyano & Gitar",
+        "summary": "Akustik ve modern repertuvarla konservatuvara veya hobiye yönelik enstrüman dersleri.",
+        "body": "Akustik ve modern repertuvarla konservatuvara veya hobiye yönelik enstrüman dersleri.",
+        "image": "studio/sectors/kits/ritim-akademi/a5383ba1217348.webp"
+      },
+      {
+        "title": "Kış Sahne Gösterisi",
+        "summary": "Tüm akademi branşlarının yıl ortası büyük sahne buluşması.",
+        "body": "Tüm akademi branşlarının yıl ortası büyük sahne buluşması.",
+        "image": "studio/sectors/kits/ritim-akademi/2717fb2ac6515d.webp"
+      }
+    ],
+    "passes": [
+      {
+        "title": "Başlangıç",
+        "summary": "₺1.650 / ay",
+        "body": "₺1.650 / ay"
+      },
+      {
+        "title": "Aylık Paket",
+        "summary": "₺2.400 / ay",
+        "body": "₺2.400 / ay"
+      },
+      {
+        "title": "Özel Ders",
+        "summary": "₺1.100 / saat",
+        "body": "₺1.100 / saat"
+      }
+    ],
+    "people": [
+      {
+        "title": "Defne Yılmaz",
+        "summary": "MSGSÜ Çağdaş Dans mezunu, 9 yıllık sahne ve koreografi deneyimi.",
+        "body": "MSGSÜ Çağdaş Dans mezunu, 9 yıllık sahne ve koreografi deneyimi.",
+        "image": "studio/sectors/kits/ritim-akademi/42f6e7dffc6e58.webp",
+        "details": {
+          "role": "MSGSÜ Çağdaş Dans mezunu, 9 yıllık sahne ve koreografi deneyimi."
+        }
+      },
+      {
+        "title": "Kerem Demir",
+        "summary": "Avrupa Latin Şampiyonası finalisti, sosyal dans eğitmeni.",
+        "body": "Avrupa Latin Şampiyonası finalisti, sosyal dans eğitmeni.",
+        "image": "studio/sectors/kits/ritim-akademi/1dcc5f2e3b481b.webp",
+        "details": {
+          "role": "Avrupa Latin Şampiyonası finalisti, sosyal dans eğitmeni."
+        }
+      },
+      {
+        "title": "Selin Aksoy",
+        "summary": "Devlet Konservatuvarı mezunu, çocuk ve yetişkin piyano pedagogu.",
+        "body": "Devlet Konservatuvarı mezunu, çocuk ve yetişkin piyano pedagogu.",
+        "image": "studio/sectors/kits/ritim-akademi/6b84c2b6408b18.webp",
+        "details": {
+          "role": "Devlet Konservatuvarı mezunu, çocuk ve yetişkin piyano pedagogu."
+        }
+      },
+      {
+        "title": "Emre Çelik",
+        "summary": "Red Bull Dance Your Style yarışmacısı ve urban koreograf.",
+        "body": "Red Bull Dance Your Style yarışmacısı ve urban koreograf.",
+        "image": "studio/sectors/kits/ritim-akademi/a93c4634418332.webp",
+        "details": {
+          "role": "Red Bull Dance Your Style yarışmacısı ve urban koreograf."
+        }
+      }
+    ],
+    "events_program": [
+      {
+        "title": "Yeni Yıl Latin Gecesi",
+        "summary": "Saat 20:30 • Tüm seviyelere açık Salsa & Bachata sosyal dans buluşması.",
+        "body": "Saat 20:30 • Tüm seviyelere açık Salsa & Bachata sosyal dans buluşması.",
+        "details": {
+          "location": "Etkinlik salonu"
+        }
+      },
+      {
+        "title": "Kış Sahne Gösterisi",
+        "summary": "Saat 19:00 • Zorlu Sahne’de tüm branşların yıl ortası performansları.",
+        "body": "Saat 19:00 • Zorlu Sahne’de tüm branşların yıl ortası performansları.",
+        "details": {
+          "location": "Etkinlik salonu"
+        }
+      },
+      {
+        "title": "Akustik Piyano Resitali",
+        "summary": "Saat 16:00 • Ritim Akademi Ana Salon’da öğrenci ve eğitmen dinletisi.",
+        "body": "Saat 16:00 • Ritim Akademi Ana Salon’da öğrenci ve eğitmen dinletisi.",
+        "details": {
+          "location": "Etkinlik salonu"
+        }
+      }
+    ],
+    "faq": [
+      {
+        "title": "Ücretsiz deneme dersine nasıl katılabilirim?",
+        "summary": "Ana sayfadaki veya iletişim sayfasındaki ön kayıt formunu doldurmanız yeterlidir. Eğitim danışmanımız aynı gün içinde sizinle iletişime geçerek uygun gün ve saati onaylar.",
+        "body": "Ana sayfadaki veya iletişim sayfasındaki ön kayıt formunu doldurmanız yeterlidir. Eğitim danışmanımız aynı gün içinde sizinle iletişime geçerek uygun gün ve saati onaylar."
+      },
+      {
+        "title": "Partnerim olmadan Latin danslarına kayıt olabilir miyim?",
+        "summary": "Evet, sınıflarımız lider ve takipçi dengesi gözetilerek oluşturulur; ders içinde partner rotasyonu yapılır.",
+        "body": "Evet, sınıflarımız lider ve takipçi dengesi gözetilerek oluşturulur; ders içinde partner rotasyonu yapılır."
+      },
+      {
+        "title": "Müzik dersleri için kendi enstrümanımı getirmem gerekiyor mu?",
+        "summary": "Stüdyolarımızda akustik piyanolar ve çalışma gitarları mevcuttur. İlk derste enstrüman getirmeniz gerekmez.",
+        "body": "Stüdyolarımızda akustik piyanolar ve çalışma gitarları mevcuttur. İlk derste enstrüman getirmeniz gerekmez."
+      },
+      {
+        "title": "Katılamadığım derslerin telafisini yapabilir miyim?",
+        "summary": "Evet, ders saatinden en az 4 saat önce bilgi verdiğinizde aynı ay içindeki paralel gruplarda telafi dersi alabilirsiniz.",
+        "body": "Evet, ders saatinden en az 4 saat önce bilgi verdiğinizde aynı ay içindeki paralel gruplarda telafi dersi alabilirsiniz."
+      }
+    ]
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "title": "Ege'nin Sakinliğinde Zamansız Bir Konaklama.",
+  "intro": "Zeytin ağaçlarının gölgesinde, el işçiliği taş mimari ve mevsimsel Ege mutfağıyla buluşan 18 özel odalı sığınak.",
+  "about_title": "Taşın Hafızasında Yaşayan Bir Ege Konağı",
+  "primary_module": "rooms",
+  "listing_module": "rooms",
+  "hero": "studio/sectors/kits/mavi-tas-otel/60c5a92c210bf8.webp",
+  "screens": {
+    "home": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Playfair:ital,wght@0,400;0,500;0,600;1,400&display=swap",
+        "https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "detail": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Playfair:ital,wght@0,400;0,500;0,600;1,400&display=swap",
+        "https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "index": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Playfair:ital,wght@0,400;0,500;0,600;1,400&display=swap",
+        "https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "about": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Playfair:ital,wght@0,400;0,500;0,600;1,400&display=swap",
+        "https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "contact": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Playfair:ital,wght@0,400;0,500;0,600;1,400&display=swap",
+        "https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-home": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased pb-20",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Playfair:ital,wght@0,400;0,500;0,600;1,400&display=swap",
+        "https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-detail": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased pb-24",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Playfair:ital,wght@0,400;0,500;0,600;1,400&display=swap",
+        "https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-contact": {
+      "body": "bg-light-surface text-light-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Playfair:ital,wght@0,400;0,500;0,600;1,400&display=swap",
+        "https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    }
+  },
+  "records": {
+    "rooms": [
+      {
+        "title": "Gün Batımı Teras Villa",
+        "summary": "Müstakil taş teras, soğutmalı dalma havuzu ve kesintisiz koy manzarasıyla tam mahremiyet.",
+        "body": "Müstakil taş teras, soğutmalı dalma havuzu ve kesintisiz koy manzarasıyla tam mahremiyet.",
+        "image": "studio/sectors/kits/mavi-tas-otel/7856f41b73b858.webp",
+        "details": {
+          "guests": 2,
+          "area": 32
+        }
+      },
+      {
+        "title": "Mavi Taş Süit",
+        "summary": "Kemerli taş pencerelerden Ege ufkuna açılan, özel balkonlu ve doğal keten tekstilli imza süitimiz.",
+        "body": "Kemerli taş pencerelerden Ege ufkuna açılan, özel balkonlu ve doğal keten tekstilli imza süitimiz.",
+        "image": "studio/sectors/kits/mavi-tas-otel/8a192f21827188.webp",
+        "details": {
+          "guests": 2,
+          "area": 32
+        }
+      },
+      {
+        "title": "Zeytin Avlu Odası",
+        "summary": "Asırlık zeytin ağaçlarına açılan zemin kat verandası, meşe mobilyalar ve serin taş zemin.",
+        "body": "Asırlık zeytin ağaçlarına açılan zemin kat verandası, meşe mobilyalar ve serin taş zemin.",
+        "image": "studio/sectors/kits/mavi-tas-otel/2200391b5c980a.webp",
+        "details": {
+          "guests": 2,
+          "area": 32
+        }
+      },
+      {
+        "title": "Şefin Ege Tadım Menüsü",
+        "summary": "Zeytin ağaçları altında yerel üreticilerden seçilen ürünlerle hazırlanan akşam tadım deneyimi.",
+        "body": "Zeytin ağaçları altında yerel üreticilerden seçilen ürünlerle hazırlanan akşam tadım deneyimi.",
+        "image": "studio/sectors/kits/mavi-tas-otel/754fada2eaff11.webp",
+        "details": {
+          "guests": 2,
+          "area": 32
+        }
+      },
+      {
+        "title": "Özel Gulet Tekne Turu",
+        "summary": "Çeşme ve Ildır koylarında gün boyu yüzme molaları ve teknede taze Ege öğle yemeği.",
+        "body": "Çeşme ve Ildır koylarında gün boyu yüzme molaları ve teknede taze Ege öğle yemeği.",
+        "image": "studio/sectors/kits/mavi-tas-otel/3722bc722b6a8c.webp",
+        "details": {
+          "guests": 2,
+          "area": 32
+        }
+      },
+      {
+        "title": "Zeytinyağı Tadım Atölyesi",
+        "summary": "Avluda tadım uzmanımız eşliğinde erken hasat soğuk sıkım Ege zeytinyağlarını keşfedin.",
+        "body": "Avluda tadım uzmanımız eşliğinde erken hasat soğuk sıkım Ege zeytinyağlarını keşfedin.",
+        "image": "studio/sectors/kits/mavi-tas-otel/51a4261de06832.webp",
+        "details": {
+          "guests": 2,
+          "area": 32
+        }
+      }
+    ],
+    "offers": [
+      {
+        "title": "Erken Rezervasyon",
+        "summary": "Yaz ve sonbahar konaklamalarınızı 30 gün önceden planlayın, kahvaltı dahil özel ayrıcalıklardan yararlanın.",
+        "body": "Yaz ve sonbahar konaklamalarınızı 30 gün önceden planlayın, kahvaltı dahil özel ayrıcalıklardan yararlanın."
+      },
+      {
+        "title": "Balayı Paketi",
+        "summary": "Süitinizde karşılama ikramı, mum ışığında şef tadım menüsü ve geç çıkış imkânıyla romantik kaçamak.",
+        "body": "Süitinizde karşılama ikramı, mum ışığında şef tadım menüsü ve geç çıkış imkânıyla romantik kaçamak."
+      },
+      {
+        "title": "Tekne Turu",
+        "summary": "Otelimize ait geleneksel ahşap gulet ile saklı Ege koylarında tam gün yüzme ve güvertede öğle yemeği.",
+        "body": "Otelimize ait geleneksel ahşap gulet ile saklı Ege koylarında tam gün yüzme ve güvertede öğle yemeği."
+      }
+    ],
+    "people": [
+      {
+        "title": "Elif Demir",
+        "summary": "15 yıllık Akdeniz otelciliği deneyimiyle her misafirin konaklamasını kişiselleştirilmiş bir deneyime dönüştürüyor.",
+        "body": "15 yıllık Akdeniz otelciliği deneyimiyle her misafirin konaklamasını kişiselleştirilmiş bir deneyime dönüştürüyor.",
+        "image": "studio/sectors/kits/mavi-tas-otel/6e116df16e2978.webp",
+        "details": {
+          "role": "15 yıllık Akdeniz otelciliği deneyimiyle her misafirin konaklamasını kişiselleştirilmiş bir deneyime dönüştürüyor."
+        }
+      },
+      {
+        "title": "Emre Karahan",
+        "summary": "Ege otları, odun ateşi teknikleri ve sıfır atık mutfak felsefesiyle mevsimsel tadım menülerimize imza atıyor.",
+        "body": "Ege otları, odun ateşi teknikleri ve sıfır atık mutfak felsefesiyle mevsimsel tadım menülerimize imza atıyor.",
+        "image": "studio/sectors/kits/mavi-tas-otel/1edd1f653274bc.webp",
+        "details": {
+          "role": "Ege otları, odun ateşi teknikleri ve sıfır atık mutfak felsefesiyle mevsimsel tadım menülerimize imza atıyor."
+        }
+      }
+    ],
+    "faq": [
+      {
+        "title": "Otele giriş (check-in) ve çıkış (check-out) saatleri nelerdir?",
+        "summary": "Odalarımıza giriş saat 14:00 itibarıyla başlar, çıkış işlemlerimiz saat 12:00'ye kadar tamamlanır. Müsaitlik durumuna göre erken giriş veya geç çıkış imkânı sağlanmaktadır.",
+        "body": "Odalarımıza giriş saat 14:00 itibarıyla başlar, çıkış işlemlerimiz saat 12:00'ye kadar tamamlanır. Müsaitlik durumuna göre erken giriş veya geç çıkış imkânı sağlanmaktadır."
+      },
+      {
+        "title": "Restoranınız otel dışında konaklayan misafirlere de açık mı?",
+        "summary": "Evet, Mavi Taş Restoran akşam servisimiz (18:30 – 23:30) ön rezervasyon ile dışarıdan gelen tüm misafirlerimize açıktır.",
+        "body": "Evet, Mavi Taş Restoran akşam servisimiz (18:30 – 23:30) ön rezervasyon ile dışarıdan gelen tüm misafirlerimize açıktır."
+      },
+      {
+        "title": "Evcil hayvan kabul ediyor musunuz?",
+        "summary": "Zeytin Avlu Odalarımızda 10 kg altındaki küçük ırk evcil dostlarımızı ön bilgilendirme ile memnuniyetle ağırlıyoruz.",
+        "body": "Zeytin Avlu Odalarımızda 10 kg altındaki küçük ırk evcil dostlarımızı ön bilgilendirme ile memnuniyetle ağırlıyoruz."
+      },
+      {
+        "title": "Havalimanı transferi ve otopark imkânı var mı?",
+        "summary": "Misafirlerimize ücretsiz vale otopark hizmeti sunuyoruz. Ayrıca İzmir Adnan Menderes Havalimanı'ndan özel araçla transfer talep edebilirsiniz.",
+        "body": "Misafirlerimize ücretsiz vale otopark hizmeti sunuyoruz. Ayrıca İzmir Adnan Menderes Havalimanı'ndan özel araçla transfer talep edebilirsiniz."
+      }
+    ]
+  }
+}

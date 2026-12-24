@@ -1,0 +1,255 @@
+{
+  "title": "Sağlıklı ve Doğal Gülüşler İçin Uzman Diş Hekimliği",
+  "intro": "Nişantaşı’ndaki modern kliniğimizde, dijital diş hekimliği ve kişiye özel estetik tasarım yaklaşımıyla konforlu, şeffaf ve kalıcı tedaviler sunuyoruz.",
+  "about_title": "Bilimsel Diş Hekimliği ile Sakin ve Şeffaf Bir Deneyim",
+  "primary_module": "clinical_services",
+  "listing_module": "articles",
+  "hero": "studio/sectors/kits/lumina-klinik/7f0ef52e79453e.webp",
+  "screens": {
+    "home": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Playfair:wght@500;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "detail": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Playfair:wght@500;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "index": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Playfair:wght@500;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "about": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Playfair:wght@500;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "contact": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Playfair:wght@500;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-home": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Playfair:wght@500;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-detail": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Playfair:wght@500;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-contact": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Playfair:wght@500;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    }
+  },
+  "records": {
+    "clinical_services": [
+      {
+        "title": "Dijital Rehberli İmplant Tedavisi",
+        "summary": "Lumina Diş & Estetik Kliniği’nde implant uygulamaları, geleneksel serbest el cerrahisinin ötesinde 3D Konik Işınlı Bilgisayarlı Tomografi (CBCT) ve ağız içi dijital tarama verilerinin birleştirilmesiyle planlanır. Bu sayede implant açısı ve derinliği milimetrik hassasiyetle belirlenir.",
+        "body": "Lumina Diş & Estetik Kliniği’nde implant uygulamaları, geleneksel serbest el cerrahisinin ötesinde 3D Konik Işınlı Bilgisayarlı Tomografi (CBCT) ve ağız içi dijital tarama verilerinin birleştirilmesiyle planlanır. Bu sayede implant açısı ve derinliği milimetrik hassasiyetle belirlenir.",
+        "image": "studio/sectors/kits/lumina-klinik/3a1354395c002a.webp",
+        "details": {
+          "gallery": [
+            "studio/sectors/kits/lumina-klinik/9061a1dbdb58e0.webp",
+            "studio/sectors/kits/lumina-klinik/124f6199a0e67c.webp"
+          ]
+        }
+      },
+      {
+        "title": "İmplant",
+        "summary": "3D tomografi ve dijital cerrahi rehberlerle doğal diş kökü formunda kalıcı titanyum ve seramik implantlar.",
+        "body": "3D tomografi ve dijital cerrahi rehberlerle doğal diş kökü formunda kalıcı titanyum ve seramik implantlar."
+      },
+      {
+        "title": "Zirkonyum",
+        "summary": "Metal desteksiz, yüksek ışık geçirgenliğine sahip ve diş eti dokusuyla tam uyumlu estetik porselen kaplamalar.",
+        "body": "Metal desteksiz, yüksek ışık geçirgenliğine sahip ve diş eti dokusuyla tam uyumlu estetik porselen kaplamalar."
+      },
+      {
+        "title": "Ortodonti",
+        "summary": "Şeffaf plaklar ve estetik braket sistemleri ile her yaşta konforlu çene ve diş dizilimi düzeltmeleri.",
+        "body": "Şeffaf plaklar ve estetik braket sistemleri ile her yaşta konforlu çene ve diş dizilimi düzeltmeleri."
+      },
+      {
+        "title": "Gülüş Tasarımı",
+        "summary": "Yüz hatlarınız ve mimiklerinizle uyumlu, tedavi öncesi dijital simülasyonla önizlenebilen lamina uygulamaları.",
+        "body": "Yüz hatlarınız ve mimiklerinizle uyumlu, tedavi öncesi dijital simülasyonla önizlenebilen lamina uygulamaları."
+      },
+      {
+        "title": "Kanal Tedavisi",
+        "summary": "Dental mikroskop eşliğinde hassas endodontik tedavi ile doğal dişinizi ağrısız şekilde koruma altına alıyoruz.",
+        "body": "Dental mikroskop eşliğinde hassas endodontik tedavi ile doğal dişinizi ağrısız şekilde koruma altına alıyoruz."
+      },
+      {
+        "title": "Diş Beyazlatma",
+        "summary": "Mine yapısına zarar vermeyen LED destekli klinik beyazlatma ile tek seansta doğal ve parlak diş tonu.",
+        "body": "Mine yapısına zarar vermeyen LED destekli klinik beyazlatma ile tek seansta doğal ve parlak diş tonu."
+      }
+    ],
+    "people": [
+      {
+        "title": "Uzm. Dt. Selin Demir",
+        "summary": "Estetik Diş Hekimliği & Protez",
+        "body": "Estetik Diş Hekimliği & Protez",
+        "image": "studio/sectors/kits/lumina-klinik/b5b21a4fb1f8c5.webp",
+        "details": {
+          "role": "Estetik Diş Hekimliği & Protez"
+        }
+      },
+      {
+        "title": "Dr. Kerem Aksoy",
+        "summary": "Ağız, Diş ve Çene Cerrahisi",
+        "body": "Ağız, Diş ve Çene Cerrahisi",
+        "image": "studio/sectors/kits/lumina-klinik/eaf18e7cbfde21.webp",
+        "details": {
+          "role": "Ağız, Diş ve Çene Cerrahisi"
+        }
+      },
+      {
+        "title": "Uzm. Dt. Elif Karahan",
+        "summary": "Ortodonti Uzmanı",
+        "body": "Ortodonti Uzmanı",
+        "image": "studio/sectors/kits/lumina-klinik/59efbc0ad6ec4b.webp",
+        "details": {
+          "role": "Ortodonti Uzmanı"
+        }
+      }
+    ],
+    "photo_sets": [
+      {
+        "title": "Doğal Işık Geçirgenliği ile Gülüş Yenileme",
+        "summary": "Minimal aşındırma ile 5 günde tamamlanan estetik restorasyon.",
+        "body": "Minimal aşındırma ile 5 günde tamamlanan estetik restorasyon.",
+        "image": "studio/sectors/kits/lumina-klinik/124f6199a0e67c.webp"
+      },
+      {
+        "title": "Rehberli Cerrahi ile Ön Bölge İmplantı",
+        "summary": "3D tomografi planlamasıyla dikişsiz ve hızlı iyileşme süreci.",
+        "body": "3D tomografi planlamasıyla dikişsiz ve hızlı iyileşme süreci.",
+        "image": "studio/sectors/kits/lumina-klinik/3a1354395c002a.webp"
+      },
+      {
+        "title": "Ağız İçi 3D Tarayıcı ve Steril Ünite",
+        "summary": "Geleneksel ölçü alımı olmadan dakikalar içinde dijital modelleme.",
+        "body": "Geleneksel ölçü alımı olmadan dakikalar içinde dijital modelleme.",
+        "image": "studio/sectors/kits/lumina-klinik/9061a1dbdb58e0.webp"
+      },
+      {
+        "title": "Bekleme ve Karşılama Alanı",
+        "summary": "Randevu öncesi sakinleşebileceğiniz gün ışığı alan mimari.",
+        "body": "Randevu öncesi sakinleşebileceğiniz gün ışığı alan mimari.",
+        "image": "studio/sectors/kits/lumina-klinik/7f0ef52e79453e.webp"
+      },
+      {
+        "title": "Özel Tedavi Süitleri",
+        "summary": "HEPA filtreli havalandırma ve yüksek sterilizasyon standartları.",
+        "body": "HEPA filtreli havalandırma ve yüksek sterilizasyon standartları.",
+        "image": "studio/sectors/kits/lumina-klinik/9061a1dbdb58e0.webp"
+      },
+      {
+        "title": "Multidisipliner Konsültasyon",
+        "summary": "Hekimlerimizin ortak vaka değerlendirme ve tasarım stüdyosu.",
+        "body": "Hekimlerimizin ortak vaka değerlendirme ve tasarım stüdyosu.",
+        "image": "studio/sectors/kits/lumina-klinik/86f6093b0f8577.webp"
+      }
+    ],
+    "articles": [
+      {
+        "title": "İmplant Sonrası İlk 48 Saatte Dikkat Edilmesi Gerekenler",
+        "summary": "Cerrahi sonrası konforu artıran beslenme ve soğuk kompres protokolleri.",
+        "body": "Cerrahi sonrası konforu artıran beslenme ve soğuk kompres protokolleri.",
+        "image": "studio/sectors/kits/lumina-klinik/3a1354395c002a.webp"
+      },
+      {
+        "title": "Zirkonyum mu Porselen Lamina mı?",
+        "summary": "Doğal diş dokusunu koruyan estetik restorasyon seçeneklerinin karşılaştırması.",
+        "body": "Doğal diş dokusunu koruyan estetik restorasyon seçeneklerinin karşılaştırması.",
+        "image": "studio/sectors/kits/lumina-klinik/124f6199a0e67c.webp"
+      },
+      {
+        "title": "Yetişkinlerde Şeffaf Plak Tedavisi",
+        "summary": "Görünmeyen plaklarla iş ve sosyal yaşamı etkilemeden diş dizilimi düzeltmesi.",
+        "body": "Görünmeyen plaklarla iş ve sosyal yaşamı etkilemeden diş dizilimi düzeltmesi.",
+        "image": "studio/sectors/kits/lumina-klinik/9061a1dbdb58e0.webp"
+      },
+      {
+        "title": "6 Aylık Rutin Kontrolün Diş Eti Sağlığına Etkisi",
+        "summary": "Erken teşhis ve profesyonel detertraj ile ileri periodontal sorunları önleme.",
+        "body": "Erken teşhis ve profesyonel detertraj ile ileri periodontal sorunları önleme.",
+        "image": "studio/sectors/kits/lumina-klinik/7f0ef52e79453e.webp"
+      },
+      {
+        "title": "Dijital Gülüş Tasarımı ile Tedavi Öncesi Önizleme",
+        "summary": "İşleme başlamadan önce yeni gülüşünüzü 3D simülasyonla nasıl test ediyoruz?",
+        "body": "İşleme başlamadan önce yeni gülüşünüzü 3D simülasyonla nasıl test ediyoruz?",
+        "image": "studio/sectors/kits/lumina-klinik/86f6093b0f8577.webp"
+      },
+      {
+        "title": "Tam Dişsizlikte All-on-4 İmplant Protokolü",
+        "summary": "Dört implant üzerine sabitlenen konforlu protezlerle aynı gün sabit dişler.",
+        "body": "Dört implant üzerine sabitlenen konforlu protezlerle aynı gün sabit dişler.",
+        "image": "studio/sectors/kits/lumina-klinik/9061a1dbdb58e0.webp"
+      }
+    ],
+    "faq": [
+      {
+        "title": "İlk muayene ve dijital gülüş analizi ne kadar sürer?",
+        "summary": "3D ağız içi tarama, panoramik görüntüleme ve uzman hekim değerlendirmesi ortalama 30–40 dakika içinde tamamlanır. Muayene sonunda size yazılı ve şeffaf bir tedavi planı sunulur.",
+        "body": "3D ağız içi tarama, panoramik görüntüleme ve uzman hekim değerlendirmesi ortalama 30–40 dakika içinde tamamlanır. Muayene sonunda size yazılı ve şeffaf bir tedavi planı sunulur."
+      },
+      {
+        "title": "İmplant ve estetik tedavilerde taksit imkanı var mı?",
+        "summary": "Evet. Tedavi aşamalarına göre bölünmüş ödeme planları ve anlaşmalı bankalarla vade farksız taksit seçenekleri sunmaktayız.",
+        "body": "Evet. Tedavi aşamalarına göre bölünmüş ödeme planları ve anlaşmalı bankalarla vade farksız taksit seçenekleri sunmaktayız."
+      },
+      {
+        "title": "Şehir dışından veya yurt dışından gelen hastalar için süreç nasıl işliyor?",
+        "summary": "Ön görüşmeyi çevrimiçi röntgen değerlendirmesiyle planlıyor, İstanbul seyahatiniz boyunca randevularınızı hızlandırılmış takvimle koordine ediyoruz.",
+        "body": "Ön görüşmeyi çevrimiçi röntgen değerlendirmesiyle planlıyor, İstanbul seyahatiniz boyunca randevularınızı hızlandırılmış takvimle koordine ediyoruz."
+      },
+      {
+        "title": "Sterilizasyon ve enfeksiyon kontrolü nasıl sağlanıyor?",
+        "summary": "Tüm el aletleri her hasta sonrasında B sınıfı vakumlu otoklavlarda sterilize edilip barkodlu poşetlerde saklanır; tek kullanımlık sarf malzemeler işlem sonrası tıbbi atığa ayrılır.",
+        "body": "Tüm el aletleri her hasta sonrasında B sınıfı vakumlu otoklavlarda sterilize edilip barkodlu poşetlerde saklanır; tek kullanımlık sarf malzemeler işlem sonrası tıbbi atığa ayrılır."
+      }
+    ]
+  }
+}

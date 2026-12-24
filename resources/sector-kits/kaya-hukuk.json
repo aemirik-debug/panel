@@ -1,0 +1,213 @@
+{
+  "title": "Kurumsal ve Bireysel Hukukta Güvenilir Çözüm Ortağınız.",
+  "intro": "Yirmi beş yılı aşkın kurumsal tecrübemizle; ticari sözleşmelerden şirket birleşmelerine, iş hukukundan gayrimenkul yatırımlarına kadar tüm hukuki süreçlerinizde öngörülebilir ve sonuç odaklı temsil sunuyoruz.",
+  "about_title": "Hukuki Öngörü ve Kurumsal Güvenin Adresi",
+  "primary_module": "expertise",
+  "listing_module": "articles",
+  "hero": "studio/sectors/kits/kaya-hukuk/2d9abb46142709.webp",
+  "screens": {
+    "home": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Gelasio:wght@600&display=swap",
+        "https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=PT+Mono&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "detail": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Gelasio:wght@600&display=swap",
+        "https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=PT+Mono&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "index": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Gelasio:wght@600&display=swap",
+        "https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=PT+Mono&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "about": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Gelasio:wght@600&display=swap",
+        "https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=PT+Mono&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "contact": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Gelasio:wght@600&display=swap",
+        "https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=PT+Mono&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-home": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Gelasio:wght@600&display=swap",
+        "https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=PT+Mono&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-detail": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Gelasio:wght@600&display=swap",
+        "https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=PT+Mono&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-contact": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Gelasio:wght@600&display=swap",
+        "https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=PT+Mono&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    }
+  },
+  "records": {
+    "expertise": [
+      {
+        "title": "Şirketler Hukuku ve Birleşme & Devralmalar",
+        "summary": "Günümüz rekabetçi ticaret ortamında şirketlerin sürdürülebilir büyümesi, sağlam bir kurumsal yönetim altyapısına ve öngörülebilir hukuki zemine dayanır. Kaya & Ortakları olarak yerli ve yabancı sermayeli gruplara Türk Ticaret Kanunu, Sermaye Piyasası Mevzuatı ve Rekabet Hukuku ekseninde uçtan uca danışmanlık veriyoruz.",
+        "body": "Günümüz rekabetçi ticaret ortamında şirketlerin sürdürülebilir büyümesi, sağlam bir kurumsal yönetim altyapısına ve öngörülebilir hukuki zemine dayanır. Kaya & Ortakları olarak yerli ve yabancı sermayeli gruplara Türk Ticaret Kanunu, Sermaye Piyasası Mevzuatı ve Rekabet Hukuku ekseninde uçtan uca danışmanlık veriyoruz.",
+        "image": "studio/sectors/kits/kaya-hukuk/bf068b8f80e732.webp",
+        "details": {
+          "gallery": [
+            "studio/sectors/kits/kaya-hukuk/f6de22fcaf2ff0.webp",
+            "studio/sectors/kits/kaya-hukuk/1f5d69b8760bdc.webp",
+            "studio/sectors/kits/kaya-hukuk/2d9abb46142709.webp"
+          ]
+        }
+      },
+      {
+        "title": "Şirketler Hukuku",
+        "summary": "Şirket kuruluşları, yönetim kurulu danışmanlığı, birleşme ve devralma (M&A) işlemleri ile genel kurul süreçlerinin yönetimi.",
+        "body": "Şirket kuruluşları, yönetim kurulu danışmanlığı, birleşme ve devralma (M&A) işlemleri ile genel kurul süreçlerinin yönetimi."
+      },
+      {
+        "title": "İş Hukuku",
+        "summary": "Bireysel ve toplu iş sözleşmeleri, insan kaynakları uyum denetimleri, arabuluculuk ve iş mahkemesi uyuşmazlıkları.",
+        "body": "Bireysel ve toplu iş sözleşmeleri, insan kaynakları uyum denetimleri, arabuluculuk ve iş mahkemesi uyuşmazlıkları."
+      },
+      {
+        "title": "Gayrimenkul Hukuku",
+        "summary": "Ticari gayrimenkul alım-satımları, kat karşılığı inşaat sözleşmeleri, kira hukuku ve tapu iptal davaları.",
+        "body": "Ticari gayrimenkul alım-satımları, kat karşılığı inşaat sözleşmeleri, kira hukuku ve tapu iptal davaları."
+      },
+      {
+        "title": "Sözleşmeler",
+        "summary": "Ulusal ve uluslararası distribütörlük, tedarik, lisans ve ortak girişim sözleşmelerinin hazırlanması ve müzakeresi.",
+        "body": "Ulusal ve uluslararası distribütörlük, tedarik, lisans ve ortak girişim sözleşmelerinin hazırlanması ve müzakeresi."
+      },
+      {
+        "title": "Vergi & İdare",
+        "summary": "Vergi inceleme süreçleri, idari para cezalarına itiraz, kamu ihale hukuku ve düzenleyici kurum uyuşmazlıkları.",
+        "body": "Vergi inceleme süreçleri, idari para cezalarına itiraz, kamu ihale hukuku ve düzenleyici kurum uyuşmazlıkları."
+      },
+      {
+        "title": "Fikri Mülkiyet",
+        "summary": "Marka, patent ve endüstriyel tasarım tescilleri, telif hakları koruması ve haksız rekabet davalarının takibi.",
+        "body": "Marka, patent ve endüstriyel tasarım tescilleri, telif hakları koruması ve haksız rekabet davalarının takibi."
+      }
+    ],
+    "people": [
+      {
+        "title": "Av. Ahmet Kaya",
+        "summary": "Şirketler Hukuku, Birleşme ve Devralmalar, Ticari Tahkim",
+        "body": "Şirketler Hukuku, Birleşme ve Devralmalar, Ticari Tahkim",
+        "image": "studio/sectors/kits/kaya-hukuk/d10d9e2beeb082.webp",
+        "details": {
+          "role": "Şirketler Hukuku, Birleşme ve Devralmalar, Ticari Tahkim"
+        }
+      },
+      {
+        "title": "Av. Zeynep Demir",
+        "summary": "İş ve Sosyal Güvenlik Hukuku, Kurumsal Uyum (KVKK)",
+        "body": "İş ve Sosyal Güvenlik Hukuku, Kurumsal Uyum (KVKK)",
+        "image": "studio/sectors/kits/kaya-hukuk/7cd7d97c6c3470.webp",
+        "details": {
+          "role": "İş ve Sosyal Güvenlik Hukuku, Kurumsal Uyum (KVKK)"
+        }
+      },
+      {
+        "title": "Av. Murat Arslan",
+        "summary": "Gayrimenkul Hukuku, Vergi ve İdari Yargı Uyuşmazlıkları",
+        "body": "Gayrimenkul Hukuku, Vergi ve İdari Yargı Uyuşmazlıkları",
+        "image": "studio/sectors/kits/kaya-hukuk/3be2bfc5fc3a1d.webp",
+        "details": {
+          "role": "Gayrimenkul Hukuku, Vergi ve İdari Yargı Uyuşmazlıkları"
+        }
+      }
+    ],
+    "articles": [
+      {
+        "title": "2027 Yılında Anonim Şirket Yönetim Kurulu Sorumlulukları",
+        "summary": "TTK kapsamındaki güncel içtihatlar ışığında yönetim kurulu üyelerinin özen borcu ve yetki devri esasları.",
+        "body": "TTK kapsamındaki güncel içtihatlar ışığında yönetim kurulu üyelerinin özen borcu ve yetki devri esasları.",
+        "image": "studio/sectors/kits/kaya-hukuk/bf068b8f80e732.webp"
+      },
+      {
+        "title": "Ticari Sözleşmelerde Uyarlama ve Kur Riski Maddeleri",
+        "summary": "Uzun vadeli tedarik ve hizmet sözleşmelerinde aşırı ifa güçlüğü hükümlerinin Yargıtay kararlarıyla incelenmesi.",
+        "body": "Uzun vadeli tedarik ve hizmet sözleşmelerinde aşırı ifa güçlüğü hükümlerinin Yargıtay kararlarıyla incelenmesi.",
+        "image": "studio/sectors/kits/kaya-hukuk/1f5d69b8760bdc.webp"
+      },
+      {
+        "title": "Ticari Kira Sözleşmelerinde Tahliye ve Tespit Davaları",
+        "summary": "Beş yıllık dönem sonrası kira bedelinin belirlenmesi ve arabuluculuk dava şartının uygulama esasları.",
+        "body": "Beş yıllık dönem sonrası kira bedelinin belirlenmesi ve arabuluculuk dava şartının uygulama esasları.",
+        "image": "studio/sectors/kits/kaya-hukuk/1dc3528c7fa16c.webp"
+      },
+      {
+        "title": "Hibrit Çalışma Modelinde İş Sağlığı ve Veri Güvenliği",
+        "summary": "Uzaktan çalışma protokollerinde işverenin gözetim yükümlülüğü ve KVKK uyum tedbirleri.",
+        "body": "Uzaktan çalışma protokollerinde işverenin gözetim yükümlülüğü ve KVKK uyum tedbirleri.",
+        "image": "studio/sectors/kits/kaya-hukuk/f6de22fcaf2ff0.webp"
+      },
+      {
+        "title": "Elektronik Defter İncelemelerinde Mükellef Hakları",
+        "summary": "Vergi müfettişliği izaha davet prosedürleri ve tarhiyat öncesi uzlaşma stratejileri.",
+        "body": "Vergi müfettişliği izaha davet prosedürleri ve tarhiyat öncesi uzlaşma stratejileri.",
+        "image": "studio/sectors/kits/kaya-hukuk/2d9abb46142709.webp"
+      },
+      {
+        "title": "Teknoloji Teşebbüslerinde Birleşme Bildirim Eşikleri",
+        "summary": "2010/4 sayılı Tebliğ kapsamında ciro eşiği istisnaları ve izin başvuru takvimi.",
+        "body": "2010/4 sayılı Tebliğ kapsamında ciro eşiği istisnaları ve izin başvuru takvimi.",
+        "image": "studio/sectors/kits/kaya-hukuk/bf068b8f80e732.webp"
+      }
+    ],
+    "faq": [
+      {
+        "title": "Avukatlık ücretlendirme ve aylık danışmanlık modelleri nasıl belirlenir?",
+        "summary": "İstanbul Barosu Asgari Ücret Tarifesi esas alınarak, dosyanın veya sürekli danışmanlık kapsamının gerektirdiği iş yüküne göre şeffaf yazılı sözleşme ile belirlenir.",
+        "body": "İstanbul Barosu Asgari Ücret Tarifesi esas alınarak, dosyanın veya sürekli danışmanlık kapsamının gerektirdiği iş yüküne göre şeffaf yazılı sözleşme ile belirlenir."
+      },
+      {
+        "title": "Gizlilik ve bilgi güvenliği standartlarınız nelerdir?",
+        "summary": "Avukatlık Kanunu m. 36 sır saklama yükümlülüğü ve KVKK uyumlu şifreli belge arşivleme altyapımızla tüm müvekkil verileri en üst düzeyde korunur.",
+        "body": "Avukatlık Kanunu m. 36 sır saklama yükümlülüğü ve KVKK uyumlu şifreli belge arşivleme altyapımızla tüm müvekkil verileri en üst düzeyde korunur."
+      },
+      {
+        "title": "İstanbul dışındaki illerde veya yurt dışında hukuki takip sağlıyor musunuz?",
+        "summary": "Ankara ve İzmir’deki çözüm ortaklarımız ile Avrupa ve Körfez bölgesindeki uluslararası hukuk ağımız üzerinden kesintisiz temsil sunmaktayız.",
+        "body": "Ankara ve İzmir’deki çözüm ortaklarımız ile Avrupa ve Körfez bölgesindeki uluslararası hukuk ağımız üzerinden kesintisiz temsil sunmaktayız."
+      }
+    ]
+  }
+}

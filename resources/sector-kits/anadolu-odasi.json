@@ -1,0 +1,288 @@
+{
+  "title": "Üyelerimiz İçin Güçlü Temsil, Şeffaf ve Dijital Hizmet.",
+  "intro": "Esnaf ve sanatkarlarımızın mesleki gelişimini destekliyor, resmi belge süreçlerini dijitalleştiriyor ve tüm mevzuat güncellemelerini anında üyelerimize ulaştırıyoruz.",
+  "about_title": "1968'den Bugüne Esnafımızın Güçlü Sesi ve Dijital Rehberi.",
+  "primary_module": "member_updates",
+  "listing_module": "bulletins",
+  "hero": "studio/sectors/kits/anadolu-odasi/33151408fa8967.webp",
+  "screens": {
+    "home": {
+      "body": "bg-surface text-on-surface font-body antialiased flex flex-col",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "detail": {
+      "body": "bg-surface text-on-surface font-body antialiased flex flex-col",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "index": {
+      "body": "bg-surface text-on-surface font-body antialiased flex flex-col",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "about": {
+      "body": "bg-surface text-on-surface font-body antialiased flex flex-col",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "contact": {
+      "body": "bg-surface text-on-surface font-body antialiased flex flex-col",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-home": {
+      "body": "bg-surface text-on-surface font-body antialiased flex flex-col pb-20",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-detail": {
+      "body": "bg-surface text-on-surface font-body antialiased flex flex-col pb-24",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-contact": {
+      "body": "bg-surface text-on-surface font-body antialiased flex flex-col",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap",
+        "https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    }
+  },
+  "records": {
+    "bulletins": [
+      {
+        "title": "2027 Esnaf Destek Paketleri ve Dijital Dönüşüm Zirvesi Gerçekleştirildi",
+        "summary": "42 meslek komitesi başkanının katılımıyla düzenlenen zirvede, yeni dönem kredi kefalet kolaylıkları ve e-belge entegrasyonu ele alındı.",
+        "body": "42 meslek komitesi başkanının katılımıyla düzenlenen zirvede, yeni dönem kredi kefalet kolaylıkları ve e-belge entegrasyonu ele alındı.",
+        "image": "studio/sectors/kits/anadolu-odasi/2877ec99d49a9e.webp"
+      },
+      {
+        "title": "2027 Yılı E-Fatura ve E-Arşiv Geçiş Sınırları Hakkında Bilgilendirme",
+        "summary": "2027 Yılı E-Fatura ve E-Arşiv Geçiş Sınırları Hakkında Bilgilendirme",
+        "body": "2027 Yılı E-Fatura ve E-Arşiv Geçiş Sınırları Hakkında Bilgilendirme"
+      },
+      {
+        "title": "KOBİ'ler İçin İş Sağlığı, Güvenliği ve Hijyen Belgesi Semineri",
+        "summary": "KOBİ'ler İçin İş Sağlığı, Güvenliği ve Hijyen Belgesi Semineri",
+        "body": "KOBİ'ler İçin İş Sağlığı, Güvenliği ve Hijyen Belgesi Semineri"
+      },
+      {
+        "title": "Ocak 2027 Olağan Meclis ve Meslek Komiteleri Ortak Toplantı Çağrısı",
+        "summary": "Ocak 2027 Olağan Meclis ve Meslek Komiteleri Ortak Toplantı Çağrısı",
+        "body": "Ocak 2027 Olağan Meclis ve Meslek Komiteleri Ortak Toplantı Çağrısı"
+      },
+      {
+        "title": "Resmi Fiyat Tarifeleri ve İş Yeri Açma Ruhsatı Güncel Başvuru Esasları",
+        "summary": "Resmi Fiyat Tarifeleri ve İş Yeri Açma Ruhsatı Güncel Başvuru Esasları",
+        "body": "Resmi Fiyat Tarifeleri ve İş Yeri Açma Ruhsatı Güncel Başvuru Esasları"
+      },
+      {
+        "title": "2027 Yılı E-Fatura ve E-Arşiv Geçiş Sınırları",
+        "summary": "Gelir İdaresi Başkanlığı tarafından güncellenen ciro limitleri ve esnaf muafiyet esasları yayımlandı.",
+        "body": "Gelir İdaresi Başkanlığı tarafından güncellenen ciro limitleri ve esnaf muafiyet esasları yayımlandı.",
+        "image": "studio/sectors/kits/anadolu-odasi/e0a598f549dbd5.webp"
+      },
+      {
+        "title": "KOBİ'ler İçin İş Sağlığı ve Hijyen Belgesi Semineri",
+        "summary": "Gıda ve hizmet sektöründeki üyelerimiz için ücretsiz sertifikalı eğitim programı kayıtları açıldı.",
+        "body": "Gıda ve hizmet sektöründeki üyelerimiz için ücretsiz sertifikalı eğitim programı kayıtları açıldı.",
+        "image": "studio/sectors/kits/anadolu-odasi/bbddd95bcdfcbc.webp"
+      },
+      {
+        "title": "2027 Esnaf Destek Paketleri ve İstişare Zirvesi",
+        "summary": "42 meslek komitesinin katılımıyla yeni dönem kredi kefalet ve dijitalleşme hedefleri belirlendi.",
+        "body": "42 meslek komitesinin katılımıyla yeni dönem kredi kefalet ve dijitalleşme hedefleri belirlendi.",
+        "image": "studio/sectors/kits/anadolu-odasi/2877ec99d49a9e.webp"
+      },
+      {
+        "title": "Anadolu Esnaf Dijital Arşiv ve E-Belge Projesi",
+        "summary": "Tüm üye belgelerinin e-Devlet entegrasyonuyla 5 dakikada üretilmesini sağlayan altyapı devreye alındı.",
+        "body": "Tüm üye belgelerinin e-Devlet entegrasyonuyla 5 dakikada üretilmesini sağlayan altyapı devreye alındı.",
+        "image": "studio/sectors/kits/anadolu-odasi/33151408fa8967.webp"
+      },
+      {
+        "title": "İş Yeri Açma ve Çalışma Ruhsatları Yönetmeliği",
+        "summary": "Belediye ruhsat başvurularında oda kayıt belgesi ibrazına ilişkin güncel usul ve esaslar.",
+        "body": "Belediye ruhsat başvurularında oda kayıt belgesi ibrazına ilişkin güncel usul ve esaslar.",
+        "image": "studio/sectors/kits/anadolu-odasi/264bd55d65e6cf.webp"
+      },
+      {
+        "title": "E-Ticaret ve Pazaryeri Entegrasyon Atölyesi",
+        "summary": "Yerel esnafımızın ürünlerini ulusal pazaryerlerinde satışa sunması için uygulamalı atölye çalışması.",
+        "body": "Yerel esnafımızın ürünlerini ulusal pazaryerlerinde satışa sunması için uygulamalı atölye çalışması.",
+        "image": "studio/sectors/kits/anadolu-odasi/bbddd95bcdfcbc.webp"
+      }
+    ],
+    "member_updates": [
+      {
+        "title": "Belge & Evrak Talebi ve E-İmzalı Dijital Onay",
+        "summary": "Anadolu Esnaf ve Meslek Odası üyeleri, banka kredi başvuruları, kamu ihaleleri, teşvik dosyaları ve resmi kurum bildirimleri için gereken tüm oda belgelerini fiziksel olarak şubeye gelmeden talep edebilir. Düzenlenen her belge karekodlu ve e-Devlet doğrulamalıdır.",
+        "body": "Anadolu Esnaf ve Meslek Odası üyeleri, banka kredi başvuruları, kamu ihaleleri, teşvik dosyaları ve resmi kurum bildirimleri için gereken tüm oda belgelerini fiziksel olarak şubeye gelmeden talep edebilir. Düzenlenen her belge karekodlu ve e-Devlet doğrulamalıdır.",
+        "image": "studio/sectors/kits/anadolu-odasi/e0a598f549dbd5.webp",
+        "details": {
+          "gallery": [
+            "studio/sectors/kits/anadolu-odasi/bbddd95bcdfcbc.webp",
+            "studio/sectors/kits/anadolu-odasi/264bd55d65e6cf.webp"
+          ]
+        }
+      },
+      {
+        "title": "Üyelik İşlemleri",
+        "summary": "Yeni oda kaydı, nace kodu güncelleme, adres değişikliği ve terk işlemleri için başvuru rehberi.",
+        "body": "Yeni oda kaydı, nace kodu güncelleme, adres değişikliği ve terk işlemleri için başvuru rehberi."
+      },
+      {
+        "title": "Belge & Evrak Talebi",
+        "summary": "E-imzalı oda kayıt sureti, faaliyet belgesi ve ihale durum belgelerini çevrimiçi talep edin.",
+        "body": "E-imzalı oda kayıt sureti, faaliyet belgesi ve ihale durum belgelerini çevrimiçi talep edin."
+      },
+      {
+        "title": "Mesleki Eğitimler",
+        "summary": "Ustalık, kalfalık, hijyen sertifikası ve e-ticaret eğitim programlarına ön kayıt oluşturun.",
+        "body": "Ustalık, kalfalık, hijyen sertifikası ve e-ticaret eğitim programlarına ön kayıt oluşturun."
+      },
+      {
+        "title": "Hukuk Danışmanlığı",
+        "summary": "Ticari sözleşmeler, kira hukuku ve iş mevzuatı konularında oda avukatlarımızdan randevu alın.",
+        "body": "Ticari sözleşmeler, kira hukuku ve iş mevzuatı konularında oda avukatlarımızdan randevu alın."
+      },
+      {
+        "title": "Mevzuat Arşivi",
+        "summary": "5362 sayılı Esnaf ve Sanatkarlar Kanunu, yönetmelikler ve bakanlık genelgelerine erişin.",
+        "body": "5362 sayılı Esnaf ve Sanatkarlar Kanunu, yönetmelikler ve bakanlık genelgelerine erişin."
+      },
+      {
+        "title": "Aidat & Bilgilendirme",
+        "summary": "Yıllık aidat borç sorgulama, taksitlendirme seçenekleri ve online ödeme yönlendirmeleri.",
+        "body": "Yıllık aidat borç sorgulama, taksitlendirme seçenekleri ve online ödeme yönlendirmeleri."
+      }
+    ],
+    "events_program": [
+      {
+        "title": "E-Ticaret ve Dijital Pazarlama Uygulama Semineri",
+        "summary": "E-Ticaret ve Dijital Pazarlama Uygulama Semineri",
+        "body": "E-Ticaret ve Dijital Pazarlama Uygulama Semineri",
+        "details": {
+          "location": "Etkinlik salonu"
+        }
+      },
+      {
+        "title": "2027 Vergi Mevzuatı ve Teşvikler Bilgilendirme Günü",
+        "summary": "2027 Vergi Mevzuatı ve Teşvikler Bilgilendirme Günü",
+        "body": "2027 Vergi Mevzuatı ve Teşvikler Bilgilendirme Günü",
+        "details": {
+          "location": "Etkinlik salonu"
+        }
+      },
+      {
+        "title": "Meslek Komiteleri Ortak İstişare Toplantısı",
+        "summary": "Meslek Komiteleri Ortak İstişare Toplantısı",
+        "body": "Meslek Komiteleri Ortak İstişare Toplantısı",
+        "details": {
+          "location": "Etkinlik salonu"
+        }
+      },
+      {
+        "title": "Mustafa Kaya",
+        "summary": "Yönetim Kurulu Başkanı",
+        "body": "Yönetim Kurulu Başkanı",
+        "image": "studio/sectors/kits/anadolu-odasi/db510caaf28214.webp",
+        "details": {
+          "location": "Etkinlik salonu"
+        }
+      },
+      {
+        "title": "Ayşe Demir",
+        "summary": "Başkan Vekili",
+        "body": "Başkan Vekili",
+        "image": "studio/sectors/kits/anadolu-odasi/acd3892bf6b1c4.webp",
+        "details": {
+          "location": "Etkinlik salonu"
+        }
+      },
+      {
+        "title": "Mehmet Özkan",
+        "summary": "Genel Sekreter",
+        "body": "Genel Sekreter",
+        "image": "studio/sectors/kits/anadolu-odasi/27d98b5f17442d.webp",
+        "details": {
+          "location": "Etkinlik salonu"
+        }
+      }
+    ],
+    "people": [
+      {
+        "title": "Mustafa Kaya",
+        "summary": "25 yıllık esnaf temsilciliği tecrübesiyle oda dijitalleşme ve esnaf destek projelerine liderlik etmektedir.",
+        "body": "25 yıllık esnaf temsilciliği tecrübesiyle oda dijitalleşme ve esnaf destek projelerine liderlik etmektedir.",
+        "image": "studio/sectors/kits/anadolu-odasi/db510caaf28214.webp",
+        "details": {
+          "role": "25 yıllık esnaf temsilciliği tecrübesiyle oda dijitalleşme ve esnaf destek projelerine liderlik etmektedir."
+        }
+      },
+      {
+        "title": "Ayşe Demir",
+        "summary": "Kadın girişimciler komisyonu ve mesleki eğitim akademisi programlarından sorumludur.",
+        "body": "Kadın girişimciler komisyonu ve mesleki eğitim akademisi programlarından sorumludur.",
+        "image": "studio/sectors/kits/anadolu-odasi/acd3892bf6b1c4.webp",
+        "details": {
+          "role": "Kadın girişimciler komisyonu ve mesleki eğitim akademisi programlarından sorumludur."
+        }
+      },
+      {
+        "title": "Mehmet Özkan",
+        "summary": "Oda sicil işlemleri, mevzuat uyumu ve üye hukuk danışmanlığı birimlerini yönetmektedir.",
+        "body": "Oda sicil işlemleri, mevzuat uyumu ve üye hukuk danışmanlığı birimlerini yönetmektedir.",
+        "image": "studio/sectors/kits/anadolu-odasi/27d98b5f17442d.webp",
+        "details": {
+          "role": "Oda sicil işlemleri, mevzuat uyumu ve üye hukuk danışmanlığı birimlerini yönetmektedir."
+        }
+      }
+    ],
+    "faq": [
+      {
+        "title": "Oda üyelik kaydı için hangi belgeler gereklidir?",
+        "summary": "Güncel vergi levhası fotokopisi, T.C. kimlik kartı, esnaf sicil tasdiknamesi ve imza beyannamesi ile dijital portal üzerinden veya oda merkezimizden başvurunuzu aynı gün tamamlayabilirsiniz.",
+        "body": "Güncel vergi levhası fotokopisi, T.C. kimlik kartı, esnaf sicil tasdiknamesi ve imza beyannamesi ile dijital portal üzerinden veya oda merkezimizden başvurunuzu aynı gün tamamlayabilirsiniz."
+      },
+      {
+        "title": "E-imzalı faaliyet belgesi ne kadar sürede hazırlanır?",
+        "summary": "Aidat borcu bulunmayan üyelerimiz için karekodlu ve e-imzalı faaliyet belgesi talep anında dijital olarak hazırlanır ve kayıtlı e-posta adresinize gönderilir.",
+        "body": "Aidat borcu bulunmayan üyelerimiz için karekodlu ve e-imzalı faaliyet belgesi talep anında dijital olarak hazırlanır ve kayıtlı e-posta adresinize gönderilir."
+      },
+      {
+        "title": "Yıllık aidat ödemelerini online yapabilir miyim?",
+        "summary": "Evet, üye portalı üzerinden kredi kartı veya havale/EFT yöntemleriyle yıllık oda aidatınızı iki eşit taksit halinde güvenli bir şekilde ödeyebilirsiniz.",
+        "body": "Evet, üye portalı üzerinden kredi kartı veya havale/EFT yöntemleriyle yıllık oda aidatınızı iki eşit taksit halinde güvenli bir şekilde ödeyebilirsiniz."
+      },
+      {
+        "title": "Hukuk danışmanlığı hizmeti ücretli midir?",
+        "summary": "Odamıza kayıtlı tüm üyelerimiz için ticari sözleşme incelemesi, kira hukuku ve iş mevzuatı konularındaki ilk danışmanlık görüşmeleri tamamen ücretsizdir.",
+        "body": "Odamıza kayıtlı tüm üyelerimiz için ticari sözleşme incelemesi, kira hukuku ve iş mevzuatı konularındaki ilk danışmanlık görüşmeleri tamamen ücretsizdir."
+      }
+    ]
+  }
+}

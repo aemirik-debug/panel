@@ -17,6 +17,7 @@ use App\Support\SectorPortfolio;
 use App\Support\SectorPortal;
 use App\Support\SectorThemeCatalog;
 use App\Support\SiteTheme;
+use App\Support\StitchSectorKit;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,7 +59,8 @@ class SectorSiteController
                 continue;
             }
             $module = substr($section['key'], 7);
-            $groups[$module] = $this->catalogQuery($module)->limit($module === 'news' ? 6 : 4)->get();
+            $limit = StitchSectorKit::available($data['theme']) || $module === 'news' ? 6 : 4;
+            $groups[$module] = $this->catalogQuery($module)->limit($limit)->get();
         }
 
         $headline = isset($groups['news'])
@@ -71,7 +73,7 @@ class SectorSiteController
                 ? (Slider::query()->where('is_active', true)->orderBy('order')->first()?->slides ?? []) : [];
         }
 
-        return view($data['arkon'] ? 'themes.arkon.home' : 'themes.sector.home', $data + compact('profile', 'groups', 'headline'));
+        return $this->render('home', $data + compact('profile', 'groups', 'headline'), $data['arkon'] ? 'themes.arkon.home' : null);
     }
 
     public function index(Request $request, string $catalog): View
@@ -124,7 +126,7 @@ class SectorSiteController
             }
         }
 
-        return view('themes.sector.index', $data + [
+        return $this->render('index', $data + [
             'module' => $module, 'filters' => $filters, 'topics' => $topics, 'people' => $people,
             'selectFilters' => $this->selectFilters($module),
             'month' => $month, 'calendar' => $calendar,
@@ -192,7 +194,7 @@ class SectorSiteController
         $definition = SectorCatalog::MODULES[$module];
         $data = $this->context();
 
-        return view('themes.sector.detail', $data + [
+        return $this->render('detail', $data + [
             'record' => $record, 'module' => $module, 'definition' => $definition,
             'title' => SectorPortal::copy($record, 'title'), 'description' => SectorPortal::copy($record, 'summary'),
             'requestLabel' => $data['requestsEnabled'] ? ($definition['request'] ?? null) : null,
@@ -228,7 +230,7 @@ class SectorSiteController
         $data = $this->context();
         abort_unless($data['requestsEnabled'] && $data['profile'], 404);
 
-        return view($data['arkon'] ? 'themes.arkon.contact' : 'themes.sector.application', $data + ['title' => $data['applicationLabel']]);
+        return $this->render('contact', $data + ['title' => $data['applicationLabel']], $data['arkon'] ? 'themes.arkon.contact' : 'themes.sector.application');
     }
 
     public function about(): View
@@ -238,11 +240,11 @@ class SectorSiteController
         $page = tenant()->publishesModule('pages')
             ? Page::query()->where('slug', 'hakkimizda')->where('is_active', true)->first() : null;
 
-        return view($data['arkon'] ? 'themes.arkon.about' : 'themes.sector.about', $data + [
+        return $this->render('about', $data + [
             'page' => $page, 'title' => $page?->title ?? SectorPortal::text('about'),
             'people' => isset($data['navigation']['people']) ? $this->catalogQuery('people')->limit(4)->get() : collect(),
             'faq' => isset($data['navigation']['faq']) ? $this->catalogQuery('faq')->limit(12)->get() : collect(),
-        ]);
+        ], $data['arkon'] ? 'themes.arkon.about' : null);
     }
 
     public function submit(Request $request, ?string $catalog = null, ?string $slug = null): RedirectResponse
@@ -260,7 +262,9 @@ class SectorSiteController
         }
 
         $data = $this->context();
-        $reservation = $definition['reservation'] ?? false;
+        $kit = StitchSectorKit::available($data['theme']);
+        $reservation = ($definition['reservation'] ?? false)
+            || ($kit && $module === null && $profile === 'turizm' && $request->anyFilled(['arrival', 'departure']));
         $validated = $request->validate([
             'name' => 'required|string|max:120',
             'email' => 'required|email:rfc|max:254',
@@ -268,14 +272,14 @@ class SectorSiteController
             'message' => $profile === 'saglik' ? 'prohibited' : 'nullable|string|max:3500',
             'quantity' => $module === 'supplies' ? 'required|integer|min:'.max(1, $record->details['minimum'] ?? 1).'|max:1000000' : 'prohibited',
             'website' => 'prohibited',
-            'consent' => $data['arkon'] ? 'required|accepted' : 'nullable',
-            'company' => $data['arkon'] ? 'nullable|string|max:120' : 'prohibited',
-            'interest' => $data['arkon'] ? 'nullable|string|max:160' : 'prohibited',
+            'consent' => $data['arkon'] ? 'required|accepted' : 'sometimes|accepted',
+            'company' => $data['arkon'] || ($kit && $profile !== 'saglik') ? 'nullable|string|max:120' : 'prohibited',
+            'interest' => $data['arkon'] || ($kit && $profile !== 'saglik') ? 'nullable|string|max:160' : 'prohibited',
             'arrival' => $reservation ? 'required|date_format:Y-m-d|after_or_equal:today' : 'prohibited',
             'departure' => $reservation ? 'required|date_format:Y-m-d|after:arrival' : 'prohibited',
         ]);
 
-        if ($data['arkon']) {
+        if ($data['arkon'] || ($kit && $profile !== 'saglik')) {
             $notes = array_filter([
                 filled($validated['company'] ?? null) ? 'Firma: '.$validated['company'] : null,
                 filled($validated['interest'] ?? null) ? 'Konu: '.$validated['interest'] : null,
@@ -431,21 +435,21 @@ class SectorSiteController
         if ($catalog === null) {
             $groups = [];
             foreach ($data['navigation'] as $module => $link) {
-                $groups[$module] = SectorExamples::records($profile, $module);
+                $groups[$module] = $this->exampleRows($data, $module);
             }
 
-            return view($data['arkon'] ? 'themes.arkon.home' : 'themes.sector.home', $data + ['groups' => $groups, 'headline' => null, 'services' => collect(), 'slides' => []]);
+            return $this->render('home', $data + ['groups' => $groups, 'headline' => null, 'services' => collect(), 'slides' => []], $data['arkon'] ? 'themes.arkon.home' : null);
         }
 
         $module = collect(array_keys($data['navigation']))->first(fn (string $key) => SectorCatalog::MODULES[$key]['path'] === $catalog);
         abort_unless($module, 404);
-        $records = SectorExamples::records($profile, $module);
+        $records = $this->exampleRows($data, $module);
         $definition = SectorCatalog::MODULES[$module];
         if ($slug !== null) {
             $record = $records->firstWhere('slug', $slug);
             abort_unless($record, 404);
 
-            return view('themes.sector.detail', $data + [
+            return $this->render('detail', $data + [
                 'module' => $module, 'record' => $record, 'definition' => $definition,
                 'title' => SectorPortal::copy($record, 'title'), 'description' => SectorPortal::copy($record, 'summary'),
                 'requestLabel' => $definition['request'] ?? null,
@@ -473,9 +477,11 @@ class SectorSiteController
                 ->format(isset($filters['gun']) ? 'Y-m-d' : 'Y-m') === ($filters['gun'] ?? $filters['ay']));
         }
 
-        return view('themes.sector.index', $data + [
+        $page = LengthAwarePaginator::resolveCurrentPage();
+
+        return $this->render('index', $data + [
             'module' => $module, 'filters' => $filters, 'selectFilters' => $selectFilters, 'month' => $month, 'calendar' => $calendar, 'topics' => collect(), 'people' => collect(),
-            'records' => new LengthAwarePaginator($records, $records->count(), 12),
+            'records' => new LengthAwarePaginator($records->forPage($page, 12), $records->count(), 12, $page, ['path' => $request->url(), 'query' => $request->query()]),
             'title' => $data['navigation'][$module]['label'],
         ]);
     }
@@ -484,7 +490,7 @@ class SectorSiteController
     {
         $data = $this->demoContext($request, $profile);
 
-        return view($data['arkon'] ? 'themes.arkon.contact' : 'themes.sector.application', $data + ['title' => $data['applicationLabel']]);
+        return $this->render('contact', $data + ['title' => $data['applicationLabel']], $data['arkon'] ? 'themes.arkon.contact' : 'themes.sector.application');
     }
 
     public function demoAbout(Request $request, string $profile): View
@@ -492,10 +498,24 @@ class SectorSiteController
         $data = $this->demoContext($request, $profile);
         abort_unless($data['stitch'], 404);
 
-        return view($data['arkon'] ? 'themes.arkon.about' : 'themes.sector.about', $data + [
+        return $this->render('about', $data + [
             'page' => null, 'title' => SectorPortal::text('about'),
-            'people' => SectorExamples::records($profile, 'people'), 'faq' => SectorExamples::records($profile, 'faq'),
-        ]);
+            'people' => $this->exampleRows($data, 'people'), 'faq' => $this->exampleRows($data, 'faq'),
+        ], $data['arkon'] ? 'themes.arkon.about' : null);
+    }
+
+    private function render(string $screen, array $data, ?string $fallback = null): View
+    {
+        return StitchSectorKit::available($data['theme'])
+            ? StitchSectorKit::view($screen, $data)
+            : view($fallback ?? "themes.sector.{$screen}", $data);
+    }
+
+    private function exampleRows(array $data, string $module): Collection
+    {
+        return StitchSectorKit::available($data['theme'])
+            ? StitchSectorKit::records($data['theme'], $data['profile'], $module)
+            : SectorExamples::records($data['profile'], $module);
     }
 
     private function demoContext(Request $request, string $profile): array

@@ -1,0 +1,256 @@
+{
+  "title": "Endüstriyel Üretimde Yüksek Hassasiyet ve Küresel İhracat",
+  "intro": "5 eksenli CNC işleme merkezleri, hidrolik manifold blokları ve özel makine komponentlerinde mikron seviyesinde tekrarlanabilirlik ile Avrupa ve Orta Doğu sanayisine anahtar teslim üretim sunuyoruz.",
+  "about_title": "Mühendislik Disipliniyle Küresel Sanayiye Güven Veriyoruz",
+  "primary_module": "supplies",
+  "listing_module": "supplies",
+  "hero": "studio/sectors/kits/teknoform-sanayi/acfd7a489b9801.webp",
+  "screens": {
+    "home": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "detail": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "index": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "about": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "contact": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-home": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-detail": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    },
+    "mobile-contact": {
+      "body": "bg-surface text-on-surface font-body antialiased",
+      "fonts": [
+        "https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&display=swap",
+        "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap",
+        "https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap",
+        "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      ]
+    }
+  },
+  "records": {
+    "supplies": [
+      {
+        "title": "Yüksek Torklu 5 Eksen İş Mili Ünitesi",
+        "summary": "TF-CNC-500X serisi, havacılık, kalıpçılık ve otomotiv yan sanayi hatlarında kesintisiz 24/7 çalışma koşullarına göre tasarlanmıştır. Hibrit seramik rulman teknolojisi sayesinde termal genleşme minimuma indirilir ve uzun süreli operasyonlarda mikron düzeyinde eksenel salgı kararlılığı korunur.",
+        "body": "TF-CNC-500X serisi, havacılık, kalıpçılık ve otomotiv yan sanayi hatlarında kesintisiz 24/7 çalışma koşullarına göre tasarlanmıştır. Hibrit seramik rulman teknolojisi sayesinde termal genleşme minimuma indirilir ve uzun süreli operasyonlarda mikron düzeyinde eksenel salgı kararlılığı korunur.",
+        "image": "studio/sectors/kits/teknoform-sanayi/ca8be5f6d10f44.webp",
+        "details": {
+          "sku": "TF-CNC-500X",
+          "minimum": 1,
+          "gallery": [
+            "studio/sectors/kits/teknoform-sanayi/acfd7a489b9801.webp",
+            "studio/sectors/kits/teknoform-sanayi/074afca75a4b24.webp"
+          ]
+        }
+      },
+      {
+        "title": "Yüksek Torklu İş Mili Ünitesi",
+        "summary": "18.000 dev/dk maksimum hız, HSK-A63 takım tutucu ve dahili sıvı soğutma kanallı gövde.",
+        "body": "18.000 dev/dk maksimum hız, HSK-A63 takım tutucu ve dahili sıvı soğutma kanallı gövde.",
+        "details": {
+          "sku": "TF-CNC-500X",
+          "minimum": 1
+        }
+      },
+      {
+        "title": "350 Bar Hidrolik Manifold Bloğu",
+        "summary": "7075-T6 alüminyum veya GGG50 sfero döküm gövde, %100 hidrostatik basınç testi onaylı.",
+        "body": "7075-T6 alüminyum veya GGG50 sfero döküm gövde, %100 hidrostatik basınç testi onaylı.",
+        "image": "studio/sectors/kits/teknoform-sanayi/0c99bed3722a24.webp",
+        "details": {
+          "sku": "TF-HYD-240",
+          "minimum": 1
+        }
+      },
+      {
+        "title": "Planeter Redüktör Dişli Grubu",
+        "summary": "20MnCr5 sementasyon çeliği, 60 HRC yüzey sertliği ve DIN 5 hassasiyetinde taşlanmış diş profili.",
+        "body": "20MnCr5 sementasyon çeliği, 60 HRC yüzey sertliği ve DIN 5 hassasiyetinde taşlanmış diş profili.",
+        "image": "studio/sectors/kits/teknoform-sanayi/b3b0ffdb0b5468.webp",
+        "details": {
+          "sku": "TF-RED-880",
+          "minimum": 1
+        }
+      },
+      {
+        "title": "5 Eksen Havacılık Gövde İşleme",
+        "summary": "Ti-6Al-4V titanyum alaşımından ±0.005 mm toleranslı yapısal parça.",
+        "body": "Ti-6Al-4V titanyum alaşımından ±0.005 mm toleranslı yapısal parça.",
+        "image": "studio/sectors/kits/teknoform-sanayi/acfd7a489b9801.webp",
+        "details": {
+          "sku": "TF-OEM-910",
+          "minimum": 1
+        }
+      },
+      {
+        "title": "Kompakt Dik İşleme Başlığı",
+        "summary": "BT40 konik uyumlu, 12.000 dev/dk yüksek rijitlikli torna/freze başlığı.",
+        "body": "BT40 konik uyumlu, 12.000 dev/dk yüksek rijitlikli torna/freze başlığı.",
+        "image": "studio/sectors/kits/teknoform-sanayi/ca8be5f6d10f44.webp",
+        "details": {
+          "sku": "TF-CNC-320",
+          "minimum": 1
+        }
+      },
+      {
+        "title": "Oransal Valf Dağıtıcı Blok",
+        "summary": "Mobil iş makineleri için 6 istasyonlu entegre kartuş valf bloğu.",
+        "body": "Mobil iş makineleri için 6 istasyonlu entegre kartuş valf bloğu.",
+        "image": "studio/sectors/kits/teknoform-sanayi/074afca75a4b24.webp",
+        "details": {
+          "sku": "TF-HYD-410",
+          "minimum": 1
+        }
+      }
+    ],
+    "expertise": [
+      {
+        "title": "CNC İşleme",
+        "summary": "5 eksenli simültane frezeleme ve kayar otomat torna hatları ile 2.200 mm’ye kadar hassas işleme.",
+        "body": "5 eksenli simültane frezeleme ve kayar otomat torna hatları ile 2.200 mm’ye kadar hassas işleme."
+      },
+      {
+        "title": "Ar-Ge & Tasarım",
+        "summary": "Siemens NX ve SolidWorks tabanlı sonlu elemanlar analizi (FEA) ile üretilebilirlik optimizasyonu.",
+        "body": "Siemens NX ve SolidWorks tabanlı sonlu elemanlar analizi (FEA) ile üretilebilirlik optimizasyonu."
+      },
+      {
+        "title": "Kalite Kontrol",
+        "summary": "İklimlendirilmiş laboratuvarda 3 boyutlu CMM koordinat ölçüm, yüzey pürüzlülük ve sertlik testleri.",
+        "body": "İklimlendirilmiş laboratuvarda 3 boyutlu CMM koordinat ölçüm, yüzey pürüzlülük ve sertlik testleri."
+      },
+      {
+        "title": "Özel Üretim",
+        "summary": "Müşteri teknik resmine özel prototip doğrulama, ısıl işlem, kaplama ve montajlı alt sistem teslimatı.",
+        "body": "Müşteri teknik resmine özel prototip doğrulama, ısıl işlem, kaplama ve montajlı alt sistem teslimatı."
+      }
+    ],
+    "events_program": [
+      {
+        "title": "Hannover Messe 2027 Endüstri Fuarı",
+        "summary": "Hol 6, Stant B24’te yeni nesil 5 eksenli komponent serimizi ve hidrostatik bloklarımızı inceleyin.",
+        "body": "Hol 6, Stant B24’te yeni nesil 5 eksenli komponent serimizi ve hidrostatik bloklarımızı inceleyin.",
+        "details": {
+          "location": "Etkinlik salonu"
+        }
+      },
+      {
+        "title": "WIN EURASIA 2027 Katılımımız",
+        "summary": "Tüyap Fuar Merkezi Salon 3’te yerli ve uluslararası OEM iş ortaklarımızla buluşuyoruz.",
+        "body": "Tüyap Fuar Merkezi Salon 3’te yerli ve uluslararası OEM iş ortaklarımızla buluşuyoruz.",
+        "details": {
+          "location": "Etkinlik salonu"
+        }
+      },
+      {
+        "title": "Yeni 2.500 m² CMM Ölçüm ve Montaj Holü",
+        "summary": "Artan Avrupa ihracat talebini karşılamak üzere ek üretim hattımız tam kapasite devreye alındı.",
+        "body": "Artan Avrupa ihracat talebini karşılamak üzere ek üretim hattımız tam kapasite devreye alındı.",
+        "details": {
+          "location": "Etkinlik salonu"
+        }
+      }
+    ],
+    "people": [
+      {
+        "title": "Hakan Demirci",
+        "summary": "Hakan Demirci",
+        "body": "Hakan Demirci",
+        "image": "studio/sectors/kits/teknoform-sanayi/e19e6a87f70716.webp",
+        "details": {
+          "role": ""
+        }
+      },
+      {
+        "title": "Zeynep Öztürk",
+        "summary": "Zeynep Öztürk",
+        "body": "Zeynep Öztürk",
+        "details": {
+          "role": ""
+        }
+      },
+      {
+        "title": "Murat Karahan",
+        "summary": "Murat Karahan",
+        "body": "Murat Karahan",
+        "details": {
+          "role": ""
+        }
+      }
+    ],
+    "faq": [
+      {
+        "title": "Minimum sipariş miktarı (MOQ) ve prototip üretimi nasıl işler?",
+        "summary": "Standart katalog ürünlerinde 1 adet numune üretimi sağlanır. Özel CNC fason üretimlerde STEP/IGES teknik resim onayı sonrası 10 iş günü içinde ilk parça (FAI) raporuyla birlikte teslim edilir.",
+        "body": "Standart katalog ürünlerinde 1 adet numune üretimi sağlanır. Özel CNC fason üretimlerde STEP/IGES teknik resim onayı sonrası 10 iş günü içinde ilk parça (FAI) raporuyla birlikte teslim edilir."
+      },
+      {
+        "title": "İhracat teslimatlarında hangi Incoterms koşulları destekleniyor?",
+        "summary": "EXW, FCA, FOB ve DAP teslim şekilleriyle 38 ülkeye ISPM-15 ısıl işlemli ahşap sandık paketleme ve gümrükleme dahil sevkiyat yapıyoruz.",
+        "body": "EXW, FCA, FOB ve DAP teslim şekilleriyle 38 ülkeye ISPM-15 ısıl işlemli ahşap sandık paketleme ve gümrükleme dahil sevkiyat yapıyoruz."
+      },
+      {
+        "title": "Hangi malzeme ve yüzey kaplama sertifikaları sunulmaktadır?",
+        "summary": "Tüm sevkiyatlarda EN 10204 3.1 malzeme sertifikası, CMM boyutsal ölçüm raporu ve talep halinde eloksal, sert krom veya nitrasyon kaplama belgeleri sunulur.",
+        "body": "Tüm sevkiyatlarda EN 10204 3.1 malzeme sertifikası, CMM boyutsal ölçüm raporu ve talep halinde eloksal, sert krom veya nitrasyon kaplama belgeleri sunulur."
+      },
+      {
+        "title": "Gizlilik sözleşmesi (NDA) ve teknik resim güvenliği sağlanıyor mu?",
+        "summary": "Evet, teklif aşamasından önce karşılıklı NDA imzalanmakta ve tüm CAD dosyaları ISO 27001 uyumlu kapalı sunucularımızda saklanmaktadır.",
+        "body": "Evet, teklif aşamasından önce karşılıklı NDA imzalanmakta ve tüm CAD dosyaları ISO 27001 uyumlu kapalı sunucularımızda saklanmaktadır."
+      }
+    ]
+  }
+}

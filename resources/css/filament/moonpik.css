@@ -126,6 +126,17 @@
 .fi-panel-app:has([data-mp-arkon]) :is(.fi-sidebar-item-btn,.mp-button,.fi-tabs-item) { border-radius: .25rem; }
 .fi-panel-app:has([data-mp-arkon]) .mp-stat:hover { background: #f6f3ef; }
 
+.fi-panel-app:has([data-mp-kit="lumina-klinik"]) { --kit-accent: #0f766e; --kit-side: #ecf3ef; --kit-radius: .75rem; }
+.fi-panel-app:has([data-mp-kit="teknoform-sanayi"]) { --kit-accent: #184ea2; --kit-side: #ebf0f8; --kit-radius: .375rem; }
+.fi-panel-app:has([data-mp-kit="kaya-hukuk"]) { --kit-accent: #1c3556; --kit-side: #f5efe6; --kit-radius: .375rem; }
+.fi-panel-app:has([data-mp-kit="ritim-akademi"]) { --kit-accent: #6536b6; --kit-side: #f2ebfb; --kit-radius: 1rem; }
+.fi-panel-app:has([data-mp-kit="mavi-tas-otel"]) { --kit-accent: #85513f; --kit-side: #f5eee5; --kit-radius: .75rem; }
+.fi-panel-app:has([data-mp-kit="atlas-lojistik"]) { --kit-accent: #a84c15; --kit-side: #f3ede7; --kit-radius: .375rem; }
+.fi-panel-app:has([data-mp-kit="anadolu-odasi"]) { --kit-accent: #174779; --kit-side: #eaf0f7; --kit-radius: .375rem; }
+.fi-panel-app:has([data-mp-kit]) :is(.fi-main-sidebar, .fi-sidebar-footer) { background: var(--kit-side); }
+.fi-panel-app:has([data-mp-kit]) :is(.mp-context-tag, .mp-stat-value, .fi-sidebar-item.fi-active .fi-sidebar-item-label) { color: var(--kit-accent); }
+.fi-panel-app:has([data-mp-kit]) :is(.fi-section, .fi-sidebar-item-btn, .mp-button, .fi-tabs-item) { border-radius: var(--kit-radius); }
+
 @media (min-width: 64rem) {
     .fi-body-has-topbar.fi-body-has-navigation { --mp-sidebar-size: var(--sidebar-collapsed-width); }
     .fi-body-has-topbar:has(.fi-main-sidebar.fi-sidebar-open) { --mp-sidebar-size: var(--sidebar-width); }

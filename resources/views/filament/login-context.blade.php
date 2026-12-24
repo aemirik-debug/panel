@@ -1,5 +1,6 @@
 @php($admin = filament()->getId() === 'admin')
-<div class="mp-login-context" @if (! $admin && tenant()?->sector_style === 'arkon-mimarlik') data-mp-arkon @endif>
+@php($kitTheme = $admin ? null : tenant()?->sector_style)
+<div class="mp-login-context" @if ($kitTheme === 'arkon-mimarlik') data-mp-arkon @endif @if (\App\Support\StitchSectorKit::available($kitTheme)) data-mp-kit="{{ $kitTheme }}" @endif>
     <p>{{ request()->getHost() }}/{{ filament()->getCurrentPanel()->getPath() }}</p>
     <nav aria-label="Yönetim paneli seçimi">
         @if ($admin)
