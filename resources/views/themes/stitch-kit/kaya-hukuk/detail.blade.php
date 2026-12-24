@@ -60,9 +60,11 @@
 @endif
 </nav>
 <div class="flex items-center gap-gutter-sm shrink-0">
-<span class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded border border-primary text-primary bg-surface hover:bg-primary hover:text-on-primary transition-colors duration-state-change" data-component-id="button-accent" data-component-type="button" data-component-variant="secondary">
+@if ($contactUrl)
+<a href="{{ $contactUrl }}" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded border border-primary text-primary bg-surface hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
 <span class="font-label text-label-lg">Görüşme Talep Et</span>
-</span>
+</a>
+@endif
 </div>
 </div>
 </header>
@@ -202,23 +204,6 @@
 @endif
 
 </div>
-</div>
-<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md bg-surface-container border border-outline-variant rounded p-gutter-lg">
-<div class="flex items-center gap-3">
-<span aria-hidden="true" class="material-symbols-outlined text-[28px] text-secondary">picture_as_pdf</span>
-<div>
-<h3 class="font-title text-title-md text-on-surface">2027 Şirketler Hukuku Hizmet Broşürü (PDF)</h3>
-
-@if ($demo && $module === $primaryModule)
-<p class="font-body text-body-sm text-on-surface-variant text-balance">Kapsam, süreç takvimi ve referans özetleri · 1.4 MB</p>
-@endif
-
-</div>
-</div>
-<span class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change cursor-pointer shrink-0" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">download</span>
-<span class="font-label text-label-lg">Broşürü İndir</span>
-</span>
 </div>
 </div>
 

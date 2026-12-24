@@ -1,12 +1,16 @@
-<h2>Yeni İletişim Formu Mesajı</h2>
-
-<p><strong>Kaynak:</strong> {{ $siteLabel }}</p>
-<p><strong>Form:</strong> {{ $contact->form_name ?? 'İletişim Formu' }}</p>
-<p><strong>Ad Soyad:</strong> {{ $contact->name }}</p>
-<p><strong>E-posta:</strong> {{ $contact->email }}</p>
-<p><strong>Telefon:</strong> {{ $contact->phone ?: '-' }}</p>
-<p><strong>Konu:</strong> {{ $contact->subject ?: '-' }}</p>
-<p><strong>Mesaj:</strong></p>
-<p>{{ $contact->message }}</p>
-
-<p style="margin-top: 20px; color: #666;">Bu e-posta ajans-cms iletişim formu modulu tarafindan otomatik gonderildi.</p>
+<h2>{{ $kind === 'test' ? 'E-posta bağlantınız çalışıyor' : 'Web sitenize yeni bir form geldi' }}</h2>
+<p><strong>Site:</strong> {{ $siteLabel ?: 'MoonPik' }}</p>
+@if ($submission)
+    <p><strong>Kayıt numarası:</strong> #{{ $submission->getKey() }}</p>
+    @unless ($private)
+        <p><strong>Form:</strong> {{ $submission->form_name ?? $submission->kind ?? 'İletişim formu' }}</p>
+        <p><strong>Ad Soyad:</strong> {{ $submission->name }}</p>
+        <p><strong>E-posta:</strong> {{ $submission->email }}</p>
+        @if ($submission->phone)<p><strong>Telefon:</strong> {{ $submission->phone }}</p>@endif
+        @if ($submission->subject ?? null)<p><strong>Konu:</strong> {{ $submission->subject }}</p>@endif
+        @if ($submission->message)<p style="white-space:pre-line">{{ $submission->message }}</p>@endif
+    @endunless
+    <p>Kaydın tamamına sitenizin yönetim panelinden ulaşabilirsiniz.</p>
+@else
+    <p>Bu mesaj, form bildirimleri için kayıtlı gönderim ayarlarıyla gönderildi.</p>
+@endif

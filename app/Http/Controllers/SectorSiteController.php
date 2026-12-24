@@ -17,6 +17,7 @@ use App\Support\SectorPortfolio;
 use App\Support\SectorPortal;
 use App\Support\SectorThemeCatalog;
 use App\Support\SitePresentation;
+use App\Support\SiteFormNotifications;
 use App\Support\SiteTheme;
 use App\Support\StitchSectorKit;
 use Illuminate\Database\Eloquent\Builder;
@@ -245,6 +246,13 @@ class SectorSiteController
         return $this->render('contact', $data + ['title' => $data['applicationLabel']], $data['arkon'] ? 'themes.arkon.contact' : 'themes.sector.application');
     }
 
+    public function contact(): View
+    {
+        $data = $this->context();
+
+        return view('themes.sector.contact', $data + ['title' => 'İletişim']);
+    }
+
     public function about(): View
     {
         $data = $this->context();
@@ -320,6 +328,9 @@ class SectorSiteController
             $entry->entry()->associate($record);
         }
         $entry->save();
+
+        app(SiteFormNotifications::class)->notify($entry, Setting::first(), $module === 'supplies' || ($module === null && in_array($profile, ['yapi', 'sanayi', 'otomotiv', 'tedarik'], true)) ? 'quote' : 'request');
+        $request->session()->flash('site_lead', (string) Str::uuid());
 
         $this->setLanguage($request->query('dil') === 'en' ? $this->publishedEnglish() : null);
         $url = $record ? SectorPortal::url('show', [$catalog, $record->slug]) : SectorPortal::url('apply');

@@ -293,10 +293,27 @@ class SettingResource extends Resource
                                             ->placeholder('kurumsal site, web tasarımı, ajans')
                                             ->maxLength(255),
 
-                                        Textarea::make('google_analytics')
-                                            ->label('Google Analytics Kodu')
-                                            ->rows(3)
-                                            ->placeholder('G-XXXXXXXXXX veya script kodu'),
+                                        TextInput::make('quality.google_verification')->label('Google Search Console doğrulama kodu')
+                                            ->helperText('Doğrulama etiketindeki content değerini girin.')->regex('/\A[A-Za-z0-9_-]{8,150}\z/'),
+                                        Toggle::make('quality.noindex')->label('Arama motorlarından gizle')
+                                            ->helperText('Hazırlık aşamasındaki sitelerde kullanın.')->inline(false),
+                                    ]),
+
+                                Section::make('Ziyaret ve reklam ölçümü')
+                                    ->description('Etiketler ziyaretçi izin verince yüklenir. Klinik sitelerinde ziyaretçi mahremiyeti için ölçüm kapalıdır.')
+                                    ->schema([
+                                        TextInput::make('google_analytics')->label('Google Analytics 4 ölçüm kimliği')
+                                            ->placeholder('G-XXXXXXXXXX')->formatStateUsing(fn ($state) => is_string($state) ? strtoupper(trim($state)) : null)
+                                            ->regex('/\AG-[A-Z0-9]{5,20}\z/'),
+                                        TextInput::make('quality.meta_pixel')->label('Meta Pixel kimliği (Facebook ve Instagram)')
+                                            ->inputMode('numeric')->regex('/\A[0-9]{6,25}\z/'),
+                                    ]),
+
+                                Section::make('Form bildirimleri')
+                                    ->description('Özel bir alıcı boşsa iletişim bildirim adresi kullanılır. Kayıtlar her durumda ilgili panel kutusuna düşer.')
+                                    ->schema([
+                                        TextInput::make('quality.quote_email')->label('Teklif talepleri için e-posta')->email()->maxLength(254),
+                                        TextInput::make('quality.request_email')->label('Başvuru ve rezervasyon için e-posta')->email()->maxLength(254),
                                     ]),
 
                                 Section::make('Alt bilgi')
@@ -310,7 +327,7 @@ class SettingResource extends Resource
                         Tab::make('E-posta sunucusu')->icon('heroicon-o-envelope')
                             ->schema([
                                 Section::make('E-posta sunucusu')
-                                    ->description('Varsayılan gönderim ayarları çoğu site için yeterlidir. Kendi sunucunuzu kullanacaksanız bu bölümü doldurun.')
+                                    ->description('Varsayılan gönderim için platformda bir e-posta sağlayıcısı gerekir. Kendi SMTP hesabınız varsa burada kaydedip test edebilirsiniz.')
                                     ->schema([
                                         Toggle::make('use_custom_mail_settings')
                                             ->label('Kendi e-posta sunucumu kullan')
@@ -327,6 +344,7 @@ class SettingResource extends Resource
                                                     'log' => 'Test kaydı (e-posta göndermez)',
                                                 ])
                                                 ->default('smtp')
+                                                ->live()
                                                 ->native(false)
                                                 ->required(fn (Get $get) => (bool) $get('use_custom_mail_settings'))
                                                 ->visible(fn (Get $get) => (bool) $get('use_custom_mail_settings')),
@@ -355,7 +373,7 @@ class SettingResource extends Resource
                                                 ->label('Port')
                                                 ->numeric()
                                                 ->default(587)
-                                                ->helperText('TLS için 587, SSL için 465')
+                                                ->helperText('TLS için 587 veya 2525, SSL için 465.')->in([465, 587, 2525])
                                                 ->required(fn (Get $get) => (bool) $get('use_custom_mail_settings'))
                                                 ->visible(fn (Get $get) => (bool) $get('use_custom_mail_settings')),
                                         ]),
@@ -364,7 +382,7 @@ class SettingResource extends Resource
                                             TextInput::make('mail_username')
                                                 ->label('Kullanıcı adı veya e-posta')
                                                 ->placeholder('info@firmaniz.com')
-                                                ->email()
+                                                ->maxLength(254)
                                                 ->required(fn (Get $get) => (bool) $get('use_custom_mail_settings'))
                                                 ->visible(fn (Get $get) => (bool) $get('use_custom_mail_settings')),
 

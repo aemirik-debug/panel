@@ -10,6 +10,7 @@ use App\Filament\App\Pages\SectorWorkspace;
 use App\Filament\App\Resources\Settings\Pages\EditSetting;
 use App\Filament\Pages\WebsiteAssistant;
 use App\Models\SectorEntry;
+use App\Models\Contact;
 use App\Models\SectorRequest;
 use App\Models\Page;
 use App\Models\Setting;
@@ -568,6 +569,60 @@ class SectorSaasTest extends TestCase
         $this->get('http://emlak.test/yonetim/sektor/properties')->assertOk()->assertSee('Yönetilen ilan');
         $this->withExceptionHandling();
         $this->get('http://emlak.test/yonetim/sektor/news')->assertNotFound();
+    }
+
+    public function test_sitemap_and_measurement_follow_publication_preferences_and_site_boundaries(): void
+    {
+        $site = $this->site('emlak');
+        $site->run(function (): void {
+            $settings = Setting::firstOrFail();
+            $settings->update([
+                'google_analytics' => 'G-TEST1234',
+                'home_sections' => [...$settings->home_sections, ['key' => 'site_quality', 'value' => ['meta_pixel' => '123456789000', 'google_verification' => 'verify_Qa23']]],
+            ]);
+            foreach (['ilan-yayinda' => now()->subDay(), 'taslak-ilan' => null, 'ileri-tarihli-ilan' => now()->addDay()] as $slug => $published) {
+                SectorEntry::create(['title' => $slug, 'slug' => $slug, 'module' => 'properties', 'published_at' => $published]);
+            }
+            Page::create(['title' => 'Kurumsal Bilgi', 'slug' => 'kurumsal-bilgi', 'is_active' => true]);
+        });
+        $this->get('http://emlak.test/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+            ->assertSee('http://emlak.test/portal/ilanlar/ilan-yayinda')->assertSee('http://emlak.test/kurumsal-bilgi')
+            ->assertDontSee('taslak-ilan')->assertDontSee('ileri-tarihli-ilan')->assertDontSee('/yonetim');
+        $this->get('http://emlak.test/robots.txt')->assertOk()->assertSee('Sitemap: http://emlak.test/sitemap.xml');
+        $this->get('http://emlak.test/?utm_source=qa')->assertOk()->assertSee('href="http://emlak.test"', false)
+            ->assertSee('data-ga="G-TEST1234"', false)->assertSee('data-pixel="123456789000"', false)
+            ->assertSee('google-site-verification')->assertDontSee('connect.facebook.net')->assertDontSee('googletagmanager.com');
+        $this->site('oda');
+        $this->get('http://oda.test/sitemap.xml')->assertOk()->assertDontSee('emlak.test');
+        $this->get('http://oda.test/')->assertOk()->assertDontSee('data-site-measurement');
+        $site->run(fn () => Setting::firstOrFail()->update(['home_sections' => [['key' => 'site_quality', 'value' => ['noindex' => true]]]]));
+        $this->get('http://emlak.test/')->assertSee('noindex, nofollow');
+        $this->get('http://emlak.test/robots.txt')->assertDontSee('Sitemap:');
+        $this->withExceptionHandling()->get('http://emlak.test/sitemap.xml')->assertNotFound();
+    }
+
+    public function test_contact_and_quote_notifications_use_their_own_addresses_and_preserve_submissions_on_failure(): void
+    {
+        $site = $this->site('sanayi');
+        $site->run(function (): void {
+            $settings = Setting::firstOrFail();
+            $settings->update([
+                'send_contact_notifications' => true, 'contact_notification_email' => 'iletisim@example.test',
+                'home_sections' => [['key' => 'site_quality', 'value' => ['quote_email' => 'teklif@example.test']]],
+            ]);
+        });
+        config(['services.resend.key' => 'local-qa-key', 'mail.from.address' => 'site@moonpik.test']);
+        Http::fake(['https://api.resend.com/emails' => Http::sequence()->push(['id' => 'qa-message'], 200)->push([], 503)]);
+        $this->get('http://sanayi.test/iletisim')->assertOk()->assertSee('Mesaj gönder');
+        $submission = ['name' => 'Test kullanıcı', 'email' => 'ziyaretci@example.test', 'subject' => 'QA', 'message' => 'Deneme mesajı'];
+        $this->post('http://sanayi.test/iletisim', $submission)->assertRedirect();
+        $this->post('http://sanayi.test/portal/basvuru', $submission)->assertRedirect()->assertSessionHas('sector_success');
+        Http::assertSent(fn ($request) => $request['to'] === ['iletisim@example.test'] && $request['reply_to'] === 'ziyaretci@example.test');
+        Http::assertSent(fn ($request) => $request['to'] === ['teklif@example.test'] && str_contains($request['subject'], 'teklif'));
+        $site->run(function (): void {
+            $this->assertSame(1, Contact::count());
+            $this->assertSame(1, SectorRequest::count());
+        });
     }
 
     private function site(string $profile): Tenant

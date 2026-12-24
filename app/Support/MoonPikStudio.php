@@ -110,8 +110,10 @@ final class MoonPikStudio
     {
         $sections ??= array_map(fn ($key) => ['key' => $key], self::ORDER);
 
-        return array_map(fn ($row) => array_replace($row, ['label' => self::SECTIONS[$row['key']]]),
-            Setting::normalizeHomeSections($sections));
+        return collect(Setting::normalizeHomeSections($sections))
+            ->filter(fn (array $row) => isset(self::SECTIONS[$row['key']]))
+            ->map(fn (array $row) => array_replace($row, ['label' => self::SECTIONS[$row['key']]]))
+            ->values()->all();
     }
 
     public static function defaults(string $model): Collection

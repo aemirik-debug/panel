@@ -5,6 +5,8 @@
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
   <title>@yield('title', $settings->site_name ?? 'Flattern')</title>
   <meta name="description" content="@yield('meta_description', $settings->meta_description ?? '')">
+  <link rel="canonical" href="{{ \App\Support\SiteQuality::canonical() }}">
+  @include('site.search-settings')
   <meta name="keywords" content="@yield('meta_keywords', $settings->meta_keywords ?? '')">
 
   <!-- Favicons -->
@@ -80,5 +82,6 @@
 
   @stack('scripts')
 
+  @include('site.measurement')
 </body>
 </html>

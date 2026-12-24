@@ -32,6 +32,8 @@ Route::middleware([
     InitializeTenancyByDomain::class,
     PreventAccessFromCentralDomains::class,
 ])->group(function () {
+    Route::get('/robots.txt', [\App\Http\Controllers\SiteDiscoveryController::class, 'robots']);
+    Route::get('/sitemap.xml', [\App\Http\Controllers\SiteDiscoveryController::class, 'sitemap']);
     Route::get('/site-image/{width}.webp', SiteImageController::class)
         ->whereIn('width', ['480', '960', '1440'])
         ->middleware('signed')
@@ -333,6 +335,10 @@ Route::middleware([
             return MoonPikSiteController::screen('contact', $settings);
         }
 
+        if (tenant()->sectorProfile()) {
+            return app(SectorSiteController::class)->contact();
+        }
+
         $maps = collect();
 
         if (\Illuminate\Support\Facades\Schema::hasTable('maps')) {
@@ -353,8 +359,11 @@ Route::middleware([
             'email' => 'required|email|max:255',
             'phone' => 'nullable|string|max:50',
             'subject' => 'required|string|max:255',
-            'message' => 'required|string',
+            'message' => tenant()->sectorProfile() === 'saglik' ? 'prohibited' : 'required|string|max:5000',
+            'website' => 'prohibited',
         ]);
+
+        $validated['message'] ??= '';
 
         $validated['form_name'] = 'İletişim Formu';
         if (MoonPikStudio::active() && request()->boolean('_studio_quote')) {
@@ -374,19 +383,8 @@ Route::middleware([
         
         $contact = \App\Models\Contact::create($validated);
 
-        $settings = \App\Models\Setting::first();
-
-        if (
-            $settings?->send_contact_notifications &&
-            filled($settings->contact_notification_email)
-        ) {
-            try {
-                \Illuminate\Support\Facades\Mail::to($settings->contact_notification_email)
-                    ->send(new \App\Mail\ContactFormSubmittedMail($contact, tenant()?->id));
-            } catch (\Throwable $e) {
-                report($e);
-            }
-        }
+        app(\App\Support\SiteFormNotifications::class)->notify($contact, \App\Models\Setting::first(), $validated['form_name'] === 'Proje Teklifi' ? 'quote' : 'contact');
+        request()->session()->flash('site_lead', (string) \Illuminate\Support\Str::uuid());
         
         // AJAX request'ler için "OK" cevabı, normal post'lar için redirect with session
         if (request()->header('X-Requested-With') === 'XMLHttpRequest') {
@@ -394,7 +392,7 @@ Route::middleware([
         }
         
         return back()->with('success', 'Mesajınız başarıyla gönderildi!');
-    })->middleware(RequirePublicSiteModule::class)->name('contact.store');
+    })->middleware([RequirePublicSiteModule::class, 'throttle:8,1'])->name('contact.store');
 
     // ÖZEL SAYFALAR (Menüden bağlanan içerik sayfaları)
     Route::get('/{slug}', function (string $slug) {
@@ -430,7 +428,7 @@ Route::middleware([
         }
 
         return view("themes.{$theme}.pages.custom-page", compact('page', 'settings', 'aboutAlbums'));
-    })->where('slug', '^(?!admin|panel|storage|projeler|referanslar|hizmetler|servis|blog|iletisim|urunler|foto-galeri)[^/]+$')
+    })->where('slug', '^(?!admin|panel|storage|projeler|referanslar|hizmetler|servis|blog|iletisim|urunler|foto-galeri|robots\.txt$|sitemap\.xml$)[^/]+$')
         ->middleware(RequirePublicSiteModule::class)->name('pages.show');
 });
 

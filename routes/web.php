@@ -216,26 +216,15 @@ Route::post('/iletisim', function () {
         'email' => 'required|email|max:255',
         'phone' => 'nullable|string|max:50',
         'subject' => 'required|string|max:255',
-        'message' => 'required|string',
+        'message' => 'required|string|max:5000',
+        'website' => 'prohibited',
     ]);
 
     $validated['form_name'] = 'İletişim Formu';
     
     $contact = \App\Models\Contact::create($validated);
 
-    $settings = \App\Models\Setting::first();
-
-    if (
-        $settings?->send_contact_notifications &&
-        filled($settings->contact_notification_email)
-    ) {
-        try {
-            \Illuminate\Support\Facades\Mail::to($settings->contact_notification_email)
-                ->send(new \App\Mail\ContactFormSubmittedMail($contact, null));
-        } catch (\Throwable $e) {
-            report($e);
-        }
-    }
+    app(\App\Support\SiteFormNotifications::class)->notify($contact, \App\Models\Setting::first(), 'contact');
     
     // AJAX request'ler için "OK" cevabı, normal post'lar için redirect with session
     if (request()->header('X-Requested-With') === 'XMLHttpRequest') {
@@ -243,7 +232,7 @@ Route::post('/iletisim', function () {
     }
     
     return back()->with('success', 'Mesajınız başarıyla gönderildi!');
-})->name('contact.store');
+})->middleware('throttle:8,1')->name('contact.store');
 
 // 6. PROJELER
 Route::get('/projeler', function () {
@@ -325,4 +314,4 @@ Route::get('/{slug}', function (string $slug) {
     }
 
     return view("themes.{$theme}.pages.custom-page", compact('page', 'settings', 'aboutAlbums'));
-})->where('slug', '^(?!admin|panel|storage)[^/]+$')->name('pages.show');
+})->where('slug', '^(?!admin|panel|storage|robots\.txt$|sitemap\.xml$)[^/]+$')->name('pages.show');

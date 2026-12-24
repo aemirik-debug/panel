@@ -326,10 +326,12 @@ Pazartesi – Cumartesi: 09:00 – 19:00
 <button class="shrink-0 inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary hover:bg-secondary px-gutter-lg py-3 rounded transition-colors duration-state-change ease-state-change" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit">
 <span class="font-label text-label-lg">Randevu Talebi Gönder</span>
 </button>
-<a class="shrink-0 inline-flex items-center justify-center gap-gutter-sm bg-primary-container text-on-primary-container hover:bg-secondary-container px-gutter-lg py-3 rounded transition-colors duration-state-change ease-state-change" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" href="#">
+@if ($whatsapp)
+<a class="shrink-0 inline-flex items-center justify-center gap-gutter-sm bg-primary-container text-on-primary-container hover:bg-secondary-container px-gutter-lg py-3 rounded transition-colors duration-state-change ease-state-change" href="{{ $whatsapp }}" rel="noopener noreferrer" target="_blank">
 <span aria-hidden="true" class="material-symbols-outlined text-title-md">chat</span>
 <span class="font-label text-label-lg">WhatsApp ile Yazın</span>
 </a>
+@endif
 </div>
 </form>
 @endif
@@ -343,7 +345,7 @@ Pazartesi – Cumartesi: 09:00 – 19:00
 <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary text-on-primary">
 <span aria-hidden="true" class="material-symbols-outlined text-title-lg">location_on</span>
 </span>
-<span class="font-title text-title-md text-on-surface">Lumina Diş & Estetik Kliniği</span>
+<span class="font-title text-title-md text-on-surface">{{ $siteName }}</span>
 <span class="font-body text-body-sm text-on-surface-variant">
 @if ($settings?->address){{ $settings->address }}@elseif ($demo)
 Teşvikiye Mah. Vali Konağı Cad. No: 42, Kat: 3, Şişli / İstanbul
@@ -393,22 +395,21 @@ Teşvikiye Mah. Vali Konağı Cad. No: 42, Kat: 3, Şişli / İstanbul
 <span class="font-headline text-headline-sm text-on-surface">{{ $siteName }}</span>
 </div>
 <p class="font-body text-body-sm text-on-surface-variant text-pretty">
-            Nişantaşı’nda dijital diş hekimliği, estetik gülüş tasarımı ve implantoloji alanlarında bilimsel ve şeffaf sağlık hizmeti.
+            {{ $settings?->footer_text ?: $heroIntro }}
           </p>
 </div>
+@if ($navigation['clinical_services']['url'] ?? null)
 <div class="md:col-span-2 flex flex-col gap-gutter-sm">
 <h3 class="font-title text-title-md text-on-surface">Tedaviler</h3>
 <ul class="flex flex-col gap-gutter-xs text-on-surface-variant">
-<li>
-@if ($navigation['clinical_services']['url'] ?? null)
-<a class="font-body text-body-sm hover:text-primary" href="{{ $navigation['clinical_services']['url'] ?? null }}">İmplant Tedavisi</a>
-@endif
-</li>
-<li><span class="font-body text-body-sm hover:text-primary">Zirkonyum Kaplama</span></li>
-<li><span class="font-body text-body-sm hover:text-primary">Gülüş Tasarımı</span></li>
-<li><span class="font-body text-body-sm hover:text-primary">Ortodonti</span></li>
+@forelse ($sectionRows('clinical_services')->take(4) as $treatment)
+<li><a class="font-body text-body-sm hover:text-primary" href="{{ $detailUrl($treatment) }}">{{ SectorPortal::copy($treatment, 'title') }}</a></li>
+@empty
+<li><a class="font-body text-body-sm hover:text-primary" href="{{ $navigation['clinical_services']['url'] }}">Tedavi ve hizmetler</a></li>
+@endforelse
 </ul>
 </div>
+@endif
 <div class="md:col-span-3 flex flex-col gap-gutter-sm">
 <h3 class="font-title text-title-md text-on-surface">Kurumsal</h3>
 <ul class="flex flex-col gap-gutter-xs text-on-surface-variant">
@@ -423,8 +424,8 @@ Teşvikiye Mah. Vali Konağı Cad. No: 42, Kat: 3, Şişli / İstanbul
 @endif
 </li>
 <li>
-@if (SectorPortal::url('about'))
-<a class="font-body text-body-sm hover:text-primary" href="{{ SectorPortal::url('about') }}">Sık Sorulan Sorular</a>
+@if ($navigation['faq']['url'] ?? null)
+<a class="font-body text-body-sm hover:text-primary" href="{{ $navigation['faq']['url'] }}">Sık Sorulan Sorular</a>
 @endif
 </li>
 <li>
@@ -434,6 +435,7 @@ Teşvikiye Mah. Vali Konağı Cad. No: 42, Kat: 3, Şişli / İstanbul
 </li>
 </ul>
 </div>
+@if (($presentation['hours'] ?? null) || $demo)
 <div class="md:col-span-3 flex flex-col gap-gutter-sm">
 <h3 class="font-title text-title-md text-on-surface">Çalışma Saatleri</h3>
 <p class="font-body text-body-sm text-on-surface-variant tabular-nums">
@@ -441,16 +443,13 @@ Teşvikiye Mah. Vali Konağı Cad. No: 42, Kat: 3, Şişli / İstanbul
 Pazartesi – Cumartesi: 09:00 – 19:00
 @endif
 </p>
-<p class="font-body text-body-sm text-on-surface-variant">Pazar: Kapalı</p>
+@if ($demo)<p class="font-body text-body-sm text-on-surface-variant">Pazar: Kapalı</p>@endif
 </div>
+@endif
 </div>
 <div class="border-t border-outline-variant">
 <div class="max-w-[1200px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm text-on-surface-variant">
 <span class="font-body text-body-sm">© {{ now()->year }} {{ $siteName }}. {{ $settings?->footer_text ?: 'Tüm hakları saklıdır.' }}</span>
-<div class="flex items-center gap-gutter-lg">
-<span class="font-body text-body-sm hover:text-primary">KVKK Aydınlatma Metni</span>
-<span class="font-body text-body-sm hover:text-primary">Çerez Politikası</span>
-</div>
 </div>
 </div>
 </footer>

@@ -24,9 +24,9 @@
 .arkon-lede { color: var(--sector-muted); max-width: 38rem; line-height: 1.65; font-size: 1.065rem; }
 .arkon-header { position: sticky; top: 0; z-index: 15; background: #0d0f12eb; backdrop-filter: blur(12px); border-bottom: 1px solid var(--sector-line); }
 .arkon-header-inner { min-height: 5rem; display: flex; align-items: center; justify-content: space-between; gap: 1.3rem; }
-.arkon-brand { display: flex; align-items: center; gap: .65rem; text-decoration: none; }
+.arkon-brand { display: flex; align-items: center; gap: .65rem; min-width: 0; text-decoration: none; }
 .arkon-brand svg { color: var(--sector-brand); flex-shrink: 0; }
-.arkon-brand strong,.arkon-brand small { display: block; white-space: nowrap; }
+.arkon-brand strong,.arkon-brand small { display: block; overflow-wrap: anywhere; }
 .arkon-brand strong { color: var(--sector-ink); font-size: 1.15rem; line-height: 1.05; }
 .arkon-brand small { margin-top: .3rem; color: var(--sector-brand); font-size: .65rem; }
 .arkon-brand img { object-fit: contain; object-position: left center; }
@@ -122,7 +122,7 @@
 
 @media (max-width: 900px) {
     .arkon-desktop-nav,.arkon-header-cta { display: none !important; }
-    .arkon-drawer { display: block; }
+    .arkon-drawer { display: block; flex: 0 0 auto; }
     .arkon-drawer summary { display: grid; place-items: center; list-style: none; width: 2.75rem; height: 2.75rem; border: 1px solid var(--sector-line); border-radius: .25rem; cursor: pointer; }
     .arkon-drawer summary::-webkit-details-marker { display: none; }
     .arkon-drawer nav { position: absolute; z-index: 2; inset: 100% 0 auto auto; width: min(26rem,100%); box-sizing: border-box; display: grid; gap: .5rem; padding: 1rem; border: 1px solid var(--sector-line); background: var(--sector-card); box-shadow: 0 12px 24px #0007; }

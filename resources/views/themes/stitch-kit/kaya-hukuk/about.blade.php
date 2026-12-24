@@ -60,9 +60,11 @@
 @endif
 </nav>
 <div class="flex items-center gap-gutter-sm shrink-0">
-<span class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded border border-primary text-primary bg-surface hover:bg-primary hover:text-on-primary transition-colors duration-state-change" data-component-id="button-accent" data-component-type="button" data-component-variant="secondary">
+@if ($contactUrl)
+<a href="{{ $contactUrl }}" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded border border-primary text-primary bg-surface hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
 <span class="font-label text-label-lg">Görüşme Talep Et</span>
-</span>
+</a>
+@endif
 </div>
 </div>
 </header>

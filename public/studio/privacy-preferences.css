@@ -1,0 +1,6 @@
+.mp-consent[hidden],.mp-privacy-toggle[hidden]{display:none!important}
+.mp-consent,.mp-privacy-toggle{position:fixed;z-index:1200;color:#18243b;background:#fff;border:1px solid #a1acbd;box-shadow:0 8px 35px #18243b36;font:15px/1.45 system-ui,sans-serif}
+.mp-consent{inset:auto auto max(1rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left));width:min(31rem,calc(100% - 2rem));padding:1rem;border-radius:14px;box-sizing:border-box;max-height:80vh;overflow:auto}
+.mp-consent p{margin:0 0 .65rem}.mp-consent-options,.mp-consent-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}.mp-consent-options{margin-bottom:.7rem}.mp-consent input{appearance:auto;margin-right:.15rem}
+.mp-consent button,.mp-privacy-toggle{background:#fff;color:#18243b;border:1px solid #6a778b;border-radius:8px;padding:.44rem .7rem;cursor:pointer}.mp-consent button:focus-visible,.mp-privacy-toggle:focus-visible{outline:3px solid #4d71b0;outline-offset:2px}
+.mp-privacy-toggle{inset:auto auto max(.75rem,env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left));font-size:12px}

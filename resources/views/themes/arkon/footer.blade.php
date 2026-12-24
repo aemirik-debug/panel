@@ -18,6 +18,7 @@
             @if ($settings?->address)<p>{{ $settings->address }}</p>@endif
             @if ($settings?->phone)<a href="tel:{{ preg_replace('/[^0-9+]/', '', $settings->phone) }}">{{ $settings->phone }}</a>@endif
             @if ($settings?->email)<a href="mailto:{{ $settings->email }}">{{ $settings->email }}</a>@endif
+            @if (! $demo && $contactEnabled)<a href="{{ route('contact.index') }}">İletişim formu</a>@endif
             @if ($requestsEnabled)<a href="{{ SectorPortal::url('apply') }}">Teklif formu ↗</a>@endif
         </div>
     </div>

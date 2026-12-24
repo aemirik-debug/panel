@@ -4,8 +4,10 @@
     $hasMobile = isset($kit['screens'][$mobile]);
     $assetBase = 'studio/sectors/kits/'.$theme.'/';
     $desktop = $kit['screens'][$screen];
-    $publicTitle = isset($title) ? $title.' · '.$siteName : ($settings?->meta_title ?: $siteName);
-    $publicDescription = \Illuminate\Support\Str::limit(strip_tags($description ?? ($settings?->meta_description ?: $heroIntro)), 155, '');
+    $publicTitle = isset($title) ? (($page->meta_title ?? null) ?: $title).' · '.$siteName : ($settings?->meta_title ?: $siteName);
+    $publicDescription = \App\Support\SiteQuality::description($description ?? null, isset($record) ? SectorPortal::copy($record, 'summary') : null, $page->meta_description ?? $page->excerpt ?? null, $language === 'en' ? ($english['meta_description'] ?? null) : null, $settings?->meta_description, $heroIntro, $siteName);
+    $canonical = \App\Support\SiteQuality::canonical($language);
+    $shareImage = $recordImage ?: ($heroImage ?: asset('studio/'.\App\Support\SectorThemeCatalog::cover($theme)));
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $language }}">
@@ -16,15 +18,19 @@
     <meta name="description" content="{{ $publicDescription }}">
     <meta property="og:title" content="{{ $publicTitle }}">
     <meta property="og:description" content="{{ $publicDescription }}">
+    <meta property="og:url" content="{{ $canonical }}">
+    <meta property="og:site_name" content="{{ $siteName }}">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="{{ $shareImage }}">
     @if ($settings?->favicon)<link rel="icon" href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($settings->favicon) }}">@endif
-    @if ($demo)<meta name="robots" content="noindex, nofollow">@endif
+    @include('site.search-settings')
     @unless ($demo)
-        <link rel="canonical" href="{{ request()->url().($language === 'en' ? '?dil=en' : '') }}">
+        <link rel="canonical" href="{{ $canonical }}">
         @if ($english)
             <link rel="alternate" hreflang="tr" href="{{ request()->url() }}">
             <link rel="alternate" hreflang="en" href="{{ request()->url() }}?dil=en">
         @endif
-        @php($schema = ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => $siteName, 'url' => SectorPortal::url('home'), 'inLanguage' => $language])
+        @php($schema = ['@context' => 'https://schema.org', '@type' => 'WebPage', 'name' => $publicTitle, 'url' => $canonical, 'description' => $publicDescription, 'inLanguage' => $language, 'publisher' => ['@type' => 'Organization', 'name' => $siteName, 'url' => SectorPortal::url('home')]])
         <script type="application/ld+json">{!! json_encode($schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) !!}</script>
     @endunless
     @foreach (array_unique([...$desktop['fonts'], ...($kit['screens'][$mobile]['fonts'] ?? [])]) as $font)
@@ -72,7 +78,9 @@
                 <a href="{{ $entry['url'] }}">{{ $entry['label'] }}</a>
             @endforeach
             @if ($contactUrl)<a href="{{ $contactUrl }}">{{ $applicationLabel }}</a>@endif
+            @if (!$demo && $contactEnabled)<a href="{{ route('contact.index') }}">Genel iletişim</a>@endif
         </nav>
     </dialog>
+    @include('site.measurement')
 </body>
 </html>

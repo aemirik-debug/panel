@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Support\SectorCatalog;
 use App\Support\SitePresentation;
+use App\Support\SiteQuality;
 use Illuminate\Database\Eloquent\Model;
 use Stancl\Tenancy\Database\Concerns\TenantConnection;
 
@@ -97,6 +98,7 @@ class Setting extends Model
     public static function normalizeHomeSections(?array $sections): array
     {
         $configuration = collect($sections ?? [])->firstWhere('key', SitePresentation::KEY);
+        $quality = collect($sections ?? [])->firstWhere('key', SiteQuality::KEY);
         $sections = collect($sections ?? [])
             ->filter(fn ($row): bool => is_array($row) && filled($row['key'] ?? null))
             ->map(fn (array $row): array => ['key' => (string) $row['key']] + SectorCatalog::homeSectionData($row));
@@ -127,6 +129,10 @@ class Setting extends Model
             ->when($configuration, fn ($rows) => $rows->push([
                 'key' => SitePresentation::KEY,
                 'value' => SitePresentation::clean(is_array($configuration['value'] ?? null) ? $configuration['value'] : []),
+            ]))
+            ->when($quality, fn ($rows) => $rows->push([
+                'key' => SiteQuality::KEY,
+                'value' => SiteQuality::clean(is_array($quality['value'] ?? null) ? $quality['value'] : []),
             ]))
             ->values()
             ->all();

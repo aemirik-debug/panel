@@ -88,7 +88,9 @@ class SectorPortfolio
         'certificates' => ['label' => 'Kalite ve sertifikalar', 'singular' => 'Sertifika', 'path' => 'sertifikalar', 'icon' => 'shield-check', 'fields' => [
             'reference' => ['Belge numarası', 'text'], 'issuer' => ['Veren kurum', 'text'], 'certificate_pdf' => ['Sertifika (PDF)', 'pdf'],
         ]],
-        'expertise' => ['label' => 'Uzmanlık alanları', 'singular' => 'Uzmanlık', 'path' => 'uzmanliklar', 'icon' => 'briefcase', 'relations' => ['people' => 'Sorumlu uzman'], 'request' => 'Ön görüşme talebi', 'fields' => []],
+        'expertise' => ['label' => 'Uzmanlık alanları', 'singular' => 'Uzmanlık', 'path' => 'uzmanliklar', 'icon' => 'briefcase', 'relations' => ['people' => 'Sorumlu uzman'], 'request' => 'Ön görüşme talebi', 'fields' => [
+            'brochure_pdf' => ['Hizmet broşürü (PDF)', 'pdf'],
+        ]],
         'faq' => ['label' => 'Sık sorulan sorular', 'singular' => 'Soru', 'path' => 'sik-sorulanlar', 'icon' => 'question-mark-circle', 'fields' => []],
         'photo_sets' => ['label' => 'Fotoğraf albümleri', 'singular' => 'Albüm', 'path' => 'albumler', 'icon' => 'photo', 'gallery' => true, 'fields' => []],
         'rooms' => ['label' => 'Odalar ve villalar', 'singular' => 'Konaklama', 'path' => 'konaklama', 'icon' => 'home-modern', 'gallery' => true, 'request' => 'Konaklama talebi', 'reservation' => true, 'fields' => [

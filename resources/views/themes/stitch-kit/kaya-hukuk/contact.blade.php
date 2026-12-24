@@ -137,7 +137,7 @@ Pazartesi – Cuma: 09:00 – 18:30
 
 <div class="h-56 rounded border border-outline-variant bg-surface-container flex flex-col items-center justify-center gap-2 p-gutter-md text-center">
 <span aria-hidden="true" class="material-symbols-outlined text-[32px] text-primary">map</span>
-<span class="font-title text-title-sm text-on-surface">Kaya & Ortakları — Levent Merkez Ofis</span>
+<span class="font-title text-title-sm text-on-surface">{{ $siteName }} · Merkez ofis</span>
 <span class="font-body text-body-sm text-on-surface-variant">
 @if ($demo)
 41.0812° K, 29.0114° D · M2 Levent İstasyonu Çıkışı

@@ -7,17 +7,19 @@
     $demo = $demo ?? false;
     $opening = $language === 'en' ? $english : [];
     $accent = preg_match('/\A#[a-f0-9]{6}\z/i', (string) $settings?->primary_color) ? $settings->primary_color : ($stitch ? null : ($preset['accent'] ?? null));
-    $pageTitle = isset($title) ? $title.' · '.$siteName : ($settings?->meta_title ?: $siteName);
-    $summary = Str::limit(strip_tags($description ?? $opening['meta_description'] ?? $opening['hero_intro'] ?? $settings?->meta_description ?? $preset['intro']), 155, '');
+    $pageTitle = isset($title) ? (($page->meta_title ?? null) ?: $title).' · '.$siteName : ($settings?->meta_title ?: $siteName);
+    $summary = \App\Support\SiteQuality::description($description ?? null, isset($record) ? SectorPortal::copy($record, 'summary') : null, $page->meta_description ?? $page->excerpt ?? null, $opening['meta_description'] ?? $opening['hero_intro'] ?? null, $settings?->meta_description, $preset['intro'], $siteName);
     $logo = $settings?->logo ? Storage::disk('public')->url($settings->logo) : null;
-    $canonical = request()->url().($language === 'en' ? '?dil=en' : '');
+    $canonical = \App\Support\SiteQuality::canonical($language);
+    $shareImage = isset($record) ? SectorPortal::image($record->image, 960) : ($page->featured_image ?? null ? SectorPortal::image($page->featured_image, 960) : null);
+    $shareImage ??= SectorPortal::image($settings?->hero_background, 960) ?: ($preset['image'] ? asset('studio/'.$preset['image']) : null);
     if ($arkon ?? false) {
         $arkonNav = array_filter([
             'Projeler' => $navigation['developments']['url'] ?? null,
             'Hizmetler' => $demo ? SectorPortal::url('home').'#hizmetler' : (tenant()->publishesModule('services') ? route('services.index') : null),
             'Satılık Portföy' => isset($navigation['properties']) ? SectorPortal::url('index', ['catalog' => 'ilanlar', 'deal' => 'satilik']) : null,
             'Hakkımızda' => SectorPortal::url('about'),
-            'İletişim' => $requestsEnabled ? SectorPortal::url('apply') : null,
+            'İletişim' => ! $demo && $contactEnabled ? route('contact.index') : null,
         ]);
     }
     $schema = array_filter([
@@ -37,12 +39,16 @@
     <meta name="description" content="{{ $summary }}">
     <meta property="og:title" content="{{ $pageTitle }}">
     <meta property="og:description" content="{{ $summary }}">
+    <meta property="og:url" content="{{ $canonical }}">
+    <meta property="og:site_name" content="{{ $siteName }}">
+    <meta property="og:type" content="{{ ($module ?? null) === 'news' && isset($record) ? 'article' : 'website' }}">
+    @if ($shareImage)<meta property="og:image" content="{{ $shareImage }}">@endif
     <link rel="canonical" href="{{ $canonical }}">
     @if ($english)
         <link rel="alternate" hreflang="tr" href="{{ request()->url() }}">
         <link rel="alternate" hreflang="en" href="{{ request()->url() }}?dil=en">
     @endif
-    @if ($demo || ($arkonExample ?? false))<meta name="robots" content="noindex,follow">@endif
+    @include('site.search-settings')
     @if ($settings?->favicon)
         <link rel="icon" href="{{ Storage::disk('public')->url($settings->favicon) }}">
     @endif
@@ -126,7 +132,7 @@
     <main id="icerik">
         @yield('content')
         @if (request()->routeIs('sector.about')) @include('themes.site.blocks', ['placement' => 'about']) @endif
-        @if (request()->routeIs('sector.apply')) @include('themes.site.blocks', ['placement' => 'contact']) @endif
+        @if (request()->routeIs('sector.apply', 'contact.index')) @include('themes.site.blocks', ['placement' => 'contact']) @endif
     </main>
     @include('themes.site.blocks', ['placement' => 'footer'])
     @if ($arkon ?? false)
@@ -138,6 +144,7 @@
             <div>
                 @if ($settings?->email)<a href="mailto:{{ $settings->email }}">{{ $settings->email }}</a>@endif
                 @if ($settings?->phone)<a href="tel:{{ preg_replace('/[^0-9+]/', '', $settings->phone) }}">{{ $settings->phone }}</a>@endif
+                @if (! $demo && $contactEnabled)<a href="{{ route('contact.index') }}">{{ SectorPortal::text('contact') }}</a>@endif
             </div>
             @if ($stitch)
                 <div>
@@ -153,5 +160,6 @@
         </div>
     </footer>
     @endif
+    @include('site.measurement')
 </body>
 </html>

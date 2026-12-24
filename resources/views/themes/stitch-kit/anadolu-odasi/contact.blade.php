@@ -203,7 +203,7 @@ Pazartesi – Cuma: 08:30 – 17:30
 <span class="w-12 h-12 rounded-full bg-secondary-container text-secondary inline-flex items-center justify-center">
 <span class="material-symbols-outlined text-[26px]">location_on</span>
 </span>
-<span class="font-title text-title-md text-primary">Anadolu Esnaf ve Meslek Odası Genel Merkezi</span>
+<span class="font-title text-title-md text-primary">{{ $siteName }} · Genel merkez</span>
 <span class="font-body text-body-sm text-on-surface-variant">Kızılay Metro İstasyonu Güney Çıkışı Karşısı</span>
 </div>
 </div>

@@ -18,6 +18,10 @@ class CreateSetting extends CreateRecord
             $data['home_sections'][] = ['key' => \App\Support\SitePresentation::KEY, 'value' => $data['presentation']];
         }
         unset($data['presentation']);
+        if (isset($data['quality'])) {
+            $data['home_sections'][] = ['key' => \App\Support\SiteQuality::KEY, 'value' => $data['quality']];
+        }
+        unset($data['quality']);
         $data['home_sections'] = Setting::normalizeHomeSections($data['home_sections'] ?? null);
 
         return $data;

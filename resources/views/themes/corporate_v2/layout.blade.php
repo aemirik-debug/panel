@@ -17,9 +17,8 @@
     if ($studio && ! request()->is('/') && ! str_contains($pageTitle, 'MoonPik')) {
         $pageTitle .= ' · MoonPik';
     }
-    $pageDescription = trim($__env->yieldContent('meta_description')) ?: ($settings?->meta_description ?: $settings?->hero_subtitle);
-    $pageDescription = Str::limit(trim(strip_tags((string) $pageDescription)), 160, '');
-    $canonical = request()->url();
+    $pageDescription = \App\Support\SiteQuality::description(trim($__env->yieldContent('meta_description')), $settings?->meta_description, $settings?->hero_subtitle, $siteName.' · '.($pageTitle ?: 'Kurumsal web sitesi'));
+    $canonical = \App\Support\SiteQuality::canonical();
     $publicDisk = \Illuminate\Support\Facades\Storage::disk('public');
     $logo = filled($settings?->logo) ? $publicDisk->url($settings->logo) : null;
     $accent = preg_match('/\A#[a-f0-9]{6}\z/i', (string) $settings?->primary_color) ? $settings->primary_color : null;
@@ -72,6 +71,7 @@
         <meta property="og:description" content="{{ $pageDescription }}">
     @endif
     <link rel="canonical" href="{{ $canonical }}">
+    @include('site.search-settings')
     <meta property="og:title" content="{{ $pageTitle }}">
     <meta property="og:url" content="{{ $canonical }}">
     <meta property="og:site_name" content="{{ $siteName }}">
@@ -166,5 +166,6 @@
         </div>
     </footer>
     @endif
+    @include('site.measurement')
 </body>
 </html>
