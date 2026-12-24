@@ -54,6 +54,8 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'admin_fallback_host' => env('MOONPIK_ADMIN_FALLBACK_HOST'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

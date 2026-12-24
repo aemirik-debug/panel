@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Models\Service; 
+use Filament\Facades\Filament;
 use App\Support\SiteTheme;
 
 
@@ -48,7 +49,7 @@ Route::get('/blog/{slug}', function ($slug) {
 
 
 Route::domain(parse_url(config('app.url'), PHP_URL_HOST))
-    ->get('/', fn () => redirect()->route('filament.admin.auth.login'));
+    ->get('/', fn () => redirect()->to(Filament::getPanel('admin')->getLoginUrl()));
 
 // 2. HİZMET DETAY
 Route::get('/servis/{slug}', function ($slug) {

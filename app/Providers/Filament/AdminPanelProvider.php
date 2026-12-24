@@ -28,10 +28,15 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
+        $hosts = array_values(array_unique(array_filter([
+            parse_url(config('app.url'), PHP_URL_HOST),
+            config('app.admin_fallback_host'),
+        ])));
+
         return $panel
             ->default()
             ->id('admin')
-            ->domain(parse_url(config('app.url'), PHP_URL_HOST))
+            ->domains($hosts)
             ->path('admin')
             ->login(PanelLogin::class)
             ->profile()
