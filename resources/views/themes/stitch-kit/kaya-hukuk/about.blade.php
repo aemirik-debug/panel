@@ -6,6 +6,10 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-3 shrink-0" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <svg aria-hidden="true" class="shrink-0" fill="none" height="36" viewbox="0 0 36 36" width="36">
 <rect fill="#111D2E" height="36" rx="4" width="36"></rect>
 <path d="M11 10V26M11 18L19 10M14.5 14.5L20.5 26" stroke="#FDFDFB" stroke-linecap="square" stroke-width="1.75"></path>
@@ -15,10 +19,18 @@
 <span class="font-headline text-title-lg text-on-surface leading-tight">{{ $siteName }}</span>
 <span class="font-label text-label-sm text-on-surface-variant">Hukuk ve Danışmanlık</span>
 </div>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana gezinme" class="hidden lg:flex items-center gap-gutter-lg">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if ($navigation['expertise']['url'] ?? null)
 <a class="font-label text-label-lg text-on-surface hover:text-secondary transition-colors duration-state-change" href="{{ $navigation['expertise']['url'] ?? null }}">Uzmanlık Alanları</a>
@@ -44,6 +56,8 @@
 <a class="font-label text-label-lg text-on-surface hover:text-secondary transition-colors duration-state-change" href="{{ $contactUrl }}">İletişim</a>
 @endif
 
+
+@endif
 </nav>
 <div class="flex items-center gap-gutter-sm shrink-0">
 <span class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded border border-primary text-primary bg-surface hover:bg-primary hover:text-on-primary transition-colors duration-state-change" data-component-id="button-accent" data-component-type="button" data-component-variant="secondary">
@@ -53,27 +67,33 @@
 </div>
 </header>
 <main class="flex-1">
+@if (isset($customPage))
+    @include('themes.site.information')
+@else
+
 
 <section class="bg-surface-container border-b border-outline-variant py-16">
 <div class="max-w-7xl mx-auto px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
 <div class="lg:col-span-6 flex flex-col gap-gutter-md">
 <span class="font-label text-label-md text-on-secondary-container uppercase tracking-wider">2001’den Bugüne Kurumsal Miras</span>
-<h1 class="font-headline text-display-lg text-on-surface text-balance">{{ $page?->title ?: ($demo ? $kit['about_title'] : 'Hakkımızda') }}</h1>
-@if ($page?->content)<p class="kit-detail-copy">{{ trim(strip_tags($page->content)) }}</p>@endif
+<h1 class="font-headline text-display-lg text-on-surface text-balance">{{ ($presentation['about_heading'] ?? null) ?: $page?->title ?: ($demo ? $kit['about_title'] : 'Hakkımızda') }}</h1>
+@if ($page?->content)<div class="mp-site-prose mp-site-rich">{!! \Illuminate\Support\Str::sanitizeHtml($page->content) !!}</div>@endif
 
-<p class="font-body text-body-lg text-on-surface-variant text-pretty">{{ $page?->excerpt ?: '2001 yılında İstanbul’da kurulan Kaya & Ortakları Hukuk ve Danışmanlık; sanayi, finans, enerji ve gayrimenkul sektörlerinde faaliyet gösteren lider kuruluşlara etik ilkelerden ödün vermeden hizmet sunmaktadır.' }}</p>
+<p class="font-body text-body-lg text-on-surface-variant text-pretty">{{ $page?->excerpt ?: ($demo ? '2001 yılında İstanbul’da kurulan Kaya & Ortakları Hukuk ve Danışmanlık; sanayi, finans, enerji ve gayrimenkul sektörlerinde faaliyet gösteren lider kuruluşlara etik ilkelerden ödün vermeden hizmet sunmaktadır.' : $heroIntro) }}</p>
 <p class="font-body text-body-md text-on-surface-variant text-pretty">
               Butik ortaklık yapımız sayesinde her müvekkilimize doğrudan sorumlu ortak düzeyinde erişim, hızlı karar alma ve uluslararası standartlarda sözleşme kalitesi garanti ediyoruz.
             </p>
 </div>
 <div class="lg:col-span-6">
 <div class="rounded overflow-hidden border border-outline-variant bg-surface">
-<img alt="{{ $siteName }} Kurumsal Toplantı Salonu" class="w-full aspect-[4/3] object-cover" decoding="async" loading="lazy" src="{{ asset('studio/sectors/kits/kaya-hukuk/f6de22fcaf2ff0.webp') }}"/>
+<img alt="{{ $siteName }} Kurumsal Toplantı Salonu" class="w-full aspect-[4/3] object-cover" decoding="async" loading="lazy" src="{{ ($page?->featured_image ? SectorPortal::image($page->featured_image, 960) : null) ?: asset('studio/sectors/kits/kaya-hukuk/f6de22fcaf2ff0.webp') }}"/>
 </div>
 </div>
 </div>
 </section>
 
+
+@if ($demo)
 <section class="bg-primary text-on-primary py-12">
 <div class="max-w-7xl mx-auto px-gutter-lg grid grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
 <div class="flex flex-col gap-1 border-l-2 border-secondary pl-4">
@@ -94,6 +114,10 @@
 </div>
 </div>
 </section>
+@else
+@include('themes.site.metrics')
+@endif
+
 
 
 @if (isset($navigation['people']) && $people->isNotEmpty())
@@ -211,7 +235,8 @@
 </div>
 </section>
 @endif
-
+    @include('themes.site.blocks', ['placement' => 'about'])
+@endif
 </main>
 
 <footer class="bg-primary text-on-primary border-t border-primary-container">
@@ -248,7 +273,11 @@
 </div>
 <div class="flex flex-col gap-2">
 <h3 class="font-label text-label-md text-secondary-container uppercase tracking-wider mb-1">İletişim</h3>
-<p class="font-body text-body-sm text-on-primary-container">Büyükdere Cad. No: 185, Levent, Beşiktaş / İstanbul</p>
+<p class="font-body text-body-sm text-on-primary-container">
+@if ($settings?->address){{ $settings->address }}@elseif ($demo)
+Büyükdere Cad. No: 185, Levent, Beşiktaş / İstanbul
+@endif
+</p>
 <p class="font-body text-body-sm text-on-primary-container tabular-nums">
 @if ($settings?->phone){{ $settings->phone }}@endif
 </p>

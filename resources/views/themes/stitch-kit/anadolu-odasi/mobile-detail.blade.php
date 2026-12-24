@@ -87,7 +87,7 @@
 
 
 @if ($contactUrl)
-<a class="flex-1 h-11 inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary rounded font-label text-label-lg" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ $contactUrl }}">
+<a class="flex-1 h-11 inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary rounded font-label text-label-lg" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ (($requestLabel ?? null) && !$demo) ? '#mobil-kayit-talebi' : $contactUrl }}">
 <span>Randevu / Bilgi İste</span>
 <span aria-hidden="true" class="material-symbols-outlined text-[18px]">arrow_forward</span>
 </a>

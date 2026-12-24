@@ -4,12 +4,24 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex flex-col leading-tight min-w-0" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <span class="font-headline text-headline-sm tracking-tight">{{ $siteName }}</span>
 <span class="font-body text-label-sm text-light-on-surface-variant truncate">Butik Otel & Restoran</span>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana Menü" class="hidden lg:flex items-center gap-7">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if ($navigation['rooms']['url'] ?? null)
 <a class="font-body text-label-lg hover:text-light-primary transition-colors duration-state-change" href="{{ $navigation['rooms']['url'] ?? null }}">Odalar</a>
@@ -35,6 +47,8 @@
 <a class="font-body text-label-lg text-light-primary" href="{{ $contactUrl }}">Konum & İletişim</a>
 @endif
 
+
+@endif
 </nav>
 <div class="flex items-center gap-2 sm:gap-4 shrink-0">
 <div aria-label="Dil Seçimi" class="hidden sm:inline-flex items-center rounded border border-light-outline-variant p-0.5 text-label-sm" role="group">
@@ -64,7 +78,9 @@
 <section class="bg-light-surface-container-low border-b border-light-outline-variant py-14">
 <div class="max-w-7xl mx-auto px-6 flex flex-col gap-3">
 <span class="font-body text-label-sm uppercase tracking-wider text-light-secondary">Bize Ulaşın</span>
-<h1 class="font-headline text-headline-lg text-light-on-surface" >İletişim & Rezervasyon Teklifi</h1>
+<h1 class="font-headline text-headline-lg text-light-on-surface" >{{ ($presentation['contact_heading'] ?? null) ?: 'İletişim & Rezervasyon Teklifi' }}</h1>
+@if ($intro = $presentation['contact_intro'] ?? null)<p class="mp-section-description">{{ $intro }}</p>@endif
+
 <p class="font-body text-body-lg text-light-on-surface-variant max-w-2xl text-pretty">
           Bireysel konaklama, özel grup organizasyonları, düğün/davet veya restoran rezervasyonu için ekibimizle doğrudan iletişime geçebilirsiniz.
         </p>
@@ -102,7 +118,11 @@ Hacımemiş Mah. Taş Evler Sok. No: 24, Alaçatı / Çeşme, İzmir
 <span aria-hidden="true" class="material-symbols-outlined text-light-secondary mt-0.5">schedule</span>
 <div class="flex flex-col gap-1">
 <span class="font-body text-label-lg text-light-on-surface">Çalışma Saatleri & Sosyal Medya</span>
-<span class="font-body text-body-md text-light-on-surface-variant">Resepsiyon: 7/24 · Restoran: 18:30 – 23:30</span>
+<span class="font-body text-body-md text-light-on-surface-variant">
+@if ($hours = $presentation['hours'] ?? null){{ $hours }}@elseif ($demo)
+Resepsiyon: 7/24 · Restoran: 18:30 – 23:30
+@endif
+</span>
 <span class="font-body text-label-sm text-light-on-primary-container">@mavitasalacati · Instagram / Facebook</span>
 </div>
 </div>
@@ -196,6 +216,7 @@ Alaçatı Harita Konumu
 
 </div>
 </section>
+@include('themes.site.blocks', ['placement' => 'contact'])
 </main>
 
 <footer class="bg-light-inverse-surface text-light-inverse-on-surface py-16 border-t border-light-outline-variant mt-12">

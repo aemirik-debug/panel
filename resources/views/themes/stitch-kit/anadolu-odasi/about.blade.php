@@ -33,6 +33,10 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-gutter-md shrink-0" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <span class="w-11 h-11 rounded bg-primary text-on-primary inline-flex items-center justify-center shrink-0">
 <svg aria-hidden="true" fill="none" height="24" viewbox="0 0 24 24" width="24">
 <path d="M12 2L3 7V9H21V7L12 2Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"></path>
@@ -44,10 +48,18 @@
 <span class="font-headline text-title-md text-primary leading-tight">{{ $siteName }}</span>
 <span class="font-label text-label-md text-on-surface-variant">T.C. Resmi Meslek Kuruluşu</span>
 </div>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana Menü" class="hidden lg:flex items-center gap-gutter-lg">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if (SectorPortal::url('about'))
 <a class="font-label text-label-lg text-tertiary border-b-2 border-tertiary pb-1" href="{{ SectorPortal::url('about') }}">Kurumsal</a>
@@ -78,6 +90,8 @@
 <a class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change" href="{{ $contactUrl }}">İletişim</a>
 @endif
 
+
+@endif
 </nav>
 <div class="flex items-center gap-gutter-sm shrink-0">
 
@@ -92,6 +106,10 @@
 </div>
 </header>
 <main class="flex-1">
+@if (isset($customPage))
+    @include('themes.site.information')
+@else
+
 
 <section class="bg-surface py-section border-b border-outline-variant">
 <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
@@ -99,20 +117,22 @@
 <span class="self-start inline-flex items-center px-gutter-sm py-1 rounded-sm bg-primary-container text-on-primary-container font-label text-label-md" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status">
 <span>Kurumsal Tarihçe ve Misyon</span>
 </span>
-<h1 class="font-display text-display-lg text-primary text-balance">{{ $page?->title ?: ($demo ? $kit['about_title'] : 'Hakkımızda') }}</h1>
-@if ($page?->content)<p class="kit-detail-copy">{{ trim(strip_tags($page->content)) }}</p>@endif
+<h1 class="font-display text-display-lg text-primary text-balance">{{ ($presentation['about_heading'] ?? null) ?: $page?->title ?: ($demo ? $kit['about_title'] : 'Hakkımızda') }}</h1>
+@if ($page?->content)<div class="mp-site-prose mp-site-rich">{!! \Illuminate\Support\Str::sanitizeHtml($page->content) !!}</div>@endif
 
-<p class="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose">{{ $page?->excerpt ?: 'Anadolu Esnaf ve Meslek Odası, 5362 sayılı Esnaf ve Sanatkarlar Meslek Kuruluşları Kanunu çerçevesinde üyelerinin mesleki haklarını korumak, eğitim ve belgelendirme süreçlerini şeffaf biçimde yürütmek amacıyla kurulmuştur.' }}</p>
+<p class="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose">{{ $page?->excerpt ?: ($demo ? 'Anadolu Esnaf ve Meslek Odası, 5362 sayılı Esnaf ve Sanatkarlar Meslek Kuruluşları Kanunu çerçevesinde üyelerinin mesleki haklarını korumak, eğitim ve belgelendirme süreçlerini şeffaf biçimde yürütmek amacıyla kurulmuştur.' : $heroIntro) }}</p>
 <p class="font-body text-body-md text-on-surface-variant text-pretty max-w-prose">
             2027 vizyonumuz doğrultusunda tüm oda sicil, faaliyet belgesi, hukuk danışmanlığı ve eğitim başvurularını tek bir erişilebilir dijital portal üzerinden üyelerimizin hizmetine sunuyoruz.
           </p>
 </div>
 <div class="lg:col-span-6">
-<img alt="{{ $siteName }} Hizmet Binası" class="w-full h-80 object-cover rounded border border-outline-variant shadow-sm" decoding="async" loading="lazy" src="{{ asset('studio/sectors/kits/anadolu-odasi/33151408fa8967.webp') }}"/>
+<img alt="{{ $siteName }} Hizmet Binası" class="w-full h-80 object-cover rounded border border-outline-variant shadow-sm" decoding="async" loading="lazy" src="{{ ($page?->featured_image ? SectorPortal::image($page->featured_image, 960) : null) ?: asset('studio/sectors/kits/anadolu-odasi/33151408fa8967.webp') }}"/>
 </div>
 </div>
 </section>
 
+
+@if ($demo)
 <section class="bg-primary text-on-primary py-gutter-xl">
 <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
 <div class="flex flex-col gap-gutter-xs border-l border-outline pl-gutter-md">
@@ -133,6 +153,10 @@
 </div>
 </div>
 </section>
+@else
+@include('themes.site.metrics')
+@endif
+
 
 
 @if (isset($navigation['people']) && $people->isNotEmpty())
@@ -243,7 +267,8 @@
 </div>
 </section>
 @endif
-
+    @include('themes.site.blocks', ['placement' => 'about'])
+@endif
 </main>
 
 <footer class="bg-primary text-on-primary">

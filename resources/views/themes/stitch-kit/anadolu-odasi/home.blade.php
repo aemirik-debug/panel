@@ -24,7 +24,11 @@
 <div class="flex items-center gap-gutter-md">
 <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-primary-container">
 <span aria-hidden="true" class="material-symbols-outlined text-[16px]">support_agent</span>
-<span class="tabular-nums">Üye Destek Hattı: 444 0 123 (08:30–17:30)</span>
+<span class="tabular-nums">
+@if ($hours = $presentation['hours'] ?? null){{ $hours }}@elseif ($demo)
+Üye Destek Hattı: 444 0 123 (08:30–17:30)
+@endif
+</span>
 </span>
 </div>
 </div>
@@ -35,6 +39,10 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-gutter-md shrink-0" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <span class="w-11 h-11 rounded bg-primary text-on-primary inline-flex items-center justify-center shrink-0">
 <svg aria-hidden="true" fill="none" height="24" viewbox="0 0 24 24" width="24">
 <path d="M12 2L3 7V9H21V7L12 2Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"></path>
@@ -46,10 +54,18 @@
 <span class="font-headline text-title-md text-primary leading-tight">{{ $siteName }}</span>
 <span class="font-label text-label-md text-on-surface-variant">T.C. Resmi Meslek Kuruluşu</span>
 </div>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana Menü" class="hidden lg:flex items-center gap-gutter-lg">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if (SectorPortal::url('about'))
 <a class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change" href="{{ SectorPortal::url('about') }}">Kurumsal</a>
@@ -72,6 +88,8 @@
 <a class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change" href="{{ $contactUrl }}">İletişim</a>
 @endif
 
+
+@endif
 </nav>
 <div class="flex items-center gap-gutter-sm shrink-0">
 
@@ -95,15 +113,16 @@
 <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-primary">verified</span>
 <span class="font-label text-label-md text-primary">1968'den Beri Güvenilir Kurumsal Temsil</span>
 </div>
+@if ($presentation['hero_kicker'] ?? null)<p class="mp-site-kicker">{{ $presentation['hero_kicker'] }}</p>@endif
 <h1 class="font-display text-display-lg text-primary text-balance">{{ $heroTitle }}</h1>
 <p class="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose">{{ $heroIntro }}</p>
 <div class="flex flex-wrap items-center gap-gutter-md">
 
 
-@if ($navigation['bulletins']['url'] ?? null)
-<a class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-lg py-3 rounded font-label text-label-lg hover:bg-tertiary transition-colors duration-state-change" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ $navigation['bulletins']['url'] ?? null }}">
+@if ($heroButtonUrl || ($navigation['bulletins']['url'] ?? null))
+<a class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-lg py-3 rounded font-label text-label-lg hover:bg-tertiary transition-colors duration-state-change" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ $heroButtonUrl ?: ($navigation['bulletins']['url'] ?? null) }}">
 <span aria-hidden="true" class="material-symbols-outlined text-[18px]">campaign</span>
-<span>Güncel Duyurular</span>
+<span>{{ $heroButtonLabel ?: "Güncel Duyurular" }}</span>
 </a>
 @endif
 
@@ -124,6 +143,8 @@
 </div>
 </div>
 </section>
+@include('themes.site.blocks', ['placement' => 'home_top'])
+
 
 <section aria-label="Son Duyuru" class="bg-secondary-container border-y border-outline-variant">
 <div class="max-w-7xl mx-auto px-page-margin py-3 flex flex-wrap items-center justify-between gap-gutter-md">
@@ -150,425 +171,20 @@
 </section>
 
 
-@if (isset($navigation['bulletins']) && $sectionRows('bulletins')->isNotEmpty())
-<section class="bg-surface-container py-section border-b border-outline-variant">
-<div class="max-w-7xl mx-auto px-page-margin flex flex-col gap-gutter-xl">
-<div class="flex flex-wrap items-end justify-between gap-gutter-md">
-<div class="flex flex-col gap-gutter-xs">
-<h2 class="font-headline text-headline-lg text-primary">Duyurular ve Haberler</h2>
-<p class="font-body text-body-md text-on-surface-variant">Odamızdan en güncel resmi genelgeler, eğitim duyuruları ve sektör haberleri.</p>
-</div>
+@php($kitNativeSlots = ['bulletins', 'member_updates', 'events_program'])
+@php($kitOrderedSlots = $orderedSlots($kitNativeSlots))
+@include('themes.stitch-kit.'.$theme.'.sections.'.$kitOrderedSlots[0])
 
-@if ($navigation['bulletins']['url'] ?? null)
-<a class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-tertiary hover:text-primary transition-colors duration-state-change" href="{{ $navigation['bulletins']['url'] ?? null }}">
-<span>Tüm Duyuruları Gör</span>
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">arrow_forward</span>
-</a>
-@endif
 
-</div>
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
 
 
-@php($rows0 = $sectionRows('bulletins'))
+@include('themes.stitch-kit.'.$theme.'.sections.'.$kitOrderedSlots[1])
 
-@if ($item = $rows0->values()->get(0))
-<article class="lg:col-span-5 bg-surface border border-outline-variant rounded overflow-hidden shadow-sm flex flex-col justify-between" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" data-kit-record="">
-<div>
 
-@if ($item->image)
-<img alt="{{ SectorPortal::copy($item, 'title') }}" class="w-full h-56 object-cover" decoding="async" loading="lazy" src="{{ SectorPortal::image($item->image, 960) }}"/>
-@endif
 
-<div class="p-gutter-lg flex flex-col gap-gutter-sm">
-<div class="flex items-center justify-between gap-gutter-sm">
-<span class="inline-flex items-center px-gutter-sm py-1 rounded-sm bg-primary-container text-on-primary-container font-label text-label-md" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status">
-<span>Toplantı</span>
-</span>
-<span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">22 Aralık 2026</span>
-</div>
-<h3 class="font-headline text-headline-sm text-primary text-balance">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-body text-body-md text-on-surface-variant text-pretty">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-</div>
-<div class="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-outline-variant">
-<a class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-tertiary hover:text-primary" href="{{ $detailUrl($item) }}">
-<span>Haberi İncele</span>
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">arrow_forward</span>
-</a>
-</div>
-</article>
-@endif
 
+@include('themes.stitch-kit.'.$theme.'.sections.'.$kitOrderedSlots[2])
 
-<div class="lg:col-span-7 bg-surface border border-outline-variant rounded divide-y divide-outline-variant flex flex-col">
-
-@if ($item = $rows0->values()->get(1))
-<a class="p-gutter-lg flex items-start justify-between gap-gutter-md hover:bg-surface-container-low transition-colors duration-state-change" data-kit-record="" href="{{ $detailUrl($item) }}">
-<div class="flex items-start gap-gutter-md">
-<div class="w-14 h-14 rounded bg-surface-container border border-outline-variant flex flex-col items-center justify-center shrink-0">
-<span class="font-headline text-title-md text-primary tabular-nums">23</span>
-<span class="font-label text-label-md text-on-surface-variant">Ara</span>
-</div>
-<div class="flex flex-col gap-gutter-xs">
-<div class="flex items-center gap-gutter-sm">
-<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-secondary-container text-on-secondary-container font-label text-label-md" data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status">
-<span>Genelge</span>
-</span>
-<span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">No: 2026/114</span>
-</div>
-<h3 class="font-title text-title-md text-primary">{{ SectorPortal::copy($item, 'title') }}</h3>
-</div>
-</div>
-<span aria-hidden="true" class="material-symbols-outlined text-[20px] text-outline shrink-0 mt-1">chevron_right</span>
-</a>
-@endif
-
-
-@if ($item = $rows0->values()->get(2))
-<a class="p-gutter-lg flex items-start justify-between gap-gutter-md hover:bg-surface-container-low transition-colors duration-state-change" data-kit-record="" href="{{ $detailUrl($item) }}">
-<div class="flex items-start gap-gutter-md">
-<div class="w-14 h-14 rounded bg-surface-container border border-outline-variant flex flex-col items-center justify-center shrink-0">
-<span class="font-headline text-title-md text-primary tabular-nums">20</span>
-<span class="font-label text-label-md text-on-surface-variant">Ara</span>
-</div>
-<div class="flex flex-col gap-gutter-xs">
-<div class="flex items-center gap-gutter-sm">
-<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-md" data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status">
-<span>Eğitim</span>
-</span>
-<span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Ücretsiz Katılım</span>
-</div>
-<h3 class="font-title text-title-md text-primary">{{ SectorPortal::copy($item, 'title') }}</h3>
-</div>
-</div>
-<span aria-hidden="true" class="material-symbols-outlined text-[20px] text-outline shrink-0 mt-1">chevron_right</span>
-</a>
-@endif
-
-
-@if ($item = $rows0->values()->get(3))
-<a class="p-gutter-lg flex items-start justify-between gap-gutter-md hover:bg-surface-container-low transition-colors duration-state-change" data-kit-record="" href="{{ $detailUrl($item) }}">
-<div class="flex items-start gap-gutter-md">
-<div class="w-14 h-14 rounded bg-surface-container border border-outline-variant flex flex-col items-center justify-center shrink-0">
-<span class="font-headline text-title-md text-primary tabular-nums">17</span>
-<span class="font-label text-label-md text-on-surface-variant">Ara</span>
-</div>
-<div class="flex flex-col gap-gutter-xs">
-<div class="flex items-center gap-gutter-sm">
-<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-primary-container text-on-primary-container font-label text-label-md" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status">
-<span>Toplantı</span>
-</span>
-<span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Genel Kurul</span>
-</div>
-<h3 class="font-title text-title-md text-primary">{{ SectorPortal::copy($item, 'title') }}</h3>
-</div>
-</div>
-<span aria-hidden="true" class="material-symbols-outlined text-[20px] text-outline shrink-0 mt-1">chevron_right</span>
-</a>
-@endif
-
-
-@if ($item = $rows0->values()->get(4))
-<a class="p-gutter-lg flex items-start justify-between gap-gutter-md hover:bg-surface-container-low transition-colors duration-state-change" data-kit-record="" href="{{ $detailUrl($item) }}">
-<div class="flex items-start gap-gutter-md">
-<div class="w-14 h-14 rounded bg-surface-container border border-outline-variant flex flex-col items-center justify-center shrink-0">
-<span class="font-headline text-title-md text-primary tabular-nums">14</span>
-<span class="font-label text-label-md text-on-surface-variant">Ara</span>
-</div>
-<div class="flex flex-col gap-gutter-xs">
-<div class="flex items-center gap-gutter-sm">
-<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-secondary-container text-on-secondary-container font-label text-label-md" data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status">
-<span>Genelge</span>
-</span>
-<span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">No: 2026/108</span>
-</div>
-<h3 class="font-title text-title-md text-primary">{{ SectorPortal::copy($item, 'title') }}</h3>
-</div>
-</div>
-<span aria-hidden="true" class="material-symbols-outlined text-[20px] text-outline shrink-0 mt-1">chevron_right</span>
-</a>
-@endif
-
-@foreach ($rows0->slice(5) as $item)
-<a class="p-gutter-lg flex items-start justify-between gap-gutter-md hover:bg-surface-container-low transition-colors duration-state-change" data-kit-record="" href="{{ $detailUrl($item) }}">
-<div class="flex items-start gap-gutter-md">
-<div class="w-14 h-14 rounded bg-surface-container border border-outline-variant flex flex-col items-center justify-center shrink-0">
-<span class="font-headline text-title-md text-primary tabular-nums">14</span>
-<span class="font-label text-label-md text-on-surface-variant">Ara</span>
-</div>
-<div class="flex flex-col gap-gutter-xs">
-<div class="flex items-center gap-gutter-sm">
-<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-secondary-container text-on-secondary-container font-label text-label-md" data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status">
-<span>Genelge</span>
-</span>
-<span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">No: 2026/108</span>
-</div>
-<h3 class="font-title text-title-md text-primary">{{ SectorPortal::copy($item, 'title') }}</h3>
-</div>
-</div>
-<span aria-hidden="true" class="material-symbols-outlined text-[20px] text-outline shrink-0 mt-1">chevron_right</span>
-</a>
-@endforeach
-
-</div>
-</div>
-</div>
-</section>
-@endif
-
-
-
-@if (isset($navigation['member_updates']) && $sectionRows('member_updates')->isNotEmpty())
-<section class="bg-surface py-section border-b border-outline-variant" id="hizmetler">
-<div class="max-w-7xl mx-auto px-page-margin flex flex-col gap-gutter-xl">
-<div class="flex flex-col gap-gutter-xs">
-<h2 class="font-headline text-headline-lg text-primary">Üye Hizmetleri ve Hızlı Erişim</h2>
-<p class="font-body text-body-md text-on-surface-variant">Üyelerimizin en sık başvurduğu oda hizmetlerine tek tıkla ulaşın.</p>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
-
-@php($rows1 = $sectionRows('member_updates'))
-
-@if ($item = $rows1->values()->get(0))
-<a class="h-full bg-surface border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm hover:border-primary hover:bg-surface-container-low transition-colors duration-state-change" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" data-kit-record="" href="{{ $detailUrl($item) }}">
-<header class="flex items-center gap-gutter-md">
-<span class="w-11 h-11 rounded bg-primary-container text-on-primary-container inline-flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[22px]">badge</span>
-</span>
-<h3 class="font-title text-title-lg text-primary">{{ SectorPortal::copy($item, 'title') }}</h3>
-</header>
-<p class="font-body text-body-md text-on-surface-variant text-pretty">{{ SectorPortal::copy($item, 'summary') }}</p>
-</a>
-@endif
-
-
-@if ($item = $rows1->values()->get(1))
-<a class="h-full bg-surface border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm hover:border-primary hover:bg-surface-container-low transition-colors duration-state-change" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" data-kit-record="" href="{{ $detailUrl($item) }}">
-<header class="flex items-center gap-gutter-md">
-<span class="w-11 h-11 rounded bg-primary-container text-on-primary-container inline-flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[22px]">description</span>
-</span>
-<h3 class="font-title text-title-lg text-primary">{{ SectorPortal::copy($item, 'title') }}</h3>
-</header>
-<p class="font-body text-body-md text-on-surface-variant text-pretty">{{ SectorPortal::copy($item, 'summary') }}</p>
-</a>
-@endif
-
-
-@if ($item = $rows1->values()->get(2))
-<a class="h-full bg-surface border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm hover:border-primary hover:bg-surface-container-low transition-colors duration-state-change" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" data-kit-record="" href="{{ $detailUrl($item) }}">
-<header class="flex items-center gap-gutter-md">
-<span class="w-11 h-11 rounded bg-primary-container text-on-primary-container inline-flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[22px]">school</span>
-</span>
-<h3 class="font-title text-title-lg text-primary">{{ SectorPortal::copy($item, 'title') }}</h3>
-</header>
-<p class="font-body text-body-md text-on-surface-variant text-pretty">{{ SectorPortal::copy($item, 'summary') }}</p>
-</a>
-@endif
-
-
-@if ($item = $rows1->values()->get(3))
-<a class="h-full bg-surface border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm hover:border-primary hover:bg-surface-container-low transition-colors duration-state-change" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" data-kit-record="" href="{{ $detailUrl($item) }}">
-<header class="flex items-center gap-gutter-md">
-<span class="w-11 h-11 rounded bg-primary-container text-on-primary-container inline-flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[22px]">gavel</span>
-</span>
-<h3 class="font-title text-title-lg text-primary">{{ SectorPortal::copy($item, 'title') }}</h3>
-</header>
-<p class="font-body text-body-md text-on-surface-variant text-pretty">{{ SectorPortal::copy($item, 'summary') }}</p>
-</a>
-@endif
-
-
-@if ($item = $rows1->values()->get(4))
-<a class="h-full bg-surface border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm hover:border-primary hover:bg-surface-container-low transition-colors duration-state-change" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" data-kit-record="" href="{{ $detailUrl($item) }}">
-<header class="flex items-center gap-gutter-md">
-<span class="w-11 h-11 rounded bg-primary-container text-on-primary-container inline-flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[22px]">menu_book</span>
-</span>
-<h3 class="font-title text-title-lg text-primary">{{ SectorPortal::copy($item, 'title') }}</h3>
-</header>
-<p class="font-body text-body-md text-on-surface-variant text-pretty">{{ SectorPortal::copy($item, 'summary') }}</p>
-</a>
-@endif
-
-
-@if ($item = $rows1->values()->get(5))
-<a class="h-full bg-surface border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm hover:border-primary hover:bg-surface-container-low transition-colors duration-state-change" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" data-kit-record="" href="{{ $detailUrl($item) }}">
-<header class="flex items-center gap-gutter-md">
-<span class="w-11 h-11 rounded bg-primary-container text-on-primary-container inline-flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[22px]">payments</span>
-</span>
-<h3 class="font-title text-title-lg text-primary">{{ SectorPortal::copy($item, 'title') }}</h3>
-</header>
-<p class="font-body text-body-md text-on-surface-variant text-pretty">{{ SectorPortal::copy($item, 'summary') }}</p>
-</a>
-@endif
-
-@foreach ($rows1->slice(6) as $item)
-<a class="h-full bg-surface border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm hover:border-primary hover:bg-surface-container-low transition-colors duration-state-change" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" data-kit-record="" href="{{ $detailUrl($item) }}">
-<header class="flex items-center gap-gutter-md">
-<span class="w-11 h-11 rounded bg-primary-container text-on-primary-container inline-flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[22px]">payments</span>
-</span>
-<h3 class="font-title text-title-lg text-primary">{{ SectorPortal::copy($item, 'title') }}</h3>
-</header>
-<p class="font-body text-body-md text-on-surface-variant text-pretty">{{ SectorPortal::copy($item, 'summary') }}</p>
-</a>
-@endforeach
-
-</div>
-</div>
-</section>
-@endif
-
-
-
-@if (isset($navigation['events_program']) && $sectionRows('events_program')->isNotEmpty())
-<section class="bg-surface-container py-section border-b border-outline-variant" id="etkinlikler">
-<div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
-
-<div class="lg:col-span-6 flex flex-col gap-gutter-lg">
-<div class="flex flex-col gap-gutter-xs">
-<h2 class="font-headline text-headline-md text-primary">Etkinlik Takvimi</h2>
-<p class="font-body text-body-md text-on-surface-variant">Yaklaşan seminer, genel kurul ve mesleki eğitim takvimi.</p>
-</div>
-<div class="flex flex-col gap-gutter-md">
-
-@php($rows2 = $sectionRows('events_program'))
-
-@if ($item = $rows2->values()->get(0))
-<article class="bg-surface border border-outline-variant rounded p-gutter-md flex items-center gap-gutter-md relative" data-kit-record="">
-<div class="w-16 h-16 rounded bg-primary text-on-primary flex flex-col items-center justify-center shrink-0">
-<span class="font-headline text-title-lg tabular-nums">28</span>
-<span class="font-label text-label-md">Aralık</span>
-</div>
-<div class="flex flex-col gap-gutter-xs">
-<h3 class="font-title text-title-md text-primary">{{ SectorPortal::copy($item, 'title') }}</h3>
-<div class="flex flex-wrap items-center gap-gutter-md font-body text-body-sm text-on-surface-variant">
-<span class="inline-flex items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">schedule</span> 14:00 – 16:30</span>
-<span class="inline-flex items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">location_on</span> Oda Konferans Salonu</span>
-</div>
-</div>
-<a aria-label="{{ SectorPortal::copy($item, 'title') }}" class="kit-cover-link" href="{{ $detailUrl($item) }}"></a></article>
-@endif
-
-
-@if ($item = $rows2->values()->get(1))
-<article class="bg-surface border border-outline-variant rounded p-gutter-md flex items-center gap-gutter-md relative" data-kit-record="">
-<div class="w-16 h-16 rounded bg-primary text-on-primary flex flex-col items-center justify-center shrink-0">
-<span class="font-headline text-title-lg tabular-nums">06</span>
-<span class="font-label text-label-md">Ocak</span>
-</div>
-<div class="flex flex-col gap-gutter-xs">
-<h3 class="font-title text-title-md text-primary">{{ SectorPortal::copy($item, 'title') }}</h3>
-<div class="flex flex-wrap items-center gap-gutter-md font-body text-body-sm text-on-surface-variant">
-<span class="inline-flex items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">schedule</span> 10:30 – 12:30</span>
-<span class="inline-flex items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">videocam</span> Çevrimiçi (Zoom)</span>
-</div>
-</div>
-<a aria-label="{{ SectorPortal::copy($item, 'title') }}" class="kit-cover-link" href="{{ $detailUrl($item) }}"></a></article>
-@endif
-
-
-@if ($item = $rows2->values()->get(2))
-<article class="bg-surface border border-outline-variant rounded p-gutter-md flex items-center gap-gutter-md relative" data-kit-record="">
-<div class="w-16 h-16 rounded bg-primary text-on-primary flex flex-col items-center justify-center shrink-0">
-<span class="font-headline text-title-lg tabular-nums">15</span>
-<span class="font-label text-label-md">Ocak</span>
-</div>
-<div class="flex flex-col gap-gutter-xs">
-<h3 class="font-title text-title-md text-primary">{{ SectorPortal::copy($item, 'title') }}</h3>
-<div class="flex flex-wrap items-center gap-gutter-md font-body text-body-sm text-on-surface-variant">
-<span class="inline-flex items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">schedule</span> 13:30 – 17:00</span>
-<span class="inline-flex items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">location_on</span> Ankara Ticaret Merkezi</span>
-</div>
-</div>
-<a aria-label="{{ SectorPortal::copy($item, 'title') }}" class="kit-cover-link" href="{{ $detailUrl($item) }}"></a></article>
-@endif
-
-</div>
-</div>
-
-<div class="lg:col-span-6 flex flex-col gap-gutter-lg">
-<div class="flex items-end justify-between gap-gutter-md">
-<div class="flex flex-col gap-gutter-xs">
-<h2 class="font-headline text-headline-md text-primary">Yönetim Kurulu</h2>
-<p class="font-body text-body-md text-on-surface-variant">Odamızı temsil eden seçilmiş yönetim kadromuz.</p>
-</div>
-
-@if (SectorPortal::url('about'))
-<a class="font-label text-label-lg text-tertiary hover:text-primary shrink-0" href="{{ SectorPortal::url('about') }}">Tüm Kadro</a>
-@endif
-
-</div>
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch">
-
-@if ($item = $rows2->values()->get(3))
-<article class="bg-surface border border-outline-variant rounded overflow-hidden flex flex-col relative" data-kit-record="">
-
-@if ($item->image)
-<img alt="{{ SectorPortal::copy($item, 'title') }}" class="w-full h-44 object-cover" decoding="async" loading="lazy" src="{{ SectorPortal::image($item->image, 960) }}"/>
-@endif
-
-<div class="p-gutter-md flex flex-col gap-gutter-xs">
-<h3 class="font-title text-title-md text-primary">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-body text-body-sm text-on-surface-variant">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-<a aria-label="{{ SectorPortal::copy($item, 'title') }}" class="kit-cover-link" href="{{ $detailUrl($item) }}"></a></article>
-@endif
-
-
-@if ($item = $rows2->values()->get(4))
-<article class="bg-surface border border-outline-variant rounded overflow-hidden flex flex-col relative" data-kit-record="">
-
-@if ($item->image)
-<img alt="{{ SectorPortal::copy($item, 'title') }}" class="w-full h-44 object-cover" decoding="async" loading="lazy" src="{{ SectorPortal::image($item->image, 960) }}"/>
-@endif
-
-<div class="p-gutter-md flex flex-col gap-gutter-xs">
-<h3 class="font-title text-title-md text-primary">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-body text-body-sm text-on-surface-variant">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-<a aria-label="{{ SectorPortal::copy($item, 'title') }}" class="kit-cover-link" href="{{ $detailUrl($item) }}"></a></article>
-@endif
-
-
-@if ($item = $rows2->values()->get(5))
-<article class="bg-surface border border-outline-variant rounded overflow-hidden flex flex-col relative" data-kit-record="">
-
-@if ($item->image)
-<img alt="{{ SectorPortal::copy($item, 'title') }}" class="w-full h-44 object-cover" decoding="async" loading="lazy" src="{{ SectorPortal::image($item->image, 960) }}"/>
-@endif
-
-<div class="p-gutter-md flex flex-col gap-gutter-xs">
-<h3 class="font-title text-title-md text-primary">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-body text-body-sm text-on-surface-variant">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-<a aria-label="{{ SectorPortal::copy($item, 'title') }}" class="kit-cover-link" href="{{ $detailUrl($item) }}"></a></article>
-@endif
-
-@foreach ($rows2->slice(6) as $item)
-<article class="bg-surface border border-outline-variant rounded overflow-hidden flex flex-col relative" data-kit-record="">
-
-@if ($item->image)
-<img alt="{{ SectorPortal::copy($item, 'title') }}" class="w-full h-44 object-cover" decoding="async" loading="lazy" src="{{ SectorPortal::image($item->image, 960) }}"/>
-@endif
-
-<div class="p-gutter-md flex flex-col gap-gutter-xs">
-<h3 class="font-title text-title-md text-primary">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-body text-body-sm text-on-surface-variant">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-<a aria-label="{{ SectorPortal::copy($item, 'title') }}" class="kit-cover-link" href="{{ $detailUrl($item) }}"></a></article>
-@endforeach
-
-</div>
-</div>
-</div>
-</section>
-@endif
 
 
 <section class="bg-surface py-section border-b border-outline-variant" id="belgeler">
@@ -697,7 +313,11 @@
 </p>
 <p class="flex items-center gap-gutter-sm">
 <span aria-hidden="true" class="material-symbols-outlined text-[20px] text-primary shrink-0">schedule</span>
-<span>Hafta İçi: 08:30 – 17:30</span>
+<span>
+@if ($hours = $presentation['hours'] ?? null){{ $hours }}@elseif ($demo)
+Hafta İçi: 08:30 – 17:30
+@endif
+</span>
 </p>
 </div>
 </div>
@@ -726,7 +346,11 @@
 </div>
 </section>
 
-@include('themes.stitch-kit.more-modules')
+@include('themes.site.extra-modules', ['nativeModules' => $kitNativeSlots ?? []])
+@include('themes.site.blocks', ['placement' => 'home_bottom'])
+@if ($presentation['show_module_index'] ?? true)
+    @include('themes.stitch-kit.more-modules')
+@endif
 </main>
 
 <footer class="bg-primary text-on-primary">

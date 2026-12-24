@@ -33,6 +33,10 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-gutter-md shrink-0" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <span class="w-11 h-11 rounded bg-primary text-on-primary inline-flex items-center justify-center shrink-0">
 <svg aria-hidden="true" fill="none" height="24" viewbox="0 0 24 24" width="24">
 <path d="M12 2L3 7V9H21V7L12 2Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"></path>
@@ -44,10 +48,18 @@
 <span class="font-headline text-title-md text-primary leading-tight">{{ $siteName }}</span>
 <span class="font-label text-label-md text-on-surface-variant">T.C. Resmi Meslek Kuruluşu</span>
 </div>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana Menü" class="hidden lg:flex items-center gap-gutter-lg">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if (SectorPortal::url('about'))
 <a class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change" href="{{ SectorPortal::url('about') }}">Kurumsal</a>
@@ -78,6 +90,8 @@
 <a class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change" href="{{ $contactUrl }}">İletişim</a>
 @endif
 
+
+@endif
 </nav>
 <div class="flex items-center gap-gutter-sm shrink-0">
 

@@ -1,5 +1,5 @@
 @use('App\Support\SectorPortal')
-<section class="sector-application" id="basvuru" aria-label="{{ SectorPortal::text('apply') }}">
+<section class="sector-application" id="{{ $formAnchor ?? 'basvuru' }}" aria-label="{{ SectorPortal::text('apply') }}">
     @if ($formTitle)<h2>{{ $formTitle }}</h2>@endif
     @if (session('sector_success'))<p class="sector-success" role="status">{{ session('sector_success') }}</p>@endif
     @if ($errors->any())
@@ -25,6 +25,13 @@
             @if ($definition['reservation'] ?? false)
                 <label>{{ SectorPortal::text('start') }} <input name="arrival" type="date" required min="{{ now()->toDateString() }}" value="{{ old('arrival') }}"></label>
                 <label>{{ SectorPortal::text('end') }} <input name="departure" type="date" required min="{{ now()->addDay()->toDateString() }}" value="{{ old('departure') }}"></label>
+            @endif
+            @if ($definition['appointment'] ?? false)
+                <label>Tercih edilen tarih <input name="preferred_date" type="date" required min="{{ now()->toDateString() }}" value="{{ old('preferred_date') }}"></label>
+                <label>Tercih edilen saat <input name="preferred_time" type="time" required value="{{ old('preferred_time') }}"></label>
+                @if (($module ?? null) === 'dining_bookings')
+                    <label>Misafir sayısı <input name="guests" type="number" min="1" max="{{ max(1, $record->details['guests'] ?? 1000) }}" required value="{{ old('guests', 2) }}"></label>
+                @endif
             @endif
             @if ($profile !== 'saglik')
                 @if (($arkon ?? false) && ! isset($record))

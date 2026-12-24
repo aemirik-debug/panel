@@ -16,7 +16,9 @@
 </header>
 <main class="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
 <div class="flex flex-col gap-1">
-<h1 class="font-headline text-display-lg-mobile text-on-surface" >Teklif Talebi Oluştur</h1>
+<h1 class="font-headline text-display-lg-mobile text-on-surface" >{{ ($presentation['contact_heading'] ?? null) ?: 'Teklif Talebi Oluştur' }}</h1>
+@if ($intro = $presentation['contact_intro'] ?? null)<p class="mp-section-description">{{ $intro }}</p>@endif
+
 <p class="font-body text-body-md text-on-surface-variant">Mühendislik ekibimiz 24 saat içinde dönüş yapar.</p>
 </div>
 
@@ -70,5 +72,6 @@ Nilüfer OSB 214. Cad. No: 18, Bursa
 @if ($settings?->phone){{ $settings->phone }}@endif
 </span>
 </div>
+@include('themes.site.blocks', ['placement' => 'contact'])
 </main>
 </div>

@@ -18,6 +18,7 @@ class SectorCatalog
 
     public const MODULES = [
         ...SectorPortfolio::MODULES,
+        ...SectorExtensions::MODULES,
         'locales' => ['label' => 'İngilizce site ve çeviriler', 'singular' => 'İngilizce site metni', 'path' => null, 'icon' => 'language', 'fields' => [
             'hero_title' => ['İngilizce açılış başlığı', 'text', true],
             'hero_intro' => ['İngilizce açılış metni', 'textarea', true],
@@ -86,8 +87,26 @@ class SectorCatalog
     {
         return array_values(array_unique(array_merge(
             Tenant::getPackageModules($package),
-            self::PROFILES[$profile]['modules'] ?? [],
+            self::profileModules($profile),
         )));
+    }
+
+    public static function profileModules(?string $profile): array
+    {
+        return isset(self::PROFILES[$profile])
+            ? array_values(array_unique([...self::PROFILES[$profile]['modules'], ...SectorExtensions::SHARED, ...(SectorExtensions::BY_PROFILE[$profile] ?? [])]))
+            : [];
+    }
+
+    public static function group(string $module): string
+    {
+        return match ($module) {
+            'site_blocks', 'site_notices', 'partners', 'testimonials', 'patient_reviews', 'faq', 'photo_sets', 'results', 'project_metrics', 'locales' => 'Site içeriği ve görünüm',
+            'people', 'committees', 'branches', 'service_areas', 'insurance_networks', 'credentials' => 'Ekip ve lokasyonlar',
+            'articles', 'news', 'bulletins', 'press', 'documents', 'public_decisions', 'media_kit', 'certificates', 'learning_materials', 'topics' => 'Yayınlar, belgeler ve kategoriler',
+            'classes', 'events_program', 'slots', 'admissions', 'showroom_visits', 'dining_bookings', 'tenders' => 'Takvim ve başvurular',
+            default => 'Hizmetler, ürünler ve projeler',
+        };
     }
 
     public static function moduleLabel(string $module, ?string $profile = null): string
@@ -100,6 +119,9 @@ class SectorCatalog
         }
         if ($module === 'events_program' && $profile === 'sanayi') {
             return 'Fuar ve etkinlikler';
+        }
+        if ($module === 'project_metrics' && ! in_array($profile, ['yapi', 'emlak'], true)) {
+            return 'Kurum göstergeleri';
         }
 
         return self::MODULES[$module]['label'];
@@ -117,7 +139,7 @@ class SectorCatalog
     public static function publicModules(Tenant $site): array
     {
         $profile = $site->sectorProfile();
-        $moduleKeys = array_unique(array_merge(self::PROFILES[$profile]['modules'] ?? [], array_keys(self::MODULES)));
+        $moduleKeys = array_unique(array_merge(self::profileModules($profile), array_keys(self::MODULES)));
         $result = [];
         foreach ($moduleKeys as $module) {
             if (filled(self::MODULES[$module]['path'] ?? null) && $site->hasModule($module)) {
@@ -138,10 +160,28 @@ class SectorCatalog
         foreach ($stored ?? [] as $row) {
             $key = is_array($row) ? ($row['key'] ?? null) : null;
             if (is_string($key) && isset($defaults[$key]) && ! isset($ordered[$key])) {
-                $ordered[$key] = array_replace($defaults[$key], ['is_visible' => (bool) ($row['is_visible'] ?? true)]);
+                $ordered[$key] = array_replace($defaults[$key], self::homeSectionData($row));
             }
         }
 
         return array_values($ordered + $defaults);
+    }
+
+    public static function homeSectionData(array $row): array
+    {
+        $data = ['is_visible' => (bool) ($row['is_visible'] ?? true)];
+        foreach (['heading' => 120, 'description' => 450] as $key => $limit) {
+            if (is_string($row[$key] ?? null) && ($value = trim($row[$key])) !== '') {
+                $data[$key] = \Illuminate\Support\Str::limit($value, $limit, '');
+            }
+        }
+        if (in_array($row['layout'] ?? null, ['list', 'columns'], true)) {
+            $data['layout'] = $row['layout'];
+        }
+        if (in_array((int) ($row['limit'] ?? 0), [3, 6, 12], true)) {
+            $data['limit'] = (int) $row['limit'];
+        }
+
+        return $data;
     }
 }

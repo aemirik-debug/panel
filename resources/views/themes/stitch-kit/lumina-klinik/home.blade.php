@@ -16,7 +16,11 @@
 <span aria-hidden="true" class="material-symbols-outlined text-body-md text-primary">schedule</span>
 
 @if ($demo)
-<span class="font-label text-label-sm tabular-nums">Pzt – Cmt: 09:00 – 19:00</span>
+<span class="font-label text-label-sm tabular-nums">
+@if ($hours = $presentation['hours'] ?? null){{ $hours }}@elseif ($demo)
+Pzt – Cmt: 09:00 – 19:00
+@endif
+</span>
 @endif
 
 </span>
@@ -42,6 +46,10 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-gutter-sm shrink-0" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-primary text-on-primary">
 <span aria-hidden="true" class="material-symbols-outlined text-title-lg">dentistry</span>
 </span>
@@ -49,15 +57,25 @@
 <span class="font-headline text-headline-sm text-on-surface leading-none">{{ $siteName }}</span>
 <span class="font-label text-label-sm text-on-surface-variant">Diş & Estetik Kliniği</span>
 </span>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana Menü" class="hidden md:flex items-center gap-gutter-lg">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 <a class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change" href="#tedaviler">Tedaviler</a>
 <a class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change" href="#hekimlerimiz">Hekimlerimiz</a>
 <a class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change" href="#galeri">Öncesi/Sonrası</a>
 <a class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change" href="#blog">Blog</a>
 <a class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change" href="#iletisim">İletişim</a>
+
+@endif
 </nav>
 
 @if ($contactUrl)
@@ -81,13 +99,14 @@
 @endif
 
 </div>
+@if ($presentation['hero_kicker'] ?? null)<p class="mp-site-kicker">{{ $presentation['hero_kicker'] }}</p>@endif
 <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface text-balance">{{ $heroTitle }}</h1>
 <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">{{ $heroIntro }}</p>
 <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
 
-@if ($contactUrl)
-<a class="shrink-0 inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary hover:bg-secondary px-gutter-lg py-3 rounded transition-colors duration-state-change ease-state-change" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ $contactUrl }}">
-<span class="font-label text-label-lg">Hemen Randevu Al</span>
+@if ($heroButtonUrl || ($contactUrl))
+<a class="shrink-0 inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary hover:bg-secondary px-gutter-lg py-3 rounded transition-colors duration-state-change ease-state-change" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ $heroButtonUrl ?: ($contactUrl) }}">
+<span class="font-label text-label-lg">{{ $heroButtonLabel ?: "Hemen Randevu Al" }}</span>
 <span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
 </a>
 @endif
@@ -111,7 +130,11 @@
 <span class="font-title text-title-md text-on-surface">Klinik Çalışma Saatleri</span>
 
 @if ($demo)
-<span class="font-body text-body-sm text-on-surface-variant tabular-nums">Pazartesi – Cumartesi: 09:00 – 19:00</span>
+<span class="font-body text-body-sm text-on-surface-variant tabular-nums">
+@if ($hours = $presentation['hours'] ?? null){{ $hours }}@elseif ($demo)
+Pazartesi – Cumartesi: 09:00 – 19:00
+@endif
+</span>
 @endif
 
 </div>
@@ -125,376 +148,24 @@
 </div>
 </div>
 </section>
-
-
-@if (isset($navigation['clinical_services']) && $sectionRows('clinical_services')->isNotEmpty())
-<section class="py-section bg-surface-container-low border-b border-outline-variant" id="tedaviler">
-<div class="max-w-[1200px] mx-auto px-page-margin flex flex-col gap-gutter-xl">
-<div class="flex items-end justify-between gap-gutter-lg">
-<div class="flex flex-col gap-gutter-sm max-w-2xl">
-<h2 class="font-headline text-headline-lg text-on-surface">Tedavilerimiz</h2>
-<p class="font-body text-body-lg text-on-surface-variant text-pretty">
-                Her hastamız için bilimsel protokoller, dijital ölçüm teknolojileri ve minimal invaziv yaklaşımla planlanan uzmanlık alanlarımız.
-              </p>
-</div>
-
-@if ($navigation['clinical_services']['url'] ?? null)
-<a class="inline-flex items-center gap-gutter-xs text-primary hover:text-secondary font-label text-label-lg transition-colors duration-state-change" href="{{ $navigation['clinical_services']['url'] ?? null }}">
-<span>Tüm Tedavileri Gör</span>
-<span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
-</a>
-@endif
-
-</div>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
-
-
-@php($rows0 = $sectionRows('clinical_services'))
-
-@if ($item = $rows0->values()->get(0))
-<article class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full" data-component-id="card-action" data-component-type="card" data-component-variant="action" data-kit-record="">
-<div class="flex flex-col gap-gutter-md">
-<span class="inline-flex items-center justify-center w-11 h-11 rounded bg-primary-container text-on-primary-container">
-<span aria-hidden="true" class="material-symbols-outlined text-title-lg">dentistry</span>
-</span>
-<div class="flex flex-col gap-gutter-xs">
-<h3 class="font-headline text-headline-sm text-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-body text-body-md text-on-surface-variant text-pretty">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-</div>
-<footer class="pt-gutter-sm border-t border-outline-variant">
-<a class="inline-flex items-center gap-gutter-xs text-primary hover:text-secondary font-label text-label-lg transition-colors duration-state-change" href="{{ $detailUrl($item) }}">
-<span>Detaylı Bilgi</span>
-<span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
-</a>
-</footer>
-</article>
-@endif
+@include('themes.site.blocks', ['placement' => 'home_top'])
 
 
 
-@if ($item = $rows0->values()->get(1))
-<article class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full" data-component-id="card-action" data-component-type="card" data-component-variant="action" data-kit-record="">
-<div class="flex flex-col gap-gutter-md">
-<span class="inline-flex items-center justify-center w-11 h-11 rounded bg-primary-container text-on-primary-container">
-<span aria-hidden="true" class="material-symbols-outlined text-title-lg">auto_awesome</span>
-</span>
-<div class="flex flex-col gap-gutter-xs">
-<h3 class="font-headline text-headline-sm text-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-body text-body-md text-on-surface-variant text-pretty">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-</div>
-<footer class="pt-gutter-sm border-t border-outline-variant">
-<a class="inline-flex items-center gap-gutter-xs text-primary hover:text-secondary font-label text-label-lg transition-colors duration-state-change" href="{{ $detailUrl($item) }}">
-<span>Detaylı Bilgi</span>
-<span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
-</a>
-</footer>
-</article>
-@endif
+@php($kitNativeSlots = ['clinical_services', 'people', 'photo_sets'])
+@php($kitOrderedSlots = $orderedSlots($kitNativeSlots))
+@include('themes.stitch-kit.'.$theme.'.sections.'.$kitOrderedSlots[0])
 
 
 
-@if ($item = $rows0->values()->get(2))
-<article class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full" data-component-id="card-action" data-component-type="card" data-component-variant="action" data-kit-record="">
-<div class="flex flex-col gap-gutter-md">
-<span class="inline-flex items-center justify-center w-11 h-11 rounded bg-primary-container text-on-primary-container">
-<span aria-hidden="true" class="material-symbols-outlined text-title-lg">straighten</span>
-</span>
-<div class="flex flex-col gap-gutter-xs">
-<h3 class="font-headline text-headline-sm text-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-body text-body-md text-on-surface-variant text-pretty">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-</div>
-<footer class="pt-gutter-sm border-t border-outline-variant">
-<a class="inline-flex items-center gap-gutter-xs text-primary hover:text-secondary font-label text-label-lg transition-colors duration-state-change" href="{{ $detailUrl($item) }}">
-<span>Detaylı Bilgi</span>
-<span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
-</a>
-</footer>
-</article>
-@endif
+
+@include('themes.stitch-kit.'.$theme.'.sections.'.$kitOrderedSlots[1])
 
 
 
-@if ($item = $rows0->values()->get(3))
-<article class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full" data-component-id="card-action" data-component-type="card" data-component-variant="action" data-kit-record="">
-<div class="flex flex-col gap-gutter-md">
-<span class="inline-flex items-center justify-center w-11 h-11 rounded bg-primary-container text-on-primary-container">
-<span aria-hidden="true" class="material-symbols-outlined text-title-lg">mood</span>
-</span>
-<div class="flex flex-col gap-gutter-xs">
-<h3 class="font-headline text-headline-sm text-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-body text-body-md text-on-surface-variant text-pretty">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-</div>
-<footer class="pt-gutter-sm border-t border-outline-variant">
-<a class="inline-flex items-center gap-gutter-xs text-primary hover:text-secondary font-label text-label-lg transition-colors duration-state-change" href="{{ $detailUrl($item) }}">
-<span>Detaylı Bilgi</span>
-<span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
-</a>
-</footer>
-</article>
-@endif
 
+@include('themes.stitch-kit.'.$theme.'.sections.'.$kitOrderedSlots[2])
 
-
-@if ($item = $rows0->values()->get(4))
-<article class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full" data-component-id="card-action" data-component-type="card" data-component-variant="action" data-kit-record="">
-<div class="flex flex-col gap-gutter-md">
-<span class="inline-flex items-center justify-center w-11 h-11 rounded bg-primary-container text-on-primary-container">
-<span aria-hidden="true" class="material-symbols-outlined text-title-lg">medical_services</span>
-</span>
-<div class="flex flex-col gap-gutter-xs">
-<h3 class="font-headline text-headline-sm text-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-body text-body-md text-on-surface-variant text-pretty">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-</div>
-<footer class="pt-gutter-sm border-t border-outline-variant">
-<a class="inline-flex items-center gap-gutter-xs text-primary hover:text-secondary font-label text-label-lg transition-colors duration-state-change" href="{{ $detailUrl($item) }}">
-<span>Detaylı Bilgi</span>
-<span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
-</a>
-</footer>
-</article>
-@endif
-
-
-
-@if ($item = $rows0->values()->get(5))
-<article class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full" data-component-id="card-action" data-component-type="card" data-component-variant="action" data-kit-record="">
-<div class="flex flex-col gap-gutter-md">
-<span class="inline-flex items-center justify-center w-11 h-11 rounded bg-primary-container text-on-primary-container">
-<span aria-hidden="true" class="material-symbols-outlined text-title-lg">brightness_7</span>
-</span>
-<div class="flex flex-col gap-gutter-xs">
-<h3 class="font-headline text-headline-sm text-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-body text-body-md text-on-surface-variant text-pretty">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-</div>
-<footer class="pt-gutter-sm border-t border-outline-variant">
-<a class="inline-flex items-center gap-gutter-xs text-primary hover:text-secondary font-label text-label-lg transition-colors duration-state-change" href="{{ $detailUrl($item) }}">
-<span>Detaylı Bilgi</span>
-<span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
-</a>
-</footer>
-</article>
-@endif
-
-@foreach ($rows0->slice(6) as $item)
-<article class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full" data-component-id="card-action" data-component-type="card" data-component-variant="action" data-kit-record="">
-<div class="flex flex-col gap-gutter-md">
-<span class="inline-flex items-center justify-center w-11 h-11 rounded bg-primary-container text-on-primary-container">
-<span aria-hidden="true" class="material-symbols-outlined text-title-lg">brightness_7</span>
-</span>
-<div class="flex flex-col gap-gutter-xs">
-<h3 class="font-headline text-headline-sm text-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-body text-body-md text-on-surface-variant text-pretty">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-</div>
-<footer class="pt-gutter-sm border-t border-outline-variant">
-<a class="inline-flex items-center gap-gutter-xs text-primary hover:text-secondary font-label text-label-lg transition-colors duration-state-change" href="{{ $detailUrl($item) }}">
-<span>Detaylı Bilgi</span>
-<span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
-</a>
-</footer>
-</article>
-@endforeach
-
-</div>
-</div>
-</section>
-@endif
-
-
-
-@if (isset($navigation['people']) && $sectionRows('people')->isNotEmpty())
-<section class="py-section border-b border-outline-variant" id="hekimlerimiz">
-<div class="max-w-[1200px] mx-auto px-page-margin flex flex-col gap-gutter-xl">
-<div class="flex flex-col gap-gutter-sm max-w-2xl">
-<h2 class="font-headline text-headline-lg text-on-surface">Hekim Kadromuz</h2>
-<p class="font-body text-body-lg text-on-surface-variant text-pretty">
-              Her biri kendi alanında uzmanlaşmış, güncel klinik literatürü takip eden deneyimli diş hekimlerimizle tanışın.
-            </p>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
-
-@php($rows1 = $sectionRows('people'))
-
-@if ($item = $rows1->values()->get(0))
-<article class="bg-surface-container border border-outline-variant rounded-md overflow-hidden flex flex-col h-full relative" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" data-kit-record="">
-
-@if ($item->image)
-<img alt="{{ SectorPortal::copy($item, 'title') }}" class="w-full h-80 object-cover object-top" decoding="async" loading="lazy" src="{{ SectorPortal::image($item->image, 960) }}"/>
-@endif
-
-<div class="p-gutter-lg flex flex-col gap-gutter-sm flex-1">
-<header class="flex flex-col gap-gutter-xs">
-<h3 class="font-headline text-headline-sm text-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-label text-label-md text-primary">{{ SectorPortal::copy($item, 'summary') }}</p>
-</header>
-<p class="font-body text-body-md text-on-surface-variant text-pretty">
-                  Porselen lamina, zirkonyum restorasyonlar ve dijital gülüş tasarımı alanında 12 yıllık klinik deneyim.
-                </p>
-<div class="pt-gutter-sm mt-auto border-t border-outline-variant">
-<span class="font-label text-label-sm text-on-surface-variant">İstanbul Üni. Diş Hekimliği • TDB Üyesi</span>
-</div>
-</div>
-<a aria-label="{{ SectorPortal::copy($item, 'title') }}" class="kit-cover-link" href="{{ $detailUrl($item) }}"></a></article>
-@endif
-
-
-@if ($item = $rows1->values()->get(1))
-<article class="bg-surface-container border border-outline-variant rounded-md overflow-hidden flex flex-col h-full relative" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" data-kit-record="">
-
-@if ($item->image)
-<img alt="{{ SectorPortal::copy($item, 'title') }}" class="w-full h-80 object-cover object-top" decoding="async" loading="lazy" src="{{ SectorPortal::image($item->image, 960) }}"/>
-@endif
-
-<div class="p-gutter-lg flex flex-col gap-gutter-sm flex-1">
-<header class="flex flex-col gap-gutter-xs">
-<h3 class="font-headline text-headline-sm text-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-label text-label-md text-primary">{{ SectorPortal::copy($item, 'summary') }}</p>
-</header>
-<p class="font-body text-body-md text-on-surface-variant text-pretty">
-                  İleri implant cerrahisi, sinüs yükseltme ve rehberli dijital implantoloji konularında 15 yıllık uzmanlık.
-                </p>
-<div class="pt-gutter-sm mt-auto border-t border-outline-variant">
-<span class="font-label text-label-sm text-on-surface-variant">Hacettepe Üni. • ITI Fellow</span>
-</div>
-</div>
-<a aria-label="{{ SectorPortal::copy($item, 'title') }}" class="kit-cover-link" href="{{ $detailUrl($item) }}"></a></article>
-@endif
-
-
-@if ($item = $rows1->values()->get(2))
-<article class="bg-surface-container border border-outline-variant rounded-md overflow-hidden flex flex-col h-full relative" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" data-kit-record="">
-
-@if ($item->image)
-<img alt="{{ SectorPortal::copy($item, 'title') }}" class="w-full h-80 object-cover object-top" decoding="async" loading="lazy" src="{{ SectorPortal::image($item->image, 960) }}"/>
-@endif
-
-<div class="p-gutter-lg flex flex-col gap-gutter-sm flex-1">
-<header class="flex flex-col gap-gutter-xs">
-<h3 class="font-headline text-headline-sm text-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-label text-label-md text-primary">{{ SectorPortal::copy($item, 'summary') }}</p>
-</header>
-<p class="font-body text-body-md text-on-surface-variant text-pretty">
-                  Yetişkin ve gençlerde şeffaf plak tedavileri, dijital ortodontik planlama ve çene ortopedisi uzmanı.
-                </p>
-<div class="pt-gutter-sm mt-auto border-t border-outline-variant">
-<span class="font-label text-label-sm text-on-surface-variant">Marmara Üni. • TOD Üyesi</span>
-</div>
-</div>
-<a aria-label="{{ SectorPortal::copy($item, 'title') }}" class="kit-cover-link" href="{{ $detailUrl($item) }}"></a></article>
-@endif
-
-@foreach ($rows1->slice(3) as $item)
-<article class="bg-surface-container border border-outline-variant rounded-md overflow-hidden flex flex-col h-full relative" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" data-kit-record="">
-
-@if ($item->image)
-<img alt="{{ SectorPortal::copy($item, 'title') }}" class="w-full h-80 object-cover object-top" decoding="async" loading="lazy" src="{{ SectorPortal::image($item->image, 960) }}"/>
-@endif
-
-<div class="p-gutter-lg flex flex-col gap-gutter-sm flex-1">
-<header class="flex flex-col gap-gutter-xs">
-<h3 class="font-headline text-headline-sm text-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-label text-label-md text-primary">{{ SectorPortal::copy($item, 'summary') }}</p>
-</header>
-<p class="font-body text-body-md text-on-surface-variant text-pretty">
-                  Yetişkin ve gençlerde şeffaf plak tedavileri, dijital ortodontik planlama ve çene ortopedisi uzmanı.
-                </p>
-<div class="pt-gutter-sm mt-auto border-t border-outline-variant">
-<span class="font-label text-label-sm text-on-surface-variant">Marmara Üni. • TOD Üyesi</span>
-</div>
-</div>
-<a aria-label="{{ SectorPortal::copy($item, 'title') }}" class="kit-cover-link" href="{{ $detailUrl($item) }}"></a></article>
-@endforeach
-
-</div>
-</div>
-</section>
-@endif
-
-
-
-@if (isset($navigation['photo_sets']) && $sectionRows('photo_sets')->isNotEmpty())
-<section class="py-section bg-surface-container-low border-b border-outline-variant" id="galeri">
-<div class="max-w-[1200px] mx-auto px-page-margin flex flex-col gap-gutter-xl">
-<div class="flex items-end justify-between gap-gutter-lg">
-<div class="flex flex-col gap-gutter-sm max-w-2xl">
-<h2 class="font-headline text-headline-lg text-on-surface">Vaka Örnekleri & Kliniğimiz</h2>
-<p class="font-body text-body-lg text-on-surface-variant text-pretty">
-                Klinik vakalarımızdan elde edilen doğal estetik sonuçları ve steril tedavi ortamlarımızı inceleyin.
-              </p>
-</div>
-</div>
-<div class="flex flex-col gap-gutter-lg" data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
-<div aria-label="Galeri Sekmeleri" class="inline-flex items-center gap-gutter-sm border-b border-outline-variant pb-gutter-md" role="tablist">
-<span aria-controls="panel-cases" aria-selected="true" class="px-gutter-lg py-2 rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change" role="tab" tabindex="0">
-<span>Vaka Örnekleri</span>
-</span>
-<span aria-controls="panel-clinic" aria-selected="false" class="px-gutter-lg py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change" role="tab" tabindex="-1">
-<span>Kliniğimizden Kareler</span>
-</span>
-</div>
-<div aria-labelledby="tab-cases" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg" id="panel-cases" role="tabpanel" tabindex="0">
-
-@php($rows2 = $sectionRows('photo_sets'))
-
-@if ($item = $rows2->values()->get(0))
-<article class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden flex flex-col relative" data-kit-record="">
-
-@if ($item->image)
-<img alt="{{ SectorPortal::copy($item, 'title') }}" class="w-full h-56 object-cover" decoding="async" loading="lazy" src="{{ SectorPortal::image($item->image, 960) }}"/>
-@endif
-
-<div class="p-gutter-lg flex flex-col gap-gutter-xs">
-<span class="font-label text-label-sm text-primary">Porselen Lamina • 8 Diş</span>
-<h3 class="font-headline text-headline-sm text-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-body text-body-sm text-on-surface-variant">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-<a aria-label="{{ SectorPortal::copy($item, 'title') }}" class="kit-cover-link" href="{{ $detailUrl($item) }}"></a></article>
-@endif
-
-
-@if ($item = $rows2->values()->get(1))
-<article class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden flex flex-col relative" data-kit-record="">
-
-@if ($item->image)
-<img alt="{{ SectorPortal::copy($item, 'title') }}" class="w-full h-56 object-cover" decoding="async" loading="lazy" src="{{ SectorPortal::image($item->image, 960) }}"/>
-@endif
-
-<div class="p-gutter-lg flex flex-col gap-gutter-xs">
-<span class="font-label text-label-sm text-primary">Dijital İmplant • Tek Seansta Yükleme</span>
-<h3 class="font-headline text-headline-sm text-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-body text-body-sm text-on-surface-variant">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-<a aria-label="{{ SectorPortal::copy($item, 'title') }}" class="kit-cover-link" href="{{ $detailUrl($item) }}"></a></article>
-@endif
-
-
-@if ($item = $rows2->values()->get(2))
-<article class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden flex flex-col relative" data-kit-record="">
-
-@if ($item->image)
-<img alt="{{ SectorPortal::copy($item, 'title') }}" class="w-full h-56 object-cover" decoding="async" loading="lazy" src="{{ SectorPortal::image($item->image, 960) }}"/>
-@endif
-
-<div class="p-gutter-lg flex flex-col gap-gutter-xs">
-<span class="font-label text-label-sm text-primary">Klinik Altyapı • Dijital Tarama</span>
-<h3 class="font-headline text-headline-sm text-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-body text-body-sm text-on-surface-variant">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-<a aria-label="{{ SectorPortal::copy($item, 'title') }}" class="kit-cover-link" href="{{ $detailUrl($item) }}"></a></article>
-@endif
-
-</div>
-
-</div>
-</div>
-</section>
-@endif
 
 
 <section class="py-section border-b border-outline-variant" id="blog">
@@ -673,7 +344,11 @@
 <span aria-hidden="true" class="material-symbols-outlined text-title-lg">location_on</span>
 </span>
 <span class="font-title text-title-md text-on-surface">Lumina Diş & Estetik Kliniği</span>
-<span class="font-body text-body-sm text-on-surface-variant">Teşvikiye Mah. Vali Konağı Cad. No: 42, Kat: 3, Şişli / İstanbul</span>
+<span class="font-body text-body-sm text-on-surface-variant">
+@if ($settings?->address){{ $settings->address }}@elseif ($demo)
+Teşvikiye Mah. Vali Konağı Cad. No: 42, Kat: 3, Şişli / İstanbul
+@endif
+</span>
 </div>
 </div>
 <div class="p-gutter-lg flex flex-col gap-gutter-md">
@@ -701,7 +376,11 @@
 </div>
 </section>
 
-@include('themes.stitch-kit.more-modules')
+@include('themes.site.extra-modules', ['nativeModules' => $kitNativeSlots ?? []])
+@include('themes.site.blocks', ['placement' => 'home_bottom'])
+@if ($presentation['show_module_index'] ?? true)
+    @include('themes.stitch-kit.more-modules')
+@endif
 </main>
 
 <footer class="bg-surface-container border-t border-outline-variant">
@@ -757,7 +436,11 @@
 </div>
 <div class="md:col-span-3 flex flex-col gap-gutter-sm">
 <h3 class="font-title text-title-md text-on-surface">Çalışma Saatleri</h3>
-<p class="font-body text-body-sm text-on-surface-variant tabular-nums">Pazartesi – Cumartesi: 09:00 – 19:00</p>
+<p class="font-body text-body-sm text-on-surface-variant tabular-nums">
+@if ($hours = $presentation['hours'] ?? null){{ $hours }}@elseif ($demo)
+Pazartesi – Cumartesi: 09:00 – 19:00
+@endif
+</p>
 <p class="font-body text-body-sm text-on-surface-variant">Pazar: Kapalı</p>
 </div>
 </div>

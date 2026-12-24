@@ -16,7 +16,7 @@
     <section class="sector-hero">
         <div class="sector-wrap sector-hero-grid">
             <div class="sector-hero-copy">
-                <p class="sector-kicker">{{ $preset['label'] }}</p>
+                <p class="sector-kicker">{{ ($presentation['hero_kicker'] ?? null) ?: $preset['label'] }}</p>
                 <h1>{{ $opening['hero_title'] ?? ($settings?->hero_title ?: $preset['title']) }}</h1>
                 <p>{{ $opening['hero_intro'] ?? ($settings?->hero_subtitle ?: $preset['intro']) }}</p>
                 <div class="sector-hero-actions">
@@ -39,6 +39,7 @@
             @endif
         </div>
     </section>
+    @include('themes.site.blocks', ['placement' => 'home_top'])
 
     @if (in_array($style, ['catalog', 'teknoform-sanayi'], true) && $primary)
         <div class="sector-wrap sector-catalog-launch">
@@ -65,11 +66,12 @@
     <div class="sector-wrap sector-home-content">
         @foreach ($groups as $module => $records)
             @continue($records->isEmpty())
-            <section class="sector-group" aria-labelledby="section-{{ $module }}">
+            <section class="sector-group" aria-labelledby="section-{{ $module }}" data-mp-section-layout="{{ $sectionSettings[$module]['layout'] ?? '' }}">
                 <div class="sector-section-heading">
-                    <h2 id="section-{{ $module }}">{{ $navigation[$module]['label'] }}</h2>
+                    <h2 id="section-{{ $module }}">{{ $sectionSettings[$module]['heading'] ?? $navigation[$module]['label'] }}</h2>
                     <a href="{{ $navigation[$module]['url'] }}">{{ SectorPortal::text('view_all') }} <span aria-hidden="true">↗</span></a>
                 </div>
+                @if ($intro = $sectionSettings[$module]['description'] ?? null)<p class="mp-section-description">{{ $intro }}</p>@endif
                 @if ($stitch && $module === 'faq')
                     @include('themes.sector.faq', ['faq' => $records])
                 @elseif ($module === 'news' && ($feature = $headline ?? $records->first()))
@@ -91,6 +93,7 @@
             </section>
         @endforeach
     </div>
+    @include('themes.site.blocks', ['placement' => 'home_bottom'])
 
     @if ($stitch && $requestsEnabled)
         <aside class="sector-stitch-inquiry"><div class="sector-wrap">

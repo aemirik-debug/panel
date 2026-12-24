@@ -47,6 +47,10 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-3" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <div class="w-10 h-10 rounded bg-primary flex items-center justify-center text-on-primary">
 <svg aria-hidden="true" fill="none" height="22" viewbox="0 0 24 24" width="22">
 <path d="M4 5H20V9H14V19H10V9H4V5Z" fill="currentColor"></path>
@@ -57,10 +61,18 @@
 <span class="font-headline text-title-lg text-on-surface leading-tight">{{ $siteName }}</span>
 <span class="font-mono text-mono-sm text-on-surface-variant">MAKİNE & ENDÜSTRİ</span>
 </div>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana Menü" class="hidden lg:flex items-center gap-gutter-lg">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if ($navigation['supplies']['url'] ?? null)
 <a class="font-label text-label-lg text-on-surface hover:text-primary py-1" href="{{ $navigation['supplies']['url'] ?? null }}">Ürünler</a>
@@ -86,6 +98,8 @@
 <a class="font-label text-label-lg text-on-surface hover:text-primary py-1" href="{{ $contactUrl }}">İletişim</a>
 @endif
 
+
+@endif
 </nav>
 
 @if ($contactUrl)
@@ -97,27 +111,33 @@
 </div>
 </header>
 <main class="flex-1">
+@if (isset($customPage))
+    @include('themes.site.information')
+@else
+
 
 <section class="bg-surface border-b border-outline-variant py-section">
 <div class="max-w-[1280px] mx-auto px-gutter-lg grid grid-cols-12 gap-gutter-xl items-center">
 <div class="col-span-6 flex flex-col gap-gutter-md">
 <span class="font-mono text-mono-sm text-primary">KURUMSAL HİKAYEMİZ • 2004–2027</span>
-<h1 class="font-headline text-display-lg text-on-surface text-balance">{{ $page?->title ?: ($demo ? $kit['about_title'] : 'Hakkımızda') }}</h1>
-@if ($page?->content)<p class="kit-detail-copy">{{ trim(strip_tags($page->content)) }}</p>@endif
+<h1 class="font-headline text-display-lg text-on-surface text-balance">{{ ($presentation['about_heading'] ?? null) ?: $page?->title ?: ($demo ? $kit['about_title'] : 'Hakkımızda') }}</h1>
+@if ($page?->content)<div class="mp-site-prose mp-site-rich">{!! \Illuminate\Support\Str::sanitizeHtml($page->content) !!}</div>@endif
 
-<p class="font-body text-body-lg text-on-surface-variant text-pretty">{{ $page?->excerpt ?: '2004 yılında Bursa Nilüfer Organize Sanayi Bölgesi’nde kurulan TeknoForm Makine & Endüstri, bugün 12.500 m² kapalı alanda 140 uzman mühendis ve teknisyenle Avrupa’nın önde gelen makine üreticilerine kritik komponent tedariki sağlamaktadır.' }}</p>
+<p class="font-body text-body-lg text-on-surface-variant text-pretty">{{ $page?->excerpt ?: ($demo ? '2004 yılında Bursa Nilüfer Organize Sanayi Bölgesi’nde kurulan TeknoForm Makine & Endüstri, bugün 12.500 m² kapalı alanda 140 uzman mühendis ve teknisyenle Avrupa’nın önde gelen makine üreticilerine kritik komponent tedariki sağlamaktadır.' : $heroIntro) }}</p>
 <p class="font-body text-body-md text-on-surface-variant text-pretty">
               Her bir parça, hammadde sertifikasyonundan son CMM koordinat ölçüm raporuna kadar izlenebilir ERP altyapımızla kayıt altına alınır.
             </p>
 </div>
 <div class="col-span-6">
 <div class="border border-outline-variant rounded overflow-hidden bg-surface-container-low p-2">
-<img alt="{{ $siteName }} Metroloji ve Kalite Kontrol Laboratuvarı" class="w-full h-80 object-cover rounded-sm" decoding="async" loading="lazy" src="{{ asset('studio/sectors/kits/teknoform-sanayi/074afca75a4b24.webp') }}"/>
+<img alt="{{ $siteName }} Metroloji ve Kalite Kontrol Laboratuvarı" class="w-full h-80 object-cover rounded-sm" decoding="async" loading="lazy" src="{{ ($page?->featured_image ? SectorPortal::image($page->featured_image, 960) : null) ?: asset('studio/sectors/kits/teknoform-sanayi/074afca75a4b24.webp') }}"/>
 </div>
 </div>
 </div>
 </section>
 
+
+@if ($demo)
 <section class="bg-surface-container-low border-b border-outline-variant py-section-sm">
 <div class="max-w-[1280px] mx-auto px-gutter-lg grid grid-cols-4 gap-gutter-lg">
 <div class="bg-surface border border-outline-variant rounded p-gutter-lg flex flex-col gap-1">
@@ -142,6 +162,10 @@
 </div>
 </div>
 </section>
+@else
+@include('themes.site.metrics')
+@endif
+
 
 
 @if (isset($navigation['people']) && $people->isNotEmpty())
@@ -246,7 +270,8 @@
 </div>
 </section>
 @endif
-
+    @include('themes.site.blocks', ['placement' => 'about'])
+@endif
 </main>
 
 <footer class="bg-inverse-surface text-inverse-on-surface border-t border-outline">
@@ -302,7 +327,11 @@
 <span class="font-mono text-mono-sm text-inverse-on-surface-muted">
 @if ($settings?->email){{ $settings->email }}@endif
 </span>
-<span class="font-body text-body-md text-inverse-on-surface-muted">Nilüfer OSB, Bursa / Türkiye</span>
+<span class="font-body text-body-md text-inverse-on-surface-muted">
+@if ($settings?->address){{ $settings->address }}@elseif ($demo)
+Nilüfer OSB, Bursa / Türkiye
+@endif
+</span>
 </div>
 </div>
 <div class="border-t border-outline">

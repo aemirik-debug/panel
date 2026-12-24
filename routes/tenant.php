@@ -9,6 +9,7 @@ use App\Http\Middleware\RequirePublicSiteModule;
 use App\Support\MoonPikStudio;
 use App\Support\SectorCatalog;
 use App\Support\SiteTheme;
+use App\Support\StitchSectorKit;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
@@ -410,8 +411,12 @@ Route::middleware([
         $page = \App\Models\Page::where('slug', $slug)
             ->where('is_active', true)
             ->firstOrFail();
-        if (SectorCatalog::style(tenant()->sector_style, tenant()->sectorProfile()) === 'arkon-mimarlik') {
+        $sectorTheme = SectorCatalog::style(tenant()->sector_style, tenant()->sectorProfile());
+        if ($sectorTheme === 'arkon-mimarlik') {
             return app(SectorSiteController::class)->arkonPage($page);
+        }
+        if (StitchSectorKit::available($sectorTheme)) {
+            return app(SectorSiteController::class)->kitInformation($page);
         }
 
         $settings = \App\Models\Setting::first();

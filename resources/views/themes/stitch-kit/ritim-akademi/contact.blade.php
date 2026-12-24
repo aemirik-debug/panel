@@ -4,14 +4,26 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-gutter-sm min-w-0" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <span class="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
 <span aria-hidden="true" class="material-symbols-outlined text-title-lg">music_note</span>
 </span>
 <span class="font-headline text-title-lg text-light-on-surface">{{ $siteName }}</span>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana gezinme" class="hidden lg:flex items-center gap-gutter-lg">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if ($navigation['courses']['url'] ?? null)
 <a class="font-label text-label-lg text-light-on-surface hover:text-light-primary" href="{{ $navigation['courses']['url'] ?? null }}">Programlar</a>
@@ -42,6 +54,8 @@
 <a class="font-label text-label-lg text-light-primary" href="{{ $contactUrl }}">İletişim</a>
 @endif
 
+
+@endif
 </nav>
 
 @if ($contactUrl)
@@ -55,7 +69,9 @@
 <main class="max-w-7xl mx-auto px-page-margin py-section-sm flex flex-col gap-gutter-xl" id="ust">
 <section class="flex flex-col gap-gutter-xs max-w-2xl">
 <span class="self-start px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Bize Ulaşın</span>
-<h1 class="font-display text-display-md text-light-on-surface" >İletişim ve Teklif Sayfası</h1>
+<h1 class="font-display text-display-md text-light-on-surface" >{{ ($presentation['contact_heading'] ?? null) ?: 'İletişim ve Teklif Sayfası' }}</h1>
+@if ($intro = $presentation['contact_intro'] ?? null)<p class="mp-section-description">{{ $intro }}</p>@endif
+
 <p class="font-body text-body-lg text-light-on-surface-variant">Bireysel kayıtlar, kurumsal etkinlikler veya stüdyo kiralama talepleriniz için bizimle iletişime geçin.</p>
 </section>
 <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
@@ -159,6 +175,7 @@ Caferağa Mah. Sanat Sok. No: 24, Moda, Kadıköy / İstanbul
 
 </div>
 </section>
+@include('themes.site.blocks', ['placement' => 'contact'])
 </main>
 
 <footer class="border-t border-light-outline-variant bg-light-surface-container-low mt-section">

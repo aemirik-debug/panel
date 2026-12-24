@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\SupportTicketCentralResource;
 use App\Filament\Admin\Resources\TenantResource;
 use App\Filament\App\Pages\SectorModule;
 use App\Filament\App\Pages\SectorRequests;
+use App\Filament\App\Pages\SectorWorkspace;
 use App\Filament\App\Resources\Contacts\ContactResource;
 use App\Filament\App\Resources\CustomPages\CustomPageResource;
 use App\Filament\App\Resources\Galleries\GalleryResource;
@@ -166,16 +167,11 @@ class Dashboard extends BaseDashboard
         $sectorModules = array_intersect(array_keys(SectorCatalog::MODULES), tenant()->activeModules());
         if ($sectorModules) {
             $entries = SectorEntry::query()->whereIn('module', $sectorModules);
-            $sectorActions = [];
-            foreach ($sectorModules as $module) {
-                $sectorActions[] = [
-                    SectorCatalog::moduleLabel($module, $sectorProfile), SectorCatalog::MODULES[$module]['icon'], SectorModule::getUrl(['module' => $module]),
-                ];
-            }
-            $actions = array_merge($sectorActions, $actions);
+            $workspace = SectorWorkspace::getUrl();
+            array_unshift($actions, ['Site içeriklerini aç', 'squares-2x2', $workspace]);
             $metrics = [
-                ['Yayındaki sektör kayıtları', (clone $entries)->published()->count(), 'rectangle-stack', $sectorActions[0][2], 'Sektör modüllerini aç'],
-                ['Planlı yayınlar', (clone $entries)->where('published_at', '>', now())->count(), 'calendar-days', $sectorActions[0][2], 'Yayınları incele'],
+                ['Yayındaki sektör kayıtları', (clone $entries)->published()->count(), 'rectangle-stack', $workspace, 'İçerikleri yönet'],
+                ['Planlı yayınlar', (clone $entries)->where('published_at', '>', now())->count(), 'calendar-days', $workspace, 'Yayınları incele'],
                 ['Taslak sektör kayıtları', (clone $entries)->whereNull('published_at')->count(), 'document-text', '#son-duzenlenenler', 'İçeriklere git'],
                 ...array_slice($metrics, 0, 1),
             ];

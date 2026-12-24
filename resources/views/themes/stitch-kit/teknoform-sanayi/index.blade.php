@@ -47,6 +47,10 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-3" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <div class="w-10 h-10 rounded bg-primary flex items-center justify-center text-on-primary">
 <svg aria-hidden="true" fill="none" height="22" viewbox="0 0 24 24" width="22">
 <path d="M4 5H20V9H14V19H10V9H4V5Z" fill="currentColor"></path>
@@ -57,10 +61,18 @@
 <span class="font-headline text-title-lg text-on-surface leading-tight">{{ $siteName }}</span>
 <span class="font-mono text-mono-sm text-on-surface-variant">MAKİNE & ENDÜSTRİ</span>
 </div>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana Menü" class="hidden lg:flex items-center gap-gutter-lg">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if ($navigation['supplies']['url'] ?? null)
 <a class="font-label text-label-lg text-primary border-b-2 border-primary py-1" href="{{ $navigation['supplies']['url'] ?? null }}">Ürünler</a>
@@ -86,6 +98,8 @@
 <a class="font-label text-label-lg text-on-surface hover:text-primary py-1" href="{{ $contactUrl }}">İletişim</a>
 @endif
 
+
+@endif
 </nav>
 
 @if ($contactUrl)
@@ -390,7 +404,11 @@
 <span class="font-mono text-mono-sm text-inverse-on-surface-muted">
 @if ($settings?->email){{ $settings->email }}@endif
 </span>
-<span class="font-body text-body-md text-inverse-on-surface-muted">Nilüfer OSB, Bursa / Türkiye</span>
+<span class="font-body text-body-md text-inverse-on-surface-muted">
+@if ($settings?->address){{ $settings->address }}@elseif ($demo)
+Nilüfer OSB, Bursa / Türkiye
+@endif
+</span>
 </div>
 </div>
 <div class="border-t border-outline">

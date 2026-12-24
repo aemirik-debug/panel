@@ -23,6 +23,15 @@ class StitchSectorKit
         );
     }
 
+    public static function usesScreen(string $screen, array $data): bool
+    {
+        if ($screen !== 'detail') {
+            return true;
+        }
+
+        return $data['module'] === self::manifest($data['theme'])['primary_module'];
+    }
+
     public static function view(string $screen, array $data): View
     {
         $theme = $data['theme'];
@@ -34,6 +43,11 @@ class StitchSectorKit
         $data['heroIntro'] = ($data['language'] === 'en' ? ($data['english']['hero_intro'] ?? null) : null)
             ?: ($data['settings']?->hero_subtitle ?: ($data['demo'] ? $kit['intro'] : $data['preset']['intro']));
         $data['heroImage'] = SectorPortal::image($data['settings']?->hero_background, 1440);
+        $data['heroButtonLabel'] = ($data['language'] === 'en' ? ($data['english']['hero_button'] ?? null) : null) ?: $data['settings']?->hero_button_text;
+        $data['heroButtonUrl'] = $data['customHeroUrl'] ?? null;
+        $data['orderedSlots'] = $data['sectionOrder'] ?? fn (array $slots): array => $slots;
+        $data['managedHeading'] = fn (string $module, string $default): string => ($data['sectionSettings'][$module]['heading'] ?? null) ?: $default;
+        $data['managedDescription'] = fn (string $module): ?string => $data['sectionSettings'][$module]['description'] ?? null;
         $data['contactUrl'] = $data['requestsEnabled'] ? SectorPortal::url('apply') : null;
         $data['detailUrl'] = fn (SectorEntry $row): string => self::entryUrl($row);
         $data['sectionRows'] = fn (string $module) => $data['groups'][$module] ?? collect();

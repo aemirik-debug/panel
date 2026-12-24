@@ -80,7 +80,7 @@
 </div>
 
 @if ($contactUrl)
-<a class="flex-1 inline-flex items-center justify-center px-5 py-3.5 rounded bg-light-primary text-light-on-primary font-body text-label-lg" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ $contactUrl }}">
+<a class="flex-1 inline-flex items-center justify-center px-5 py-3.5 rounded bg-light-primary text-light-on-primary font-body text-label-lg" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ (($requestLabel ?? null) && !$demo) ? '#mobil-kayit-talebi' : $contactUrl }}">
       Teklif & Müsaitlik İste
     </a>
 @endif

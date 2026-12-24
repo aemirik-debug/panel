@@ -48,6 +48,7 @@
     @endif
     <script type="application/ld+json">{!! json_encode($schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) !!}</script>
     @vite('resources/css/sector-portal.css')
+    <link rel="stylesheet" href="{{ asset('studio/sectors/presentation.css') }}">
     @if ($arkon ?? false)
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -73,6 +74,7 @@
             </div>
         </aside>
     @endif
+    @include('themes.site.notice')
     @if ($arkon ?? false)
         @include('themes.arkon.header')
     @else
@@ -121,7 +123,12 @@
         @endif
     </header>
     @endif
-    <main id="icerik">@yield('content')</main>
+    <main id="icerik">
+        @yield('content')
+        @if (request()->routeIs('sector.about')) @include('themes.site.blocks', ['placement' => 'about']) @endif
+        @if (request()->routeIs('sector.apply')) @include('themes.site.blocks', ['placement' => 'contact']) @endif
+    </main>
+    @include('themes.site.blocks', ['placement' => 'footer'])
     @if ($arkon ?? false)
         @include('themes.arkon.footer')
     @else

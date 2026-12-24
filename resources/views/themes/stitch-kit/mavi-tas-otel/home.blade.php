@@ -4,17 +4,31 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex flex-col leading-tight min-w-0" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <span class="font-headline text-headline-sm tracking-tight">{{ $siteName }}</span>
 <span class="font-body text-label-sm opacity-85 truncate">Butik Otel & Restoran</span>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana Menü" class="hidden lg:flex items-center gap-7">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 <a class="font-body text-label-lg hover:opacity-75 transition-opacity duration-state-change" href="#odalar">Odalar</a>
 <a class="font-body text-label-lg hover:opacity-75 transition-opacity duration-state-change" href="#restoran">Restoran & Menü</a>
 <a class="font-body text-label-lg hover:opacity-75 transition-opacity duration-state-change" href="#deneyimler">Deneyimler</a>
 <a class="font-body text-label-lg hover:opacity-75 transition-opacity duration-state-change" href="#galeri">Galeri</a>
 <a class="font-body text-label-lg hover:opacity-75 transition-opacity duration-state-change" href="#iletisim">Konum & İletişim</a>
+
+@endif
 </nav>
 <div class="flex items-center gap-2 sm:gap-4 shrink-0">
 <div aria-label="Dil Seçimi" class="hidden sm:inline-flex items-center rounded border border-current/25 p-0.5 text-label-sm" role="group">
@@ -49,6 +63,7 @@
 <span class="font-body text-label-sm uppercase tracking-widest px-3.5 py-1.5 rounded-full border border-light-on-primary/35 bg-light-scrim/30">
           Alaçatı · Ege Kıyısı · 2027 Sezonu
         </span>
+@if ($presentation['hero_kicker'] ?? null)<p class="mp-site-kicker">{{ $presentation['hero_kicker'] }}</p>@endif
 <h1 class="font-headline text-display-lg text-balance" data-component-id="typography-display" data-component-type="typography" data-component-variant="display">{{ $heroTitle }}</h1>
 <p class="font-body text-body-lg text-light-on-primary/90 max-w-2xl text-pretty">{{ $heroIntro }}</p>
 <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
@@ -56,152 +71,23 @@
 <span class="font-body text-label-lg">Odaları Keşfet</span>
 </a>
 
-@if ($contactUrl)
-<a class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-light-primary text-light-on-primary hover:opacity-90 transition-opacity duration-state-change" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ $contactUrl }}">
-<span class="font-body text-label-lg">Rezervasyon İste</span>
+@if ($heroButtonUrl || ($contactUrl))
+<a class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-light-primary text-light-on-primary hover:opacity-90 transition-opacity duration-state-change" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ $heroButtonUrl ?: ($contactUrl) }}">
+<span class="font-body text-label-lg">{{ $heroButtonLabel ?: "Rezervasyon İste" }}</span>
 </a>
 @endif
 
 </div>
 </div>
 </section>
-
-
-@if (isset($navigation['rooms']) && $sectionRows('rooms')->isNotEmpty())
-<section class="py-section-lg max-w-7xl mx-auto px-6" id="odalar">
-<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-light-outline-variant mb-12">
-<div class="flex flex-col gap-2 max-w-2xl">
-<span class="font-body text-label-sm uppercase tracking-wider text-light-secondary">Konaklama Koleksiyonu</span>
-<h2 class="font-headline text-headline-lg text-light-on-surface">Odalarımız</h2>
-<p class="font-body text-body-lg text-light-on-surface-variant text-pretty">
-            Doğal taş duvarlar, keten dokular ve gün ışığını içeri alan yüksek pencerelerle kurgulanmış dingin yaşam alanları.
-          </p>
-</div>
-
-@if ($navigation['rooms']['url'] ?? null)
-<a class="inline-flex items-center gap-2 font-body text-label-lg text-light-primary hover:underline shrink-0" href="{{ $navigation['rooms']['url'] ?? null }}">
-<span>Tüm Odaları Gör</span>
-<span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
-</a>
-@endif
-
-</div>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
-
-
-@php($rows0 = $sectionRows('rooms'))
-
-@if ($item = $rows0->values()->get(0))
-<article class="flex flex-col bg-light-surface-container-low border border-light-outline-variant rounded overflow-hidden h-full" data-component-id="card-action" data-component-type="card" data-component-variant="action" data-kit-record="">
-<div class="aspect-[4/3] w-full overflow-hidden bg-light-surface-container">
-
-@if ($item->image)
-<img alt="{{ SectorPortal::copy($item, 'title') }}" class="w-full h-full object-cover" decoding="async" loading="lazy" src="{{ SectorPortal::image($item->image, 960) }}"/>
-@endif
-
-</div>
-<div class="p-6 flex flex-col flex-1 gap-4">
-<header class="flex flex-col gap-1">
-<span class="font-body text-label-sm uppercase tracking-wider text-light-secondary">Deniz Manzaralı · 35 m² · 2 Kişilik</span>
-<h3 class="font-headline text-headline-sm text-light-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-</header>
-<p class="font-body text-body-md text-light-on-surface-variant flex-1">{{ SectorPortal::copy($item, 'summary') }}</p>
-<div class="pt-4 border-t border-light-outline-variant flex items-center justify-between gap-4">
-<span class="font-mono text-mono-sm text-light-on-surface tabular-nums">₺9.400 / gece</span>
-<a class="inline-flex items-center gap-1 font-body text-label-lg text-light-on-primary-container hover:underline" href="{{ $detailUrl($item) }}">
-<span>Odayı İncele</span>
-<span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
-</a>
-</div>
-</div>
-</article>
-@endif
+@include('themes.site.blocks', ['placement' => 'home_top'])
 
 
 
-@if ($item = $rows0->values()->get(1))
-<article class="flex flex-col bg-light-surface-container-low border border-light-outline-variant rounded overflow-hidden h-full" data-component-id="card-action" data-component-type="card" data-component-variant="action" data-kit-record="">
-<div class="aspect-[4/3] w-full overflow-hidden bg-light-surface-container">
+@php($kitNativeSlots = ['rooms', 'offers'])
+@php($kitOrderedSlots = $orderedSlots($kitNativeSlots))
+@include('themes.stitch-kit.'.$theme.'.sections.'.$kitOrderedSlots[0])
 
-@if ($item->image)
-<img alt="{{ SectorPortal::copy($item, 'title') }}" class="w-full h-full object-cover" decoding="async" loading="lazy" src="{{ SectorPortal::image($item->image, 960) }}"/>
-@endif
-
-</div>
-<div class="p-6 flex flex-col flex-1 gap-4">
-<header class="flex flex-col gap-1">
-<span class="font-body text-label-sm uppercase tracking-wider text-light-secondary">Bahçe Teraslı · 28 m² · 2 Kişilik</span>
-<h3 class="font-headline text-headline-sm text-light-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-</header>
-<p class="font-body text-body-md text-light-on-surface-variant flex-1">{{ SectorPortal::copy($item, 'summary') }}</p>
-<div class="pt-4 border-t border-light-outline-variant flex items-center justify-between gap-4">
-<span class="font-mono text-mono-sm text-light-on-surface tabular-nums">₺7.200 / gece</span>
-<a class="inline-flex items-center gap-1 font-body text-label-lg text-light-on-primary-container hover:underline" href="{{ $detailUrl($item) }}">
-<span>Odayı İncele</span>
-<span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
-</a>
-</div>
-</div>
-</article>
-@endif
-
-
-
-@if ($item = $rows0->values()->get(2))
-<article class="flex flex-col bg-light-surface-container-low border border-light-outline-variant rounded overflow-hidden h-full" data-component-id="card-action" data-component-type="card" data-component-variant="action" data-kit-record="">
-<div class="aspect-[4/3] w-full overflow-hidden bg-light-surface-container">
-
-@if ($item->image)
-<img alt="{{ SectorPortal::copy($item, 'title') }}" class="w-full h-full object-cover" decoding="async" loading="lazy" src="{{ SectorPortal::image($item->image, 960) }}"/>
-@endif
-
-</div>
-<div class="p-6 flex flex-col flex-1 gap-4">
-<header class="flex flex-col gap-1">
-<span class="font-body text-label-sm uppercase tracking-wider text-light-secondary">Özel Havuzlu · 52 m² · 3 Kişilik</span>
-<h3 class="font-headline text-headline-sm text-light-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-</header>
-<p class="font-body text-body-md text-light-on-surface-variant flex-1">{{ SectorPortal::copy($item, 'summary') }}</p>
-<div class="pt-4 border-t border-light-outline-variant flex items-center justify-between gap-4">
-<span class="font-mono text-mono-sm text-light-on-surface tabular-nums">₺14.800 / gece</span>
-<a class="inline-flex items-center gap-1 font-body text-label-lg text-light-on-primary-container hover:underline" href="{{ $detailUrl($item) }}">
-<span>Odayı İncele</span>
-<span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
-</a>
-</div>
-</div>
-</article>
-@endif
-
-@foreach ($rows0->slice(3) as $item)
-<article class="flex flex-col bg-light-surface-container-low border border-light-outline-variant rounded overflow-hidden h-full" data-component-id="card-action" data-component-type="card" data-component-variant="action" data-kit-record="">
-<div class="aspect-[4/3] w-full overflow-hidden bg-light-surface-container">
-
-@if ($item->image)
-<img alt="{{ SectorPortal::copy($item, 'title') }}" class="w-full h-full object-cover" decoding="async" loading="lazy" src="{{ SectorPortal::image($item->image, 960) }}"/>
-@endif
-
-</div>
-<div class="p-6 flex flex-col flex-1 gap-4">
-<header class="flex flex-col gap-1">
-<span class="font-body text-label-sm uppercase tracking-wider text-light-secondary">Özel Havuzlu · 52 m² · 3 Kişilik</span>
-<h3 class="font-headline text-headline-sm text-light-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-</header>
-<p class="font-body text-body-md text-light-on-surface-variant flex-1">{{ SectorPortal::copy($item, 'summary') }}</p>
-<div class="pt-4 border-t border-light-outline-variant flex items-center justify-between gap-4">
-<span class="font-mono text-mono-sm text-light-on-surface tabular-nums">₺14.800 / gece</span>
-<a class="inline-flex items-center gap-1 font-body text-label-lg text-light-on-primary-container hover:underline" href="{{ $detailUrl($item) }}">
-<span>Odayı İncele</span>
-<span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
-</a>
-</div>
-</div>
-</article>
-@endforeach
-
-</div>
-</section>
-@endif
 
 
 <section class="py-section-lg bg-light-surface-container-low border-y border-light-outline-variant" id="restoran">
@@ -247,89 +133,8 @@
 </section>
 
 
-@if (isset($navigation['offers']) && $sectionRows('offers')->isNotEmpty())
-<section class="py-section-lg max-w-7xl mx-auto px-6" id="deneyimler">
-<div class="flex flex-col gap-2 max-w-2xl mb-12">
-<span class="font-body text-label-sm uppercase tracking-wider text-light-secondary">Özel Seçkiler</span>
-<h2 class="font-headline text-headline-lg text-light-on-surface">Dönemsel Fırsatlar & Deneyimler</h2>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+@include('themes.stitch-kit.'.$theme.'.sections.'.$kitOrderedSlots[1])
 
-@php($rows1 = $sectionRows('offers'))
-
-@if ($item = $rows1->values()->get(0))
-<article class="p-6 rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col justify-between gap-6" data-kit-record="">
-<div class="flex flex-col gap-3">
-<div class="flex items-center justify-between gap-2">
-<span class="px-3 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-body text-label-sm">%15 Avantaj</span>
-<span aria-hidden="true" class="material-symbols-outlined text-light-on-primary-container">calendar_month</span>
-</div>
-<h3 class="font-headline text-headline-sm text-light-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-body text-body-md text-light-on-surface-variant">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-<a class="inline-flex items-center gap-1 font-body text-label-lg text-light-on-primary-container hover:underline" href="{{ $detailUrl($item) }}">
-<span>Detayları İncele</span>
-<span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
-</a>
-</article>
-@endif
-
-
-@if ($item = $rows1->values()->get(1))
-<article class="p-6 rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col justify-between gap-6" data-kit-record="">
-<div class="flex flex-col gap-3">
-<div class="flex items-center justify-between gap-2">
-<span class="px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-sm">3 Gece Paket</span>
-<span aria-hidden="true" class="material-symbols-outlined text-light-secondary">favorite</span>
-</div>
-<h3 class="font-headline text-headline-sm text-light-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-body text-body-md text-light-on-surface-variant">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-<a class="inline-flex items-center gap-1 font-body text-label-lg text-light-on-primary-container hover:underline" href="{{ $detailUrl($item) }}">
-<span>Paketi İncele</span>
-<span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
-</a>
-</article>
-@endif
-
-
-@if ($item = $rows1->values()->get(2))
-<article class="p-6 rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col justify-between gap-6" data-kit-record="">
-<div class="flex flex-col gap-3">
-<div class="flex items-center justify-between gap-2">
-<span class="px-3 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-body text-label-sm">Özel Rota</span>
-<span aria-hidden="true" class="material-symbols-outlined text-light-on-primary-container">sailing</span>
-</div>
-<h3 class="font-headline text-headline-sm text-light-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-body text-body-md text-light-on-surface-variant">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-<a class="inline-flex items-center gap-1 font-body text-label-lg text-light-on-primary-container hover:underline" href="{{ $detailUrl($item) }}">
-<span>Rotayı Gör</span>
-<span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
-</a>
-</article>
-@endif
-
-@foreach ($rows1->slice(3) as $item)
-<article class="p-6 rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col justify-between gap-6" data-kit-record="">
-<div class="flex flex-col gap-3">
-<div class="flex items-center justify-between gap-2">
-<span class="px-3 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-body text-label-sm">Özel Rota</span>
-<span aria-hidden="true" class="material-symbols-outlined text-light-on-primary-container">sailing</span>
-</div>
-<h3 class="font-headline text-headline-sm text-light-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="font-body text-body-md text-light-on-surface-variant">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-<a class="inline-flex items-center gap-1 font-body text-label-lg text-light-on-primary-container hover:underline" href="{{ $detailUrl($item) }}">
-<span>Rotayı Gör</span>
-<span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
-</a>
-</article>
-@endforeach
-
-</div>
-</section>
-@endif
 
 
 <section class="py-section-lg border-t border-light-outline-variant max-w-7xl mx-auto px-6" id="galeri">
@@ -454,7 +259,11 @@
 </div>
 </section>
 
-@include('themes.stitch-kit.more-modules')
+@include('themes.site.extra-modules', ['nativeModules' => $kitNativeSlots ?? []])
+@include('themes.site.blocks', ['placement' => 'home_bottom'])
+@if ($presentation['show_module_index'] ?? true)
+    @include('themes.stitch-kit.more-modules')
+@endif
 </main>
 
 <footer class="bg-light-inverse-surface text-light-inverse-on-surface py-16 border-t border-light-outline-variant">

@@ -34,6 +34,10 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-gutter-sm shrink-0" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <div class="w-10 h-10 rounded bg-graphite flex items-center justify-center">
 <svg aria-hidden="true" class="w-6 h-6 text-safety-orange" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
 <path d="M3 17h13V6H3v11z"></path>
@@ -46,10 +50,18 @@
 <span class="font-headline text-headline-sm text-light-on-surface leading-none tracking-tight">{{ $siteName }}</span>
 <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Lojistik & Filo</span>
 </div>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana Navigasyon" class="hidden lg:flex items-center gap-gutter-xl">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if ($navigation['rates']['url'] ?? null)
 <a class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change" href="{{ $navigation['rates']['url'] ?? null }}">Hizmetler</a>
@@ -75,6 +87,8 @@
 <a class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change" href="{{ $contactUrl }}">İletişim</a>
 @endif
 
+
+@endif
 </nav>
 <div class="flex items-center gap-gutter-md">
 
@@ -89,25 +103,31 @@
 </div>
 </header>
 <main class="flex-1">
+@if (isset($customPage))
+    @include('themes.site.information')
+@else
+
 
 <section class="py-section bg-light-surface">
 <div class="max-w-7xl mx-auto px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
 <div class="lg:col-span-6 flex flex-col gap-gutter-md">
 <span class="font-label text-label-sm uppercase text-light-primary">Hakkımızda & Kurumsal</span>
-<h1 class="font-display text-display-md text-light-on-surface text-balance">{{ $page?->title ?: ($demo ? $kit['about_title'] : 'Hakkımızda') }}</h1>
-@if ($page?->content)<p class="kit-detail-copy">{{ trim(strip_tags($page->content)) }}</p>@endif
+<h1 class="font-display text-display-md text-light-on-surface text-balance">{{ ($presentation['about_heading'] ?? null) ?: $page?->title ?: ($demo ? $kit['about_title'] : 'Hakkımızda') }}</h1>
+@if ($page?->content)<div class="mp-site-prose mp-site-rich">{!! \Illuminate\Support\Str::sanitizeHtml($page->content) !!}</div>@endif
 
-<p class="text-body-lg text-light-on-surface-variant text-pretty">{{ $page?->excerpt ?: 'Atlas Lojistik & Filo Çözümleri, sanayi ve perakende devlerinin tedarik zincirlerini kesintisiz yönetmek amacıyla kuruldu. Özmal araç yatırımlarımız, dijital rota optimizasyonu ve sıfır hata odaklı saha ekiplerimizle her sevkiyatta ölçülebilir değer üretiyoruz.' }}</p>
+<p class="text-body-lg text-light-on-surface-variant text-pretty">{{ $page?->excerpt ?: ($demo ? 'Atlas Lojistik & Filo Çözümleri, sanayi ve perakende devlerinin tedarik zincirlerini kesintisiz yönetmek amacıyla kuruldu. Özmal araç yatırımlarımız, dijital rota optimizasyonu ve sıfır hata odaklı saha ekiplerimizle her sevkiyatta ölçülebilir değer üretiyoruz.' : $heroIntro) }}</p>
 <p class="text-body-md text-light-on-surface-variant text-pretty">
               ISO 9001, ISO 27001 Bilgi Güvenliği ve GDP Soğuk Zincir sertifikalarımızla kurumsal sürdürülebilirlik standartlarını en üst seviyede tutuyoruz.
             </p>
 </div>
 <div class="lg:col-span-6">
-<img alt="{{ $siteName }} operasyon kontrol merkezi ekibi" class="w-full h-80 lg:h-96 object-cover rounded border border-light-outline-variant" decoding="async" loading="lazy" src="{{ asset('studio/sectors/kits/atlas-lojistik/e1f7cdf7b05177.webp') }}"/>
+<img alt="{{ $siteName }} operasyon kontrol merkezi ekibi" class="w-full h-80 lg:h-96 object-cover rounded border border-light-outline-variant" decoding="async" loading="lazy" src="{{ ($page?->featured_image ? SectorPortal::image($page->featured_image, 960) : null) ?: asset('studio/sectors/kits/atlas-lojistik/e1f7cdf7b05177.webp') }}"/>
 </div>
 </div>
 </section>
 
+
+@if ($demo)
 <section class="bg-graphite text-on-graphite py-gutter-xl">
 <div class="max-w-7xl mx-auto px-gutter-lg grid grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
 <div class="flex flex-col gap-1">
@@ -128,6 +148,10 @@
 </div>
 </div>
 </section>
+@else
+@include('themes.site.metrics')
+@endif
+
 
 
 @if (isset($navigation['people']) && $people->isNotEmpty())
@@ -239,7 +263,8 @@
 </div>
 </section>
 @endif
-
+    @include('themes.site.blocks', ['placement' => 'about'])
+@endif
 </main>
 
 <footer class="bg-graphite text-on-graphite border-t border-graphite-elevated">
@@ -303,7 +328,11 @@
 <span class="text-body-sm text-on-graphite-muted">
 @if ($settings?->email){{ $settings->email }}@endif
 </span>
-<span class="text-body-sm text-on-graphite-muted">GOSB İhsan Dede Cad. No:114 Gebze / Kocaeli</span>
+<span class="text-body-sm text-on-graphite-muted">
+@if ($settings?->address){{ $settings->address }}@elseif ($demo)
+GOSB İhsan Dede Cad. No:114 Gebze / Kocaeli
+@endif
+</span>
 </div>
 </div>
 <div class="border-t border-graphite-elevated">

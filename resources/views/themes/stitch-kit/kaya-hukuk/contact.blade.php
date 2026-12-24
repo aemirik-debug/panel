@@ -6,6 +6,10 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-3 shrink-0" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <svg aria-hidden="true" class="shrink-0" fill="none" height="36" viewbox="0 0 36 36" width="36">
 <rect fill="#111D2E" height="36" rx="4" width="36"></rect>
 <path d="M11 10V26M11 18L19 10M14.5 14.5L20.5 26" stroke="#FDFDFB" stroke-linecap="square" stroke-width="1.75"></path>
@@ -15,10 +19,18 @@
 <span class="font-headline text-title-lg text-on-surface leading-tight">{{ $siteName }}</span>
 <span class="font-label text-label-sm text-on-surface-variant">Hukuk ve Danışmanlık</span>
 </div>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana gezinme" class="hidden lg:flex items-center gap-gutter-lg">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if ($navigation['expertise']['url'] ?? null)
 <a class="font-label text-label-lg text-on-surface hover:text-secondary transition-colors duration-state-change" href="{{ $navigation['expertise']['url'] ?? null }}">Uzmanlık Alanları</a>
@@ -44,6 +56,8 @@
 <a class="font-label text-label-lg text-secondary transition-colors duration-state-change" href="{{ $contactUrl }}">İletişim</a>
 @endif
 
+
+@endif
 </nav>
 <div class="flex items-center gap-gutter-sm shrink-0">
 <a class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded border border-primary text-primary bg-surface hover:bg-primary hover:text-on-primary transition-colors duration-state-change" data-component-id="button-accent" data-component-type="button" data-component-variant="secondary" href="#form">
@@ -56,7 +70,9 @@
 <section class="bg-surface-container border-b border-outline-variant py-14">
 <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-sm">
 <span class="font-label text-label-md text-on-secondary-container uppercase tracking-wider">Kurumsal İletişim</span>
-<h1 class="font-headline text-display-lg text-on-surface text-balance" >İletişim ve Teklif Sayfası</h1>
+<h1 class="font-headline text-display-lg text-on-surface text-balance" >{{ ($presentation['contact_heading'] ?? null) ?: 'İletişim ve Teklif Sayfası' }}</h1>
+@if ($intro = $presentation['contact_intro'] ?? null)<p class="mp-section-description">{{ $intro }}</p>@endif
+
 <p class="font-body text-body-lg text-on-surface-variant max-w-2xl text-pretty">
             Hukuki danışmanlık, kurumsal sözleşme incelemesi veya ön görüşme talepleriniz için bizimle doğrudan iletişime geçebilirsiniz.
           </p>
@@ -100,7 +116,11 @@ Büyükdere Cad. No: 185, Kat: 14, Levent, 34394 Beşiktaş / İstanbul
 <span aria-hidden="true" class="material-symbols-outlined text-[22px] text-secondary mt-0.5">schedule</span>
 <div>
 <h2 class="font-title text-title-sm text-on-surface">Çalışma Saatleri</h2>
-<p class="font-body text-body-sm text-on-surface-variant mt-0.5">Pazartesi – Cuma: 09:00 – 18:30</p>
+<p class="font-body text-body-sm text-on-surface-variant mt-0.5">
+@if ($hours = $presentation['hours'] ?? null){{ $hours }}@elseif ($demo)
+Pazartesi – Cuma: 09:00 – 18:30
+@endif
+</p>
 </div>
 </div>
 <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex items-center justify-between gap-3">
@@ -193,6 +213,7 @@ Büyükdere Cad. No: 185, Kat: 14, Levent, 34394 Beşiktaş / İstanbul
 </div>
 </div>
 </section>
+@include('themes.site.blocks', ['placement' => 'contact'])
 </main>
 
 <footer class="bg-primary text-on-primary border-t border-primary-container">
@@ -245,7 +266,11 @@ Büyükdere Cad. No: 185, Levent, Beşiktaş / İstanbul
 <div class="border-t border-primary-container">
 <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
 <span class="font-body text-body-sm text-on-primary-container">© {{ now()->year }} {{ $siteName }}. {{ $settings?->footer_text ?: 'Tüm hakları saklıdır.' }}</span>
-<span class="font-label text-label-sm text-on-primary-container">Pazartesi – Cuma · 09:00 – 18:30</span>
+<span class="font-label text-label-sm text-on-primary-container">
+@if ($hours = $presentation['hours'] ?? null){{ $hours }}@elseif ($demo)
+Pazartesi – Cuma · 09:00 – 18:30
+@endif
+</span>
 </div>
 </div>
 </footer>

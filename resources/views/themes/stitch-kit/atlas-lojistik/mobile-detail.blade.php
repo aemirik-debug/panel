@@ -92,7 +92,7 @@
 
 
 @if ($contactUrl)
-<a class="flex-1 h-12 inline-flex items-center justify-center gap-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-lg" href="{{ $contactUrl }}">
+<a class="flex-1 h-12 inline-flex items-center justify-center gap-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-lg" href="{{ (($requestLabel ?? null) && !$demo) ? '#mobil-kayit-talebi' : $contactUrl }}">
 <span>Bu Hizmet İçin Teklif Al</span>
 <span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_forward</span>
 </a>

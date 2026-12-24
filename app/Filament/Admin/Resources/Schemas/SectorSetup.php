@@ -73,7 +73,11 @@ class SectorSetup
                     }),
                 CheckboxList::make('modules')
                     ->label('Etkin modüller')
-                    ->options(SectorCatalog::moduleOptions())
+                    ->options(function (Get $get): array {
+                        $options = SectorCatalog::moduleOptions();
+
+                        return array_intersect_key($options, array_flip(SectorCatalog::profileModules($get('sector_profile')))) + $options;
+                    })
                     ->default(SectorCatalog::defaults('baslangic', null))
                     ->afterStateHydrated(function (CheckboxList $component, ?Tenant $record): void {
                         if ($record) {

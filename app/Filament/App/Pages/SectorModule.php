@@ -53,7 +53,7 @@ class SectorModule extends Page implements HasTable
     {
         $links = [];
         $profile = tenant()->sectorProfile();
-        $modules = array_unique(array_merge(SectorCatalog::PROFILES[$profile]['modules'] ?? [], array_keys(SectorCatalog::MODULES)));
+        $modules = array_unique(array_merge(SectorCatalog::profileModules($profile), array_keys(SectorCatalog::MODULES)));
 
         foreach ($modules as $key) {
             if (! isset(SectorCatalog::MODULES[$key]) || ! tenant()->hasModule($key)) {
@@ -113,6 +113,11 @@ class SectorModule extends Page implements HasTable
                     ->label('QR menüyü aç')->icon('heroicon-o-qr-code')->color('gray')
                     ->url(fn () => route('sector.index', ['menu']).'#qr-menu', shouldOpenInNewTab: true)
                     ->visible($this->module === 'dining'),
+                Action::make('modules')->label('Tüm içerikler')->icon('heroicon-o-squares-2x2')->color('gray')
+                    ->url(fn () => SectorWorkspace::getUrl()),
+                Action::make('publicPage')->label('Sitede aç')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
+                    ->visible(filled($definition['path']))
+                    ->url(fn () => route('sector.index', [$definition['path']]), shouldOpenInNewTab: true),
                 CreateAction::make()->label($definition['singular'].' ekle')->schema(fn () => SectorEntryForm::schema($this->module))
                     ->mutateDataUsing(fn (array $data) => $this->prepareData($data))->createAnother(false),
             ])
@@ -134,7 +139,7 @@ class SectorModule extends Page implements HasTable
         foreach (SectorCatalog::MODULES[$this->module]['fields'] as $key => $definition) {
             if (isset($data['details'][$key])) {
                 $data['details'][$key] = match ($definition[1]) {
-                    'integer' => (int) $data['details'][$key],
+                    'integer', 'percent', 'position' => (int) $data['details'][$key],
                     'money' => (float) $data['details'][$key],
                     default => $data['details'][$key],
                 };

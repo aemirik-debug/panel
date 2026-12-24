@@ -87,7 +87,7 @@
 
 
 @if ($contactUrl)
-<a class="flex-1 py-3 rounded bg-primary text-on-primary text-center font-label text-label-lg" href="{{ $contactUrl }}">
+<a class="flex-1 py-3 rounded bg-primary text-on-primary text-center font-label text-label-lg" href="{{ (($requestLabel ?? null) && !$demo) ? '#mobil-kayit-talebi' : $contactUrl }}">
 <span>Randevu / Bilgi İste</span>
 </a>
 @endif

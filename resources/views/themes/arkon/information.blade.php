@@ -8,5 +8,6 @@
         @if ($page->excerpt)<p class="arkon-lede">{{ $page->excerpt }}</p>@endif
         @if ($page->featured_image)<img class="arkon-editorial-image" src="{{ SectorPortal::image($page->featured_image, 960) }}" alt="" width="960" height="600">@endif
         <div class="sector-prose">{!! Str::sanitizeHtml((string) $page->content) !!}</div>
+        @include('themes.site.blocks', ['placement' => 'page', 'pageSlug' => $page->slug])
     </article>
 @endsection

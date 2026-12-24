@@ -33,8 +33,11 @@
         if ($record->starts_at) {
             $facts[$language === 'en' ? 'Start time' : 'Başlangıç'] = $record->starts_at->timezone('Europe/Istanbul')->locale($language)->translatedFormat('j F Y · H:i');
         }
-        if ($publishedService) {
-            $facts['Hizmet'] = $publishedService->title;
+        if ($publishedService && isset($navigation[$publishedService->module])) {
+            $relationLabel = $definition['relations'][$publishedService->module] ?? 'İlgili kayıt';
+            $files[$relationLabel.' · '.$publishedService->title] = SectorPortal::url('show', [
+                \App\Support\SectorCatalog::MODULES[$publishedService->module]['path'], $publishedService->slug,
+            ]);
         }
     @endphp
     @if ($arkon ?? false)

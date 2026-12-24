@@ -131,7 +131,8 @@ class Tenant extends BaseTenant implements TenantWithDatabase
                 return $this->sectorProfile() !== null && $this->hasModule('requests');
             }
             if ($segment === 'kurumsal') {
-                return isset(SectorThemeCatalog::STITCH[SectorCatalog::style($this->sector_style, $this->sectorProfile())]);
+                return $this->sectorProfile() !== null
+                    && ($this->hasModule('pages') || isset(SectorThemeCatalog::STITCH[SectorCatalog::style($this->sector_style, $this->sectorProfile())]));
             }
             foreach (SectorCatalog::MODULES as $key => $definition) {
                 if ($definition['path'] && $definition['path'] === $segment) {

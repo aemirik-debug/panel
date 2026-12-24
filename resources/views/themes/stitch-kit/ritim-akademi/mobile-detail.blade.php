@@ -64,7 +64,7 @@
 <div class="fixed bottom-0 inset-x-0 z-50 bg-light-surface border-t border-light-outline-variant px-mobile-margin py-3">
 
 @if ($contactUrl)
-<a class="block w-full text-center py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg" href="{{ $contactUrl }}">
+<a class="block w-full text-center py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg" href="{{ (($requestLabel ?? null) && !$demo) ? '#mobil-kayit-talebi' : $contactUrl }}">
       Ücretsiz Deneme Dersi Al
     </a>
 @endif

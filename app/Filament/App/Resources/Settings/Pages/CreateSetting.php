@@ -14,6 +14,10 @@ class CreateSetting extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
+        if (isset($data['presentation']) && tenant()?->sectorProfile()) {
+            $data['home_sections'][] = ['key' => \App\Support\SitePresentation::KEY, 'value' => $data['presentation']];
+        }
+        unset($data['presentation']);
         $data['home_sections'] = Setting::normalizeHomeSections($data['home_sections'] ?? null);
 
         return $data;

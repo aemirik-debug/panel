@@ -3,6 +3,10 @@
     @if ($demo)<input type="hidden" name="stil" value="{{ $theme }}">@endif
     @if ($language === 'en')<input type="hidden" name="dil" value="en">@endif
     <label>{{ SectorPortal::text('search') }}<input type="search" name="q" value="{{ $filters['q'] ?? '' }}" maxlength="120" placeholder="Ara…"></label>
+    @if ($module === 'properties')
+        <label>Konum<input name="location" value="{{ $filters['location'] ?? '' }}" maxlength="120"></label>
+        <label>En yüksek fiyat (TL)<input name="max_price" type="number" min="0" value="{{ $filters['max_price'] ?? '' }}"></label>
+    @endif
     @foreach ($selectFilters as $field => $options)
         <label>{{ \App\Support\SectorCatalog::MODULES[$module]['fields'][$field][0] }}
             <select name="{{ $field }}">
@@ -36,7 +40,7 @@
 @endif
 @if ($module === 'dining')
     @vite('resources/js/sector-qr.js')
-    <details class="kit-menu-qr" data-menu-qr="{{ SectorPortal::url('index', ['menu']) }}">
+    <details class="kit-menu-qr" id="qr-menu" data-menu-qr="{{ SectorPortal::url('index', ['menu']) }}">
         <summary>Masa için QR menüyü aç</summary>
         <canvas width="184" height="184" role="img" aria-label="Menü bağlantısının QR kodu"></canvas>
         <a href="{{ SectorPortal::url('index', ['menu']) }}">Menüyü aç</a>

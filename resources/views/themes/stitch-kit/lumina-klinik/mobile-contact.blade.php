@@ -6,10 +6,16 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-gutter-sm" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary text-on-primary">
 <span aria-hidden="true" class="material-symbols-outlined text-title-md">dentistry</span>
 </span>
 <span class="font-headline text-headline-sm text-on-surface">{{ $siteName }}</span>
+
+@endif
 </a>
 @endif
 
@@ -20,7 +26,9 @@
 </header>
 <main class="flex-1 px-page-margin-mobile py-gutter-xl flex flex-col gap-gutter-lg">
 <div class="flex flex-col gap-gutter-xs">
-<h1 class="font-headline text-display-lg-mobile text-on-surface" >İletişim & Randevu</h1>
+<h1 class="font-headline text-display-lg-mobile text-on-surface" >{{ ($presentation['contact_heading'] ?? null) ?: 'İletişim & Randevu' }}</h1>
+@if ($intro = $presentation['contact_intro'] ?? null)<p class="mp-section-description">{{ $intro }}</p>@endif
+
 <p class="font-body text-body-md text-on-surface-variant">Formu doldurun, aynı gün içinde sizi arayalım.</p>
 </div>
 
@@ -73,5 +81,6 @@ Vali Konağı Cad. No: 42, Nişantaşı / İstanbul
 </span>
 </div>
 </div>
+@include('themes.site.blocks', ['placement' => 'contact'])
 </main>
 </div>

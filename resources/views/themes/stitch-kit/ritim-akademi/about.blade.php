@@ -4,14 +4,26 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-gutter-sm min-w-0" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <span class="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
 <span aria-hidden="true" class="material-symbols-outlined text-title-lg">music_note</span>
 </span>
 <span class="font-headline text-title-lg text-light-on-surface">{{ $siteName }}</span>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana gezinme" class="hidden lg:flex items-center gap-gutter-lg">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if ($navigation['courses']['url'] ?? null)
 <a class="font-label text-label-lg text-light-on-surface hover:text-light-primary" href="{{ $navigation['courses']['url'] ?? null }}">Programlar</a>
@@ -42,6 +54,8 @@
 <a class="font-label text-label-lg text-light-on-surface hover:text-light-primary" href="{{ $contactUrl }}">İletişim</a>
 @endif
 
+
+@endif
 </nav>
 
 @if ($contactUrl)
@@ -53,20 +67,26 @@
 </div>
 </header>
 <main class="max-w-7xl mx-auto px-page-margin py-section-sm flex flex-col gap-section" id="ust">
+@if (isset($customPage))
+    @include('themes.site.information')
+@else
+
 
 <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
 <div class="lg:col-span-6 flex flex-col gap-gutter-md">
 <span class="self-start px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">2016'dan Beri Sahnede</span>
-<h1 class="font-display text-display-md text-light-on-surface text-balance">{{ $page?->title ?: ($demo ? $kit['about_title'] : 'Hakkımızda') }}</h1>
-@if ($page?->content)<p class="kit-detail-copy">{{ trim(strip_tags($page->content)) }}</p>@endif
+<h1 class="font-display text-display-md text-light-on-surface text-balance">{{ ($presentation['about_heading'] ?? null) ?: $page?->title ?: ($demo ? $kit['about_title'] : 'Hakkımızda') }}</h1>
+@if ($page?->content)<div class="mp-site-prose mp-site-rich">{!! \Illuminate\Support\Str::sanitizeHtml($page->content) !!}</div>@endif
 
-<p class="font-body text-body-lg text-light-on-surface-variant text-pretty">{{ $page?->excerpt ?: 'Ritim Akademi, Kadıköy Moda\'da 1.200 m²\'lik akustik yalıtımlı dans ve müzik stüdyolarıyla kuruldu. Amacımız yalnızca teknik öğretmek değil, her öğrencinin kendi ifade alanını özgürce keşfedeceği sıcak bir sanat topluluğu yaratmak.' }}</p>
+<p class="font-body text-body-lg text-light-on-surface-variant text-pretty">{{ $page?->excerpt ?: ($demo ? 'Ritim Akademi, Kadıköy Moda\'da 1.200 m²\'lik akustik yalıtımlı dans ve müzik stüdyolarıyla kuruldu. Amacımız yalnızca teknik öğretmek değil, her öğrencinin kendi ifade alanını özgürce keşfedeceği sıcak bir sanat topluluğu yaratmak.' : $heroIntro) }}</p>
 </div>
 <div class="lg:col-span-6">
-<img alt="{{ $siteName }} stüdyo ve fuaye alanı" class="w-full h-80 object-cover rounded-card border border-light-outline-variant" decoding="async" loading="lazy" src="{{ asset('studio/sectors/kits/ritim-akademi/55b028d3cd8c65.webp') }}"/>
+<img alt="{{ $siteName }} stüdyo ve fuaye alanı" class="w-full h-80 object-cover rounded-card border border-light-outline-variant" decoding="async" loading="lazy" src="{{ ($page?->featured_image ? SectorPortal::image($page->featured_image, 960) : null) ?: asset('studio/sectors/kits/ritim-akademi/55b028d3cd8c65.webp') }}"/>
 </div>
 </section>
 
+
+@if ($demo)
 <section aria-label="Akademi istatistikleri" class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
 <div class="rounded-card bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
 <span class="font-display text-display-md text-light-primary tabular-nums">10+</span>
@@ -85,6 +105,10 @@
 <span class="font-label text-label-md text-light-on-surface">Öğrenci Memnuniyeti</span>
 </div>
 </section>
+@else
+@include('themes.site.metrics')
+@endif
+
 
 
 @if (isset($navigation['people']) && $people->isNotEmpty())
@@ -184,7 +208,8 @@
 </div>
 </section>
 @endif
-
+    @include('themes.site.blocks', ['placement' => 'about'])
+@endif
 </main>
 
 <footer class="border-t border-light-outline-variant bg-light-surface-container-low mt-section">

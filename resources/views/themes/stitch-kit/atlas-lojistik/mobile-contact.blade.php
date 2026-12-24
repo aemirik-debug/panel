@@ -23,7 +23,9 @@
 <main class="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
 <div class="flex flex-col gap-gutter-xs">
 <span class="font-label text-label-sm uppercase text-light-primary">30 Dakikada Dönüş</span>
-<h1 class="font-display text-display-md-mobile text-light-on-surface" >Hızlı Teklif Formu</h1>
+<h1 class="font-display text-display-md-mobile text-light-on-surface" >{{ ($presentation['contact_heading'] ?? null) ?: 'Hızlı Teklif Formu' }}</h1>
+@if ($intro = $presentation['contact_intro'] ?? null)<p class="mp-section-description">{{ $intro }}</p>@endif
+
 <p class="text-body-md text-light-on-surface-variant">Güzergâh ve filo talebinizi iletin, uzman ekibimiz hemen arasın.</p>
 </div>
 
@@ -83,5 +85,6 @@ GOSB İhsan Dede Cad. No:114 Gebze / Kocaeli
 @endif
 </span>
 </div>
+@include('themes.site.blocks', ['placement' => 'contact'])
 </main>
 </div>

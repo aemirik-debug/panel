@@ -36,6 +36,10 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-gutter-sm shrink-0" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-primary text-on-primary">
 <span aria-hidden="true" class="material-symbols-outlined text-title-lg">dentistry</span>
 </span>
@@ -43,10 +47,18 @@
 <span class="font-headline text-headline-sm text-on-surface leading-none">{{ $siteName }}</span>
 <span class="font-label text-label-sm text-on-surface-variant">Diş & Estetik Kliniği</span>
 </span>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana Menü" class="hidden md:flex items-center gap-gutter-lg">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if ($navigation['clinical_services']['url'] ?? null)
 <a class="font-label text-label-lg text-on-surface-variant hover:text-primary" href="{{ $navigation['clinical_services']['url'] ?? null }}">Tedaviler</a>
@@ -72,6 +84,8 @@
 <a class="font-label text-label-lg text-on-surface-variant hover:text-primary" href="{{ $contactUrl }}">İletişim</a>
 @endif
 
+
+@endif
 </nav>
 
 @if ($contactUrl)

@@ -34,6 +34,10 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-gutter-sm shrink-0" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <div class="w-10 h-10 rounded bg-graphite flex items-center justify-center">
 <svg aria-hidden="true" class="w-6 h-6 text-safety-orange" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
 <path d="M3 17h13V6H3v11z"></path>
@@ -46,10 +50,18 @@
 <span class="font-headline text-headline-sm text-light-on-surface leading-none tracking-tight">{{ $siteName }}</span>
 <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Lojistik & Filo</span>
 </div>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana Navigasyon" class="hidden lg:flex items-center gap-gutter-xl">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if ($navigation['rates']['url'] ?? null)
 <a class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change" href="{{ $navigation['rates']['url'] ?? null }}">Hizmetler</a>
@@ -75,6 +87,8 @@
 <a class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change" href="{{ $contactUrl }}">İletişim</a>
 @endif
 
+
+@endif
 </nav>
 <div class="flex items-center gap-gutter-md">
 
@@ -335,7 +349,11 @@
 <span class="text-body-sm text-on-graphite-muted">
 @if ($settings?->email){{ $settings->email }}@endif
 </span>
-<span class="text-body-sm text-on-graphite-muted">GOSB İhsan Dede Cad. No:114 Gebze / Kocaeli</span>
+<span class="text-body-sm text-on-graphite-muted">
+@if ($settings?->address){{ $settings->address }}@elseif ($demo)
+GOSB İhsan Dede Cad. No:114 Gebze / Kocaeli
+@endif
+</span>
 </div>
 </div>
 <div class="border-t border-graphite-elevated">

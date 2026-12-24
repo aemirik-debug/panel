@@ -82,7 +82,7 @@
 
 
 @if ($contactUrl)
-<a class="flex-1 h-11 rounded bg-primary text-on-primary flex items-center justify-center font-label text-label-lg" href="{{ $contactUrl }}">
+<a class="flex-1 h-11 rounded bg-primary text-on-primary flex items-center justify-center font-label text-label-lg" href="{{ (($requestLabel ?? null) && !$demo) ? '#mobil-kayit-talebi' : $contactUrl }}">
         Hızlı Teklif Al
       </a>
 @endif

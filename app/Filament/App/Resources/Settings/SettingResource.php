@@ -108,6 +108,7 @@ class SettingResource extends Resource
                                                 ->disk('public')
                                                 ->directory('settings')
                                                 ->visibility('public')
+                                                ->preventFilePathTampering()
                                                 ->fetchFileInformation(false)
                                                 ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp']),
 
@@ -122,12 +123,13 @@ class SettingResource extends Resource
                                                 ->disk('public')
                                                 ->directory('settings')
                                                 ->visibility('public')
+                                                ->preventFilePathTampering()
                                                 ->fetchFileInformation(false)
                                                 ->acceptedFileTypes(['image/png', 'image/x-icon', 'image/vnd.microsoft.icon']),
                                         ]),
                                     ]),
 
-                                Section::make('İletişim formu bildirimleri')
+                                Section::make('Genel iletişim formu bildirimleri')
                                     ->schema([
                                         Toggle::make('send_contact_notifications')
                                             ->label('Yeni mesajları e-posta ile bildir')
@@ -148,17 +150,19 @@ class SettingResource extends Resource
 
                         Tab::make('Ana Sayfa')->key('anasayfa')->icon('heroicon-o-home')
                             ->schema([
-                                Section::make('Açılış Alanı (Hero)')
-                                    ->description($studio ? 'MoonPik açılışını buradan düzenleyin. Kapak yüklemezseniz ay manzarası kullanılır.' : 'Modern Kurumsal temanın başlığını, görselini ve ana bağlantısını düzenleyin.')
+                                Section::make('İlk görünen alan')
+                                    ->description($studio ? 'MoonPik açılışını buradan düzenleyin. Kapak yüklemezseniz ay manzarası kullanılır.' : 'Açılış başlığını, kapak görselini ve ana düğmeyi düzenleyin.')
                                     ->collapsible()
                                     ->schema([
+                                        TextInput::make('presentation.hero_kicker')->label('Başlığın üstündeki kısa satır')->maxLength(120)
+                                            ->visible($preset !== null)->columnSpanFull(),
                                         TextInput::make('hero_title')->default($studio ? MoonPikStudio::COPY['hero_title'] : null)->placeholder($preset['title'] ?? null)->label('Ana başlık')->maxLength(255)->columnSpanFull(),
                                         Textarea::make('hero_subtitle')->default($studio ? MoonPikStudio::COPY['hero_subtitle'] : null)->placeholder($preset['intro'] ?? null)->label('Kısa tanıtım')->rows(3)->columnSpanFull(),
                                         TextInput::make('hero_button_text')->default($studio ? MoonPikStudio::COPY['hero_button_text'] : null)->label('Düğme metni')->maxLength(255),
                                         TextInput::make('hero_button_link')->default($studio ? MoonPikStudio::COPY['hero_button_link'] : null)->label('Düğme bağlantısı')->maxLength(255)
                                             ->helperText('Örnek: /iletisim veya https://ornek.com'),
                                         FileUpload::make('hero_background')->label('Kapak görseli')
-                                            ->image()->disk('public')->directory('site-hero')->maxSize(8192)
+                                            ->image()->disk('public')->directory('site-hero')->visibility('public')->preventFilePathTampering()->maxSize(8192)
                                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                                             ->columnSpanFull(),
                                     ])->columns(['md' => 2]),
@@ -189,6 +193,14 @@ class SettingResource extends Resource
                                                     ->label('Sitede göster')
                                                     ->default(true)
                                                     ->inline(false),
+                                                TextInput::make('heading')->label('Bölüm başlığı')->maxLength(120)
+                                                    ->placeholder('Tema başlığını kullan')->visible($preset !== null),
+                                                TextInput::make('description')->label('Bölüm açıklaması')->maxLength(450)
+                                                    ->placeholder('Tema açıklamasını kullan')->visible($preset !== null),
+                                                Select::make('layout')->label('Kart düzeni')->options(['list' => 'Tek sütun liste', 'columns' => 'İki sütun'])
+                                                    ->placeholder('Tema düzeni')->visible($preset !== null),
+                                                Select::make('limit')->label('En çok gösterilecek kayıt')->options([3 => '3 kayıt', 6 => '6 kayıt', 12 => '12 kayıt'])
+                                                    ->placeholder('Varsayılan')->visible($preset !== null),
                                             ]),
 
                                         Placeholder::make('section_preview')
@@ -202,6 +214,18 @@ class SettingResource extends Resource
                                             ]))
                                             ->columnSpanFull(),
                                     ]),
+
+                                Section::make('Kurumsal sayfa, iletişim ve menü')->visible($preset !== null)->collapsible()->collapsed()
+                                    ->schema([
+                                        TextInput::make('presentation.about_heading')->label('Kurumsal sayfa başlığı')->maxLength(120),
+                                        TextInput::make('presentation.contact_heading')->label('İletişim sayfası başlığı')->maxLength(120),
+                                        Textarea::make('presentation.contact_intro')->label('İletişim sayfası açıklaması')->maxLength(450)->rows(3),
+                                        TextInput::make('presentation.hours')->label('Çalışma saatleri')->maxLength(160),
+                                        Toggle::make('presentation.custom_menu')->label('Menüler bölümünde hazırladığım bağlantıları kullan')
+                                            ->helperText('Yayımlanmış özel menü bağlantıları varsa, otomatik sektör menüsünün yerini alır.'),
+                                        Toggle::make('presentation.show_module_index')->label('Ana sayfada diğer bölümlere bağlantı göster')
+                                            ->default(true),
+                                    ])->columns(['md' => 2]),
 
                                 Section::make('Bölüm metinleri')->collapsed()
                                     ->schema([

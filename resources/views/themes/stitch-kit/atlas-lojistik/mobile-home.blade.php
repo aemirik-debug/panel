@@ -13,6 +13,10 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-gutter-sm" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <div class="w-9 h-9 rounded bg-graphite flex items-center justify-center">
 <svg aria-hidden="true" class="w-5 h-5 text-safety-orange" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
 <path d="M3 17h13V6H3v11z"></path>
@@ -25,6 +29,8 @@
 <span class="font-headline text-title-lg text-light-on-surface leading-none">{{ $siteName }}</span>
 <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Lojistik & Filo</span>
 </div>
+
+@endif
 </a>
 @endif
 
@@ -40,13 +46,14 @@
 <span class="inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-sm bg-graphite-elevated border border-dark-outline-variant font-label text-label-sm uppercase text-dark-primary">
           81 İle Operasyon
         </span>
+@if ($presentation['hero_kicker'] ?? null)<p class="mp-site-kicker">{{ $presentation['hero_kicker'] }}</p>@endif
 <h1 class="font-display text-display-lg-mobile text-on-graphite text-balance">{{ $heroTitle }}</h1>
 <p class="text-body-md text-on-graphite-muted">{{ $heroIntro }}</p>
 <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
 
-@if ($contactUrl)
-<a class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg" href="{{ $contactUrl }}">
-<span>Teklif İsteyin</span>
+@if ($heroButtonUrl || ($contactUrl))
+<a class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg" href="{{ $heroButtonUrl ?: ($contactUrl) }}">
+<span>{{ $heroButtonLabel ?: "Teklif İsteyin" }}</span>
 <span aria-hidden="true" class="material-symbols-outlined text-title-md">request_quote</span>
 </a>
 @endif
@@ -62,62 +69,14 @@
 </div>
 <img alt="{{ $siteName }} Filo" class="w-full h-48 object-cover rounded border border-dark-outline-variant mt-gutter-xs" decoding="async" fetchpriority="high" loading="eager" src="{{ $heroImage ?: asset('studio/sectors/kits/atlas-lojistik/116481768d60c0.webp') }}"/>
 </section>
+@include('themes.site.blocks', ['placement' => 'home_top'])
 
 
-@if (isset($navigation['rates']) && $sectionRows('rates')->isNotEmpty())
-<section class="px-gutter-md py-gutter-xl flex flex-col gap-gutter-md">
-<div class="flex flex-col gap-1">
-<span class="font-label text-label-sm uppercase text-light-primary">Hizmetlerimiz</span>
-<h2 class="font-headline text-headline-md text-light-on-surface">Operasyonel Çözümler</h2>
-</div>
-<div class="flex flex-col gap-gutter-sm">
 
-@php($rows0 = $sectionRows('rates'))
+@php($kitNativeSlots = ['rates'])
+@php($kitOrderedSlots = $orderedSlots($kitNativeSlots))
+@include('themes.stitch-kit.'.$theme.'.sections.mobile-'.$kitOrderedSlots[0])
 
-@if ($item = $rows0->values()->get(0))
-<a class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-md flex items-center gap-gutter-md" data-kit-record="" href="{{ $detailUrl($item) }}">
-<div class="w-11 h-11 rounded bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
-<span aria-hidden="true" class="material-symbols-outlined text-headline-sm">local_shipping</span>
-</div>
-<div class="flex-1">
-<h3 class="font-title text-title-md text-light-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="text-body-sm text-light-on-surface-variant">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-<span aria-hidden="true" class="material-symbols-outlined text-light-on-surface-variant">chevron_right</span>
-</a>
-@endif
-
-
-@if ($item = $rows0->values()->get(1))
-<a class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-md flex items-center gap-gutter-md" data-kit-record="" href="{{ $detailUrl($item) }}">
-<div class="w-11 h-11 rounded bg-light-tertiary-container text-light-on-tertiary-container flex items-center justify-center shrink-0">
-<span aria-hidden="true" class="material-symbols-outlined text-headline-sm">directions_car</span>
-</div>
-<div class="flex-1">
-<h3 class="font-title text-title-md text-light-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="text-body-sm text-light-on-surface-variant">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-<span aria-hidden="true" class="material-symbols-outlined text-light-on-surface-variant">chevron_right</span>
-</a>
-@endif
-
-
-@if ($item = $rows0->values()->get(2))
-<a class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-md flex items-center gap-gutter-md" data-kit-record="" href="{{ $detailUrl($item) }}">
-<div class="w-11 h-11 rounded bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
-<span aria-hidden="true" class="material-symbols-outlined text-headline-sm">warehouse</span>
-</div>
-<div class="flex-1">
-<h3 class="font-title text-title-md text-light-on-surface">{{ SectorPortal::copy($item, 'title') }}</h3>
-<p class="text-body-sm text-light-on-surface-variant">{{ SectorPortal::copy($item, 'summary') }}</p>
-</div>
-<span aria-hidden="true" class="material-symbols-outlined text-light-on-surface-variant">chevron_right</span>
-</a>
-@endif
-
-</div>
-</section>
-@endif
 
 
 <section class="px-gutter-md py-gutter-lg bg-light-surface-container-low border-t border-light-outline-variant flex flex-col gap-gutter-sm">
@@ -159,7 +118,11 @@
 </div>
 </section>
 
-@include('themes.stitch-kit.more-modules')
+@include('themes.site.extra-modules', ['nativeModules' => $kitNativeSlots ?? []])
+@include('themes.site.blocks', ['placement' => 'home_bottom'])
+@if ($presentation['show_module_index'] ?? true)
+    @include('themes.stitch-kit.more-modules')
+@endif
 </main>
 
 <div class="fixed bottom-0 inset-x-0 z-40 bg-graphite border-t border-dark-outline-variant px-gutter-sm py-2 grid grid-cols-3 gap-gutter-xs">

@@ -4,12 +4,24 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex flex-col leading-tight min-w-0" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <span class="font-headline text-headline-sm tracking-tight">{{ $siteName }}</span>
 <span class="font-body text-label-sm text-light-on-surface-variant truncate">Butik Otel & Restoran</span>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana Menü" class="hidden lg:flex items-center gap-7">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if ($navigation['rooms']['url'] ?? null)
 <a class="font-body text-label-lg hover:text-light-primary transition-colors duration-state-change" href="{{ $navigation['rooms']['url'] ?? null }}">Odalar</a>
@@ -35,6 +47,8 @@
 <a class="font-body text-label-lg hover:text-light-primary transition-colors duration-state-change" href="{{ $contactUrl }}">Konum & İletişim</a>
 @endif
 
+
+@endif
 </nav>
 <div class="flex items-center gap-2 sm:gap-4 shrink-0">
 <div aria-label="Dil Seçimi" class="hidden sm:inline-flex items-center rounded border border-light-outline-variant p-0.5 text-label-sm" role="group">
@@ -60,23 +74,29 @@
 </div>
 </header>
 <main>
+@if (isset($customPage))
+    @include('themes.site.information')
+@else
+
 
 <section class="max-w-7xl mx-auto px-6 py-16 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
 <div class="lg:col-span-6 flex flex-col gap-6">
 <span class="font-body text-label-sm uppercase tracking-wider text-light-secondary">Hikayemiz & Mimari Miras</span>
-<h1 class="font-headline text-headline-lg text-light-on-surface text-balance">{{ $page?->title ?: ($demo ? $kit['about_title'] : 'Hakkımızda') }}</h1>
-@if ($page?->content)<p class="kit-detail-copy">{{ trim(strip_tags($page->content)) }}</p>@endif
+<h1 class="font-headline text-headline-lg text-light-on-surface text-balance">{{ ($presentation['about_heading'] ?? null) ?: $page?->title ?: ($demo ? $kit['about_title'] : 'Hakkımızda') }}</h1>
+@if ($page?->content)<div class="mp-site-prose mp-site-rich">{!! \Illuminate\Support\Str::sanitizeHtml($page->content) !!}</div>@endif
 
-<p class="font-body text-body-lg text-light-on-surface-variant text-pretty">{{ $page?->excerpt ?: '2014 yılında aslına sadık kalınarak restore edilen 120 yıllık mavi taş konağımız, Alaçatı\'nın rüzgârını ve zeytinliklerin sessizliğini koruyarak misafirlerine ev sıcaklığında bir sığınak sunar.' }}</p>
+<p class="font-body text-body-lg text-light-on-surface-variant text-pretty">{{ $page?->excerpt ?: ($demo ? '2014 yılında aslına sadık kalınarak restore edilen 120 yıllık mavi taş konağımız, Alaçatı\'nın rüzgârını ve zeytinliklerin sessizliğini koruyarak misafirlerine ev sıcaklığında bir sığınak sunar.' : $heroIntro) }}</p>
 <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
           Sürdürülebilir yerel tarımı destekleyen mutfağımız ve yalnızca 18 odadan oluşan ölçeğimizle kalabalıktan uzak, nitelikli bir konaklama kültürü inşa ediyoruz.
         </p>
 </div>
 <div class="lg:col-span-6 overflow-hidden rounded border border-light-outline-variant">
-<img alt="Butik otelin taş mimarisi" class="w-full aspect-[16/10] object-cover" decoding="async" loading="lazy" src="{{ asset('studio/sectors/kits/mavi-tas-otel/40cf4355367da6.webp') }}"/>
+<img alt="Butik otelin taş mimarisi" class="w-full aspect-[16/10] object-cover" decoding="async" loading="lazy" src="{{ ($page?->featured_image ? SectorPortal::image($page->featured_image, 960) : null) ?: asset('studio/sectors/kits/mavi-tas-otel/40cf4355367da6.webp') }}"/>
 </div>
 </section>
 
+
+@if ($demo)
 <section class="bg-light-surface-container-low border-y border-light-outline-variant py-12">
 <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 lg:grid-cols-4 gap-8">
 <div class="flex flex-col gap-1">
@@ -101,6 +121,10 @@
 </div>
 </div>
 </section>
+@else
+@include('themes.site.metrics')
+@endif
+
 
 
 @if (isset($navigation['people']) && $people->isNotEmpty())
@@ -192,7 +216,8 @@
 </div>
 </section>
 @endif
-
+    @include('themes.site.blocks', ['placement' => 'about'])
+@endif
 </main>
 
 <footer class="bg-light-inverse-surface text-light-inverse-on-surface py-16 border-t border-light-outline-variant mt-12">

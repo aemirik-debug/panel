@@ -15,7 +15,9 @@
 <main class="px-4 py-8 flex flex-col gap-8">
 <header class="flex flex-col gap-2">
 <span class="font-body text-label-sm uppercase tracking-wider text-light-secondary">Bize Ulaşın</span>
-<h1 class="font-headline text-headline-lg-mobile text-light-on-surface" >İletişim & Teklif Formu</h1>
+<h1 class="font-headline text-headline-lg-mobile text-light-on-surface" >{{ ($presentation['contact_heading'] ?? null) ?: 'İletişim & Teklif Formu' }}</h1>
+@if ($intro = $presentation['contact_intro'] ?? null)<p class="mp-section-description">{{ $intro }}</p>@endif
+
 <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
         Talebinizi iletin, 2 saat içinde size özel müsaitlik ve teklif ile dönüş yapalım.
       </p>
@@ -76,4 +78,5 @@ Hacımemiş Mah. Taş Evler Sok. No: 24, Alaçatı / İzmir
 @endif
 </span>
 </section>
+@include('themes.site.blocks', ['placement' => 'contact'])
 </main>

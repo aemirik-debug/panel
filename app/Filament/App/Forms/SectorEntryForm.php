@@ -11,7 +11,9 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
@@ -19,7 +21,10 @@ use Illuminate\Validation\Rule;
 
 class SectorEntryForm
 {
-    private const RELATION_FIELDS = ['topics' => 'topic_id', 'people' => 'person_id', 'treatments' => 'service_id'];
+    private const RELATION_FIELDS = [
+        'topics' => 'topic_id', 'people' => 'person_id',
+        'treatments' => 'service_id', 'developments' => 'service_id', 'courses' => 'service_id',
+    ];
 
     public static function schema(string $module): array
     {
@@ -30,10 +35,20 @@ class SectorEntryForm
             $name = in_array($key, ['starts_at', 'capacity'], true) ? $key : "details.{$key}";
             $field = match (true) {
                 is_array($type) => Select::make($name)->options($type)->native(false),
-                $type === 'date' => DateTimePicker::make($name)->seconds(false)->timezone('Europe/Istanbul'),
+                in_array($type, ['date', 'datetime'], true) => DateTimePicker::make($name)->seconds(false)->timezone('Europe/Istanbul'),
                 $type === 'integer' => TextInput::make($name)->integer()->minValue($key === 'stock' ? 0 : 1)->maxValue(1_000_000),
+                $type === 'percent' => TextInput::make($name)->integer()->minValue(0)->maxValue(100),
+                $type === 'position' => TextInput::make($name)->integer()->minValue(0)->maxValue(999),
                 $type === 'money' => TextInput::make($name)->numeric()->minValue(0)->maxValue(10_000_000_000),
                 $type === 'url' => TextInput::make($name)->url()->rule('url:http,https')->maxLength(1000),
+                $type === 'link' => TextInput::make($name)->maxLength(1000)->rule(
+                    fn () => function (string $attribute, mixed $value, \Closure $fail): void {
+                        if (! is_string($value) || ! \App\Support\SiteTheme::safeLink($value)) {
+                            $fail('Geçerli bir site içi yol veya http/https adresi girin.');
+                        }
+                    }
+                ),
+                $type === 'slug' => TextInput::make($name)->maxLength(160)->regex('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/'),
                 $type === 'textarea' => Textarea::make($name)->rows(3)->maxLength(1000),
                 $type === 'pdf' => self::privateUpload($name, ['application/pdf'], 'pdf'),
                 $type === 'image' => self::privateUpload($name, ['image/jpeg', 'image/png', 'image/webp'], 'images'),
@@ -42,7 +57,15 @@ class SectorEntryForm
             if ($key === 'capacity') {
                 $field->minValue(fn (?SectorEntry $record) => max(1, $record?->confirmed_count ?? 0));
             }
-            $fields[] = $field->label($label)->required($required);
+            $field->label($label)->required($required);
+            if ($module === 'site_blocks' && $key === 'placement') {
+                $field->live();
+            }
+            if ($module === 'site_blocks' && $key === 'page_slug') {
+                $field->visible(fn (Get $get) => $get('details.placement') === 'page')
+                    ->required(fn (Get $get) => $get('details.placement') === 'page');
+            }
+            $fields[] = $field;
         }
 
         foreach ($definition['relations'] ?? [] as $related => $label) {
@@ -68,8 +91,8 @@ class SectorEntryForm
 
         $canTranslate = $module !== 'locales' && tenant()->hasModule('locales');
 
-        return array_values(array_filter([
-            Section::make('İçerik')->schema([
+        return [Tabs::make('İçerik kaydı')->columnSpanFull()->tabs(array_values(array_filter([
+            Tab::make('İçerik')->icon('heroicon-o-pencil-square')->schema([
                 TextInput::make('title')->label('Başlık')->required()->maxLength(160)
                     ->live(onBlur: true)
                     ->afterStateUpdated(fn (Set $set, ?SectorEntry $record, ?string $state) => $record ? null : $set('slug', Str::limit(Str::slug($state ?? ''), 160, ''))),
@@ -79,21 +102,24 @@ class SectorEntryForm
                 Textarea::make('summary')->label('Kısa özet')->maxLength(600)->rows(2),
                 Textarea::make('body')->label('Ayrıntılar')->maxLength(30_000)->rows(9),
             ]),
-            $fields ? Section::make('Sektöre özel bilgiler')->schema($fields)->columns(['md' => 2]) : null,
-            $canTranslate ? Section::make('İngilizce içerik')->collapsed()->schema([
+            $fields ? Tab::make('Ayrıntılar ve dosyalar')->icon('heroicon-o-adjustments-horizontal')->schema($fields)->columns(['md' => 2]) : null,
+            $canTranslate ? Tab::make('İngilizce')->icon('heroicon-o-language')->schema([
                 TextInput::make('details.en.title')->label('İngilizce başlık')->maxLength(160),
                 Textarea::make('details.en.summary')->label('İngilizce özet')->maxLength(600)->rows(2),
                 Textarea::make('details.en.body')->label('İngilizce ayrıntılar')->maxLength(30_000)->rows(6),
             ]) : null,
-            Section::make('Görsel ve yayın')->schema([
+            Tab::make('Görsel ve yayın')->icon('heroicon-o-eye')->schema([
                 FileUpload::make('image')->label('Kapak fotoğrafı')->image()->disk('public')->directory('sector-media')
                     ->visibility('public')->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(8192)
                     ->preventFilePathTampering()->visible(! ($definition['publicationConsent'] ?? false)),
+                TextInput::make('details.sort_order')->label('Listedeki sıra')->integer()->minValue(1)->maxValue(9999)
+                    ->helperText('Küçük sayı öne gelir. Tarihli haberler ve takvim kayıtları kendi tarihine göre sıralanır.')
+                    ->visible(! isset($definition['fields']['starts_at']) && filled($definition['path']) && $module !== 'news'),
                 DateTimePicker::make('published_at')->label('Yayın zamanı (Türkiye)')
                     ->seconds(false)->timezone('Europe/Istanbul')
                     ->helperText('Boş bırakırsanız taslak kalır. Gelecek bir tarih seçerseniz saat geldiğinde yayımlanır.'),
             ]),
-        ]));
+        ])))];
     }
 
     private static function privateUpload(string $name, array $types, string $directory): FileUpload

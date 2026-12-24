@@ -3,10 +3,16 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-gutter-xs" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <span class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center">
 <span aria-hidden="true" class="material-symbols-outlined text-title-md">music_note</span>
 </span>
 <span class="font-headline text-title-lg text-light-on-surface">{{ $siteName }}</span>
+
+@endif
 </a>
 @endif
 
@@ -20,7 +26,9 @@
 <main class="px-mobile-margin py-gutter-lg flex flex-col gap-gutter-lg" id="mobile-ust">
 <section class="flex flex-col gap-gutter-xs">
 <span class="self-start px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Hızlı İletişim</span>
-<h1 class="font-display text-display-md-mobile text-light-on-surface" >Ön Kayıt & Bilgi Formu</h1>
+<h1 class="font-display text-display-md-mobile text-light-on-surface" >{{ ($presentation['contact_heading'] ?? null) ?: 'Ön Kayıt & Bilgi Formu' }}</h1>
+@if ($intro = $presentation['contact_intro'] ?? null)<p class="mp-section-description">{{ $intro }}</p>@endif
+
 <p class="font-body text-body-md text-light-on-surface-variant">Bilgilerinizi bırakın, aynı gün içinde sizi arayalım.</p>
 </section>
 
@@ -78,4 +86,5 @@ Caferağa Mah. Sanat Sok. No: 24, Kadıköy
 </p>
 </div>
 </article>
+@include('themes.site.blocks', ['placement' => 'contact'])
 </main>

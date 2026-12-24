@@ -34,6 +34,10 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-gutter-sm shrink-0" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <div class="w-10 h-10 rounded bg-graphite flex items-center justify-center">
 <svg aria-hidden="true" class="w-6 h-6 text-safety-orange" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
 <path d="M3 17h13V6H3v11z"></path>
@@ -46,10 +50,18 @@
 <span class="font-headline text-headline-sm text-light-on-surface leading-none tracking-tight">{{ $siteName }}</span>
 <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Lojistik & Filo</span>
 </div>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana Navigasyon" class="hidden lg:flex items-center gap-gutter-xl">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if ($navigation['rates']['url'] ?? null)
 <a class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change" href="{{ $navigation['rates']['url'] ?? null }}">Hizmetler</a>
@@ -75,6 +87,8 @@
 <a class="font-label text-label-lg text-light-primary" href="{{ $contactUrl }}">İletişim</a>
 @endif
 
+
+@endif
 </nav>
 <div class="flex items-center gap-gutter-md">
 
@@ -93,7 +107,9 @@
 <section class="bg-graphite text-on-graphite py-gutter-xl">
 <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-sm">
 <span class="font-label text-label-sm uppercase text-safety-orange">7/24 Operasyon & Teklif Merkezi</span>
-<h1 class="font-display text-display-md text-on-graphite" >İletişim ve Teklif Sayfası</h1>
+<h1 class="font-display text-display-md text-on-graphite" >{{ ($presentation['contact_heading'] ?? null) ?: 'İletişim ve Teklif Sayfası' }}</h1>
+@if ($intro = $presentation['contact_intro'] ?? null)<p class="mp-section-description">{{ $intro }}</p>@endif
+
 <p class="text-body-lg text-on-graphite-muted max-w-prose">
             Filo kiralama, şehirler arası yük taşımacılığı ve depo entegrasyonu talepleriniz için doğrudan bölge müdürlüklerimize ulaşın.
           </p>
@@ -136,7 +152,11 @@ Gebze Organize Sanayi Bölgesi (GOSB), İhsan Dede Cad. No:114, 41400 Gebze / Ko
 </div>
 <div class="flex flex-col gap-1 min-w-0">
 <h2 class="font-title text-title-md text-light-on-surface">Çalışma Saatleri & Sosyal Medya</h2>
-<p class="text-body-sm text-light-on-surface-variant">Ofis: Pazartesi–Cumartesi 08:30 – 18:30 • Saha & Yol Yardım: 7/24</p>
+<p class="text-body-sm text-light-on-surface-variant">
+@if ($hours = $presentation['hours'] ?? null){{ $hours }}@elseif ($demo)
+Ofis: Pazartesi–Cumartesi 08:30 – 18:30 • Saha & Yol Yardım: 7/24
+@endif
+</p>
 <div class="flex items-center gap-gutter-md pt-1 font-label text-label-sm uppercase text-light-primary">
 
 
@@ -233,6 +253,7 @@ GOSB Gebze Merkez Lojistik Üssü
 </div>
 </div>
 </section>
+@include('themes.site.blocks', ['placement' => 'contact'])
 </main>
 
 <footer class="bg-graphite text-on-graphite border-t border-graphite-elevated">

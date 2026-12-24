@@ -5,12 +5,18 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-2.5" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <svg aria-hidden="true" class="shrink-0" fill="none" height="30" viewbox="0 0 36 36" width="30">
 <rect fill="#111D2E" height="36" rx="4" width="36"></rect>
 <path d="M11 10V26M11 18L19 10M14.5 14.5L20.5 26" stroke="#FDFDFB" stroke-linecap="square" stroke-width="1.75"></path>
 <path d="M25 10V26" stroke="#8B6B3D" stroke-linecap="square" stroke-width="1.75"></path>
 </svg>
 <span class="font-headline text-title-sm text-on-surface">{{ $siteName }}</span>
+
+@endif
 </a>
 @endif
 
@@ -21,9 +27,9 @@
 <main class="flex-1 px-gutter-md py-8 flex flex-col gap-gutter-lg">
 <div class="flex flex-col gap-1.5">
 <span class="font-label text-label-md text-secondary uppercase tracking-wider">İletişim & Teklif</span>
-<h1 class="font-headline text-display-lg-mobile text-on-surface text-balance" >
-          Danışmanlık Talebi Oluşturun
-        </h1>
+<h1 class="font-headline text-display-lg-mobile text-on-surface text-balance" >{{ ($presentation['contact_heading'] ?? null) ?: 'Danışmanlık Talebi Oluşturun' }}</h1>
+@if ($intro = $presentation['contact_intro'] ?? null)<p class="mp-section-description">{{ $intro }}</p>@endif
+
 <p class="font-body text-body-md text-on-surface-variant text-pretty">
           Talebiniz 1 iş günü içinde ilgili ortağımız tarafından yanıtlanır.
         </p>
@@ -93,5 +99,6 @@ Büyükdere Cad. No: 185, Kat: 14, Beşiktaş / İstanbul
 @if ($settings?->email){{ $settings->email }}@endif
 </p>
 </div>
+@include('themes.site.blocks', ['placement' => 'contact'])
 </main>
 </div>

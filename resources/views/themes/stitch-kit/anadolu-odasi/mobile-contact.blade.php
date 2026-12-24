@@ -14,7 +14,9 @@
 </header>
 <main class="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
 <div class="flex flex-col gap-gutter-xs">
-<h1 class="font-display text-display-lg-mobile text-primary" >Bize Ulaşın</h1>
+<h1 class="font-display text-display-lg-mobile text-primary" >{{ ($presentation['contact_heading'] ?? null) ?: 'Bize Ulaşın' }}</h1>
+@if ($intro = $presentation['contact_intro'] ?? null)<p class="mp-section-description">{{ $intro }}</p>@endif
+
 <p class="font-body text-body-md text-on-surface-variant">
         Üyelik ve belge talepleriniz için formu doldurun, aynı gün dönüş yapalım.
       </p>
@@ -81,5 +83,5 @@ Atatürk Bulvarı No: 142, Kızılay / Ankara
 </button>
 </form>
 @endif
-
+@include('themes.site.blocks', ['placement' => 'contact'])
 </main>

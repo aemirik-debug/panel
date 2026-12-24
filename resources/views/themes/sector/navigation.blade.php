@@ -1,14 +1,14 @@
 @use('App\Support\SectorPortal')
 <nav class="{{ $navClass }}" aria-label="{{ SectorPortal::text('menu') }}">
-    @foreach ($navigation as $link)
+    @foreach (($presentation['custom_menu'] ?? false) && $links->isNotEmpty() ? [] : $navigation as $link)
         @php($path = strtok($link['url'], '?'))
         <a href="{{ $link['url'] }}" @if (request()->url() === $path || str_starts_with(request()->url(), $path.'/')) aria-current="page" @endif>{{ $link['label'] }}</a>
     @endforeach
     @foreach ($links as $link)
-        @continue(collect($navigation)->contains(fn ($item) => $item['url'] === url($link['url'])))
+        @continue(!($presentation['custom_menu'] ?? false) && collect($navigation)->contains(fn ($item) => $item['url'] === url($link['url'])))
         <a href="{{ $link['url'] }}">{{ $link['label'] }}</a>
     @endforeach
-    @if ($stitch)
+    @if ($stitch || (($profile ?? null) && (($demo ?? false) || tenant()?->hasModule('pages'))))
         <a href="{{ SectorPortal::url('about') }}" @if (request()->routeIs('sector.about', 'filament.admin.*sector-preview.about')) aria-current="page" @endif>{{ SectorPortal::text('about') }}</a>
         @if ($mobile ?? false)
             @if ($requestsEnabled)

@@ -76,7 +76,7 @@
 <div class="fixed bottom-0 inset-x-0 z-40 bg-surface-container-lowest border-t border-outline-variant px-page-margin-mobile py-3">
 
 @if ($contactUrl)
-<a class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary py-3 rounded" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ $contactUrl }}">
+<a class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary py-3 rounded" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="{{ (($requestLabel ?? null) && !$demo) ? '#mobil-kayit-talebi' : $contactUrl }}">
 <span aria-hidden="true" class="material-symbols-outlined text-title-md">calendar_month</span>
 <span class="font-label text-label-lg">Randevu / Bilgi İste</span>
 </a>

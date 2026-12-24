@@ -14,7 +14,11 @@
 
 <span class="inline-flex items-center gap-gutter-xs">
 <span aria-hidden="true" class="material-symbols-outlined text-body-md text-primary">schedule</span>
-<span class="font-label text-label-sm tabular-nums">Pzt – Cmt: 09:00 – 19:00</span>
+<span class="font-label text-label-sm tabular-nums">
+@if ($hours = $presentation['hours'] ?? null){{ $hours }}@elseif ($demo)
+Pzt – Cmt: 09:00 – 19:00
+@endif
+</span>
 </span>
 </div>
 <div aria-label="Dil Seçimi" class="inline-flex items-center rounded border border-outline-variant bg-surface-container-lowest p-0.5" role="group">
@@ -36,6 +40,10 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-gutter-sm shrink-0" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-primary text-on-primary">
 <span aria-hidden="true" class="material-symbols-outlined text-title-lg">dentistry</span>
 </span>
@@ -43,10 +51,18 @@
 <span class="font-headline text-headline-sm text-on-surface leading-none">{{ $siteName }}</span>
 <span class="font-label text-label-sm text-on-surface-variant">Diş & Estetik Kliniği</span>
 </span>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana Menü" class="hidden md:flex items-center gap-gutter-lg">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if ($navigation['clinical_services']['url'] ?? null)
 <a class="font-label text-label-lg text-on-surface-variant hover:text-primary" href="{{ $navigation['clinical_services']['url'] ?? null }}">Tedaviler</a>
@@ -72,6 +88,8 @@
 <a class="font-label text-label-lg text-primary border-b-2 border-primary py-1" href="{{ $contactUrl }}">İletişim</a>
 @endif
 
+
+@endif
 </nav>
 
 @if ($contactUrl)
@@ -86,7 +104,9 @@
 
 <section class="py-section-sm bg-surface-container-low border-b border-outline-variant">
 <div class="max-w-[1200px] mx-auto px-page-margin-mobile md:px-page-margin flex flex-col gap-gutter-sm">
-<h1 class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface" >İletişim & Randevu Talebi</h1>
+<h1 class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface" >{{ ($presentation['contact_heading'] ?? null) ?: 'İletişim & Randevu Talebi' }}</h1>
+@if ($intro = $presentation['contact_intro'] ?? null)<p class="mp-section-description">{{ $intro }}</p>@endif
+
 <p class="font-body text-body-lg text-on-surface-variant max-w-2xl text-pretty">
             Sorularınız, ön muayene randevunuz veya tedavi teklifi talepleriniz için bizimle doğrudan iletişime geçebilirsiniz.
           </p>
@@ -131,7 +151,11 @@ Teşvikiye Mah. Vali Konağı Cad. No: 42, Kat: 3, 34365 Şişli / İstanbul
 </span>
 <div class="flex flex-col gap-1">
 <h2 class="font-title text-title-md text-on-surface">Çalışma Saatleri & Sosyal Medya</h2>
-<p class="font-body text-body-md text-on-surface-variant tabular-nums">Pazartesi – Cumartesi: 09:00 – 19:00</p>
+<p class="font-body text-body-md text-on-surface-variant tabular-nums">
+@if ($hours = $presentation['hours'] ?? null){{ $hours }}@elseif ($demo)
+Pazartesi – Cumartesi: 09:00 – 19:00
+@endif
+</p>
 <div class="flex items-center gap-gutter-md pt-1">
 
 
@@ -201,6 +225,7 @@ Nişantaşı Klinik Konumu
 </div>
 </div>
 </section>
+@include('themes.site.blocks', ['placement' => 'contact'])
 </main>
 
 <footer class="bg-surface-container border-t border-outline-variant">
@@ -260,7 +285,11 @@ Nişantaşı’nda dijital diş hekimliği, estetik gülüş tasarımı ve impla
 </div>
 <div class="md:col-span-3 flex flex-col gap-gutter-sm">
 <h3 class="font-title text-title-md text-on-surface">Çalışma Saatleri</h3>
-<p class="font-body text-body-sm text-on-surface-variant tabular-nums">Pazartesi – Cumartesi: 09:00 – 19:00</p>
+<p class="font-body text-body-sm text-on-surface-variant tabular-nums">
+@if ($hours = $presentation['hours'] ?? null){{ $hours }}@elseif ($demo)
+Pazartesi – Cumartesi: 09:00 – 19:00
+@endif
+</p>
 <p class="font-body text-body-sm text-on-surface-variant">Pazar: Kapalı</p>
 </div>
 </div>

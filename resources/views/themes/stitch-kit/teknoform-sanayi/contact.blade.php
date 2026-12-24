@@ -47,6 +47,10 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-3" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <div class="w-10 h-10 rounded bg-primary flex items-center justify-center text-on-primary">
 <svg aria-hidden="true" fill="none" height="22" viewbox="0 0 24 24" width="22">
 <path d="M4 5H20V9H14V19H10V9H4V5Z" fill="currentColor"></path>
@@ -57,10 +61,18 @@
 <span class="font-headline text-title-lg text-on-surface leading-tight">{{ $siteName }}</span>
 <span class="font-mono text-mono-sm text-on-surface-variant">MAKİNE & ENDÜSTRİ</span>
 </div>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana Menü" class="hidden lg:flex items-center gap-gutter-lg">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if ($navigation['supplies']['url'] ?? null)
 <a class="font-label text-label-lg text-on-surface hover:text-primary py-1" href="{{ $navigation['supplies']['url'] ?? null }}">Ürünler</a>
@@ -86,6 +98,8 @@
 <a class="font-label text-label-lg text-primary border-b-2 border-primary py-1" href="{{ $contactUrl }}">İletişim</a>
 @endif
 
+
+@endif
 </nav>
 
 @if ($contactUrl)
@@ -101,7 +115,9 @@
 <section class="bg-surface-container-low border-b border-outline-variant py-section-sm">
 <div class="max-w-[1280px] mx-auto px-gutter-lg flex flex-col gap-gutter-xs">
 <span class="font-mono text-mono-sm text-primary">İHRACAT & MÜHENDİSLİK MASASI</span>
-<h1 class="font-headline text-display-lg text-on-surface" >İletişim ve Teklif Sayfası</h1>
+<h1 class="font-headline text-display-lg text-on-surface" >{{ ($presentation['contact_heading'] ?? null) ?: 'İletişim ve Teklif Sayfası' }}</h1>
+@if ($intro = $presentation['contact_intro'] ?? null)<p class="mp-section-description">{{ $intro }}</p>@endif
+
 <p class="font-body text-body-lg text-on-surface-variant max-w-prose">
             Bursa fabrikamızla doğrudan iletişime geçin veya projeniz için resmi B2B teklif talebi oluşturun.
           </p>
@@ -145,7 +161,11 @@ Nilüfer Organize Sanayi Bölgesi, 214. Cadde No: 18, 16140 Bursa / Türkiye
 <span aria-hidden="true" class="material-symbols-outlined text-primary text-[20px]">schedule</span>
 <div class="flex flex-col">
 <span class="font-label text-label-md text-on-surface">Çalışma Saatleri</span>
-<span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Pzt – Cum: 08:30 – 18:00</span>
+<span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+@if ($hours = $presentation['hours'] ?? null){{ $hours }}@elseif ($demo)
+Pzt – Cum: 08:30 – 18:00
+@endif
+</span>
 </div>
 </div>
 <div class="flex items-center gap-gutter-sm">
@@ -226,6 +246,7 @@ TeknoForm A.Ş. • Nilüfer OSB, Bursa
 </div>
 </div>
 </section>
+@include('themes.site.blocks', ['placement' => 'contact'])
 </main>
 
 <footer class="bg-inverse-surface text-inverse-on-surface border-t border-outline">

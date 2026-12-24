@@ -36,6 +36,10 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-gutter-sm shrink-0" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-primary text-on-primary">
 <span aria-hidden="true" class="material-symbols-outlined text-title-lg">dentistry</span>
 </span>
@@ -43,10 +47,18 @@
 <span class="font-headline text-headline-sm text-on-surface leading-none">{{ $siteName }}</span>
 <span class="font-label text-label-sm text-on-surface-variant">Diş & Estetik Kliniği</span>
 </span>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana Menü" class="hidden md:flex items-center gap-gutter-lg">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if ($navigation['clinical_services']['url'] ?? null)
 <a class="font-label text-label-lg text-on-surface-variant hover:text-primary" href="{{ $navigation['clinical_services']['url'] ?? null }}">Tedaviler</a>
@@ -72,6 +84,8 @@
 <a class="font-label text-label-lg text-on-surface-variant hover:text-primary" href="{{ $contactUrl }}">İletişim</a>
 @endif
 
+
+@endif
 </nav>
 
 @if ($contactUrl)
@@ -83,27 +97,33 @@
 </div>
 </header>
 <main class="flex-1">
+@if (isset($customPage))
+    @include('themes.site.information')
+@else
+
 
 <section class="py-section-sm md:py-section border-b border-outline-variant bg-surface-container-low">
 <div class="max-w-[1200px] mx-auto px-page-margin-mobile md:px-page-margin grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-center">
 <div class="md:col-span-6 flex flex-col gap-gutter-md">
 <span class="self-start px-gutter-md py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">Kurumsal Yaklaşım</span>
-<h1 class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface text-balance">{{ $page?->title ?: ($demo ? $kit['about_title'] : 'Hakkımızda') }}</h1>
-@if ($page?->content)<p class="kit-detail-copy">{{ trim(strip_tags($page->content)) }}</p>@endif
+<h1 class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface text-balance">{{ ($presentation['about_heading'] ?? null) ?: $page?->title ?: ($demo ? $kit['about_title'] : 'Hakkımızda') }}</h1>
+@if ($page?->content)<div class="mp-site-prose mp-site-rich">{!! \Illuminate\Support\Str::sanitizeHtml($page->content) !!}</div>@endif
 
-<p class="font-body text-body-lg text-on-surface-variant text-pretty">{{ $page?->excerpt ?: '2016 yılında Nişantaşı’nda kurulan Lumina Diş & Estetik Kliniği, diş hekimliğini yalnızca bir tedavi değil, hastanın kendini güvende hissettiği bütüncül bir sağlık deneyimi olarak tasarlar.' }}</p>
+<p class="font-body text-body-lg text-on-surface-variant text-pretty">{{ $page?->excerpt ?: ($demo ? '2016 yılında Nişantaşı’nda kurulan Lumina Diş & Estetik Kliniği, diş hekimliğini yalnızca bir tedavi değil, hastanın kendini güvende hissettiği bütüncül bir sağlık deneyimi olarak tasarlar.' : $heroIntro) }}</p>
 <p class="font-body text-body-md text-on-surface-variant text-pretty">
               Tüm tedavi planlarımızda doğal diş dokusunu korumayı önceliklendirir, dijital görüntüleme ile süreci en başından şeffaf biçimde paylaşırız.
             </p>
 </div>
 <div class="md:col-span-6">
 <div class="rounded-md overflow-hidden border border-outline-variant bg-surface-container">
-<img alt="Lumina Diş Kliniği hekimleri dijital planlama yaparken" class="w-full h-64 md:h-96 object-cover" decoding="async" loading="lazy" src="{{ asset('studio/sectors/kits/lumina-klinik/86f6093b0f8577.webp') }}"/>
+<img alt="Lumina Diş Kliniği hekimleri dijital planlama yaparken" class="w-full h-64 md:h-96 object-cover" decoding="async" loading="lazy" src="{{ ($page?->featured_image ? SectorPortal::image($page->featured_image, 960) : null) ?: asset('studio/sectors/kits/lumina-klinik/86f6093b0f8577.webp') }}"/>
 </div>
 </div>
 </div>
 </section>
 
+
+@if ($demo)
 <section class="py-section-sm border-b border-outline-variant">
 <div class="max-w-[1200px] mx-auto px-page-margin-mobile md:px-page-margin grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-gutter-lg">
 <div class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
@@ -124,6 +144,10 @@
 </div>
 </div>
 </section>
+@else
+@include('themes.site.metrics')
+@endif
+
 
 
 @if (isset($navigation['people']) && $people->isNotEmpty())
@@ -232,7 +256,8 @@
 </div>
 </section>
 @endif
-
+    @include('themes.site.blocks', ['placement' => 'about'])
+@endif
 </main>
 
 <footer class="bg-surface-container border-t border-outline-variant">

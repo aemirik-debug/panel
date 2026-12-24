@@ -16,6 +16,7 @@ use App\Support\SectorExamples;
 use App\Support\SectorPortfolio;
 use App\Support\SectorPortal;
 use App\Support\SectorThemeCatalog;
+use App\Support\SitePresentation;
 use App\Support\SiteTheme;
 use App\Support\StitchSectorKit;
 use Illuminate\Database\Eloquent\Builder;
@@ -48,6 +49,17 @@ class SectorSiteController
         return view('themes.arkon.information', $data + ['page' => $page, 'title' => $page->title]);
     }
 
+    public function kitInformation(Page $page): View
+    {
+        $data = $this->context();
+        abort_unless(StitchSectorKit::available($data['theme']), 404);
+
+        return StitchSectorKit::view('about', $data + [
+            'customPage' => $page, 'page' => $page, 'title' => $page->meta_title ?: $page->title,
+            'description' => $page->meta_description ?: $page->excerpt,
+        ]);
+    }
+
     public function home(): View
     {
         $profile = tenant()->sectorProfile();
@@ -59,7 +71,7 @@ class SectorSiteController
                 continue;
             }
             $module = substr($section['key'], 7);
-            $limit = StitchSectorKit::available($data['theme']) || $module === 'news' ? 6 : 4;
+            $limit = $section['limit'] ?? (StitchSectorKit::available($data['theme']) || $module === 'news' ? 6 : 4);
             $groups[$module] = $this->catalogQuery($module)->limit($limit)->get();
         }
 
@@ -236,7 +248,7 @@ class SectorSiteController
     public function about(): View
     {
         $data = $this->context();
-        abort_unless($data['stitch'] && ! MoonPikStudio::active(), 404);
+        abort_unless($data['profile'] && ($data['stitch'] || tenant()->publishesModule('pages')) && ! MoonPikStudio::active(), 404);
         $page = tenant()->publishesModule('pages')
             ? Page::query()->where('slug', 'hakkimizda')->where('is_active', true)->first() : null;
 
@@ -261,10 +273,13 @@ class SectorSiteController
             return back()->withErrors(['entry' => 'Bu kayıt şu anda başvuruya açık değil.']);
         }
 
-        $data = $this->context();
-        $kit = StitchSectorKit::available($data['theme']);
+        $theme = SectorCatalog::style(tenant()->sector_style, $profile);
+        $arkon = $theme === 'arkon-mimarlik';
+        $kit = StitchSectorKit::available($theme);
         $reservation = ($definition['reservation'] ?? false)
             || ($kit && $module === null && $profile === 'turizm' && $request->anyFilled(['arrival', 'departure']));
+        $appointment = $definition['appointment'] ?? false;
+        $dining = $module === 'dining_bookings';
         $validated = $request->validate([
             'name' => 'required|string|max:120',
             'email' => 'required|email:rfc|max:254',
@@ -272,14 +287,17 @@ class SectorSiteController
             'message' => $profile === 'saglik' ? 'prohibited' : 'nullable|string|max:3500',
             'quantity' => $module === 'supplies' ? 'required|integer|min:'.max(1, $record->details['minimum'] ?? 1).'|max:1000000' : 'prohibited',
             'website' => 'prohibited',
-            'consent' => $data['arkon'] ? 'required|accepted' : 'sometimes|accepted',
-            'company' => $data['arkon'] || ($kit && $profile !== 'saglik') ? 'nullable|string|max:120' : 'prohibited',
-            'interest' => $data['arkon'] || ($kit && $profile !== 'saglik') ? 'nullable|string|max:160' : 'prohibited',
+            'consent' => $arkon ? 'required|accepted' : 'sometimes|accepted',
+            'company' => $arkon || ($kit && $profile !== 'saglik') ? 'nullable|string|max:120' : 'prohibited',
+            'interest' => $arkon || ($kit && $profile !== 'saglik') ? 'nullable|string|max:160' : 'prohibited',
             'arrival' => $reservation ? 'required|date_format:Y-m-d|after_or_equal:today' : 'prohibited',
             'departure' => $reservation ? 'required|date_format:Y-m-d|after:arrival' : 'prohibited',
+            'preferred_date' => $appointment ? 'required|date_format:Y-m-d|after_or_equal:today' : 'prohibited',
+            'preferred_time' => $appointment ? 'required|date_format:H:i' : 'prohibited',
+            'guests' => $dining ? 'required|integer|min:1|max:'.max(1, $record->details['guests'] ?? 1000) : 'prohibited',
         ]);
 
-        if ($data['arkon'] || ($kit && $profile !== 'saglik')) {
+        if ($arkon || ($kit && $profile !== 'saglik')) {
             $notes = array_filter([
                 filled($validated['company'] ?? null) ? 'Firma: '.$validated['company'] : null,
                 filled($validated['interest'] ?? null) ? 'Konu: '.$validated['interest'] : null,
@@ -289,6 +307,13 @@ class SectorSiteController
         }
         if ($reservation) {
             $validated['message'] = 'Giriş: '.$validated['arrival'].' · Çıkış: '.$validated['departure']."\n".($validated['message'] ?? '');
+        }
+        if ($appointment) {
+            $notes = ['Tercih edilen tarih ve saat: '.$validated['preferred_date'].' · '.$validated['preferred_time']];
+            if ($dining) {
+                $notes[] = 'Misafir sayısı: '.$validated['guests'];
+            }
+            $validated['message'] = implode("\n", [...$notes, $validated['message'] ?? '']);
         }
         $entry = new SectorRequest(collect($validated)->only(['name', 'email', 'phone', 'message', 'quantity'])->all() + ['kind' => $kind]);
         if ($record) {
@@ -319,7 +344,7 @@ class SectorSiteController
         if (SectorCatalog::MODULES[$module]['publicationConsent'] ?? false) {
             $query->where('details->publication_consent', true);
         }
-        $relations = ['topics' => 'topic', 'people' => 'person', 'treatments' => 'service'];
+        $relations = ['topics' => 'topic', 'people' => 'person', 'treatments' => 'service', 'developments' => 'service', 'courses' => 'service'];
         foreach (array_keys(SectorCatalog::MODULES[$module]['relations'] ?? []) as $key) {
             if (tenant()->hasModule($key)) {
                 $query->with([$relations[$key] => fn ($relation) => $relation->where('module', $key)->published()]);
@@ -334,6 +359,11 @@ class SectorSiteController
         $query = $this->records($module);
         if (in_array($module, ['classes', 'slots', 'events_program'], true)) {
             return $query->where('starts_at', '>', now())->orderBy('starts_at')->orderBy('id');
+        }
+
+        if ($module !== 'news' && ! isset(SectorCatalog::MODULES[$module]['fields']['starts_at'])) {
+            $position = $query->getQuery()->getGrammar()->wrap('details->sort_order');
+            $query->orderByRaw("COALESCE(CAST({$position} AS DECIMAL(8, 0)), 10000)");
         }
 
         return $query->orderByDesc('published_at')->orderByDesc('id');
@@ -388,7 +418,8 @@ class SectorSiteController
         }
         $arkonExample = $arkon && $site->getKey() === 'moonpik-insaat-test';
 
-        return compact('settings', 'siteName', 'profile', 'preset', 'theme', 'style', 'stitch', 'arkon', 'navigation', 'links', 'requestsEnabled', 'contactEnabled', 'whatsapp', 'english', 'language', 'applicationLabel', 'metrics', 'office', 'arkonExample', 'footerPages', 'inquiryTopics') + ['demo' => false];
+        return compact('settings', 'siteName', 'profile', 'preset', 'theme', 'style', 'stitch', 'arkon', 'navigation', 'links', 'requestsEnabled', 'contactEnabled', 'whatsapp', 'english', 'language', 'applicationLabel', 'metrics', 'office', 'arkonExample', 'footerPages', 'inquiryTopics')
+            + ['demo' => false] + SitePresentation::content($site, $settings);
     }
 
     private function applicationLabel(?string $profile): string
@@ -496,8 +527,6 @@ class SectorSiteController
     public function demoAbout(Request $request, string $profile): View
     {
         $data = $this->demoContext($request, $profile);
-        abort_unless($data['stitch'], 404);
-
         return $this->render('about', $data + [
             'page' => null, 'title' => SectorPortal::text('about'),
             'people' => $this->exampleRows($data, 'people'), 'faq' => $this->exampleRows($data, 'faq'),
@@ -506,7 +535,7 @@ class SectorSiteController
 
     private function render(string $screen, array $data, ?string $fallback = null): View
     {
-        return StitchSectorKit::available($data['theme'])
+        return StitchSectorKit::available($data['theme']) && StitchSectorKit::usesScreen($screen, $data)
             ? StitchSectorKit::view($screen, $data)
             : view($fallback ?? "themes.sector.{$screen}", $data);
     }
@@ -540,7 +569,7 @@ class SectorSiteController
         };
         $language = $this->setLanguage($english);
         $navigation = [];
-        foreach ($preset['modules'] as $module) {
+        foreach (SectorCatalog::profileModules($profile) as $module) {
             if ($path = SectorCatalog::MODULES[$module]['path'] ?? null) {
                 $navigation[$module] = ['label' => $this->publicLabel($module, SectorCatalog::moduleLabel($module, $profile)), 'url' => SectorPortal::url('index', [$path])];
             }

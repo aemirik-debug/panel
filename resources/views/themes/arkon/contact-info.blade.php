@@ -3,7 +3,8 @@
 <div class="arkon-contact-info">
     <div>
         <p class="arkon-kicker">İletişim &amp; Teklif</p>
-        <h2>Tasarım Stüdyosu</h2>
+        <h2>{{ ($presentation['contact_heading'] ?? null) ?: 'Tasarım Stüdyosu' }}</h2>
+        @if ($text = $presentation['contact_intro'] ?? null)<p>{{ $text }}</p>@endif
     </div>
     @if ($settings?->address)
         <div class="arkon-contact-card">
@@ -21,10 +22,14 @@
             </div>
         </div>
     @endif
-    @if ($office?->content)
+    @if ($office?->content || ($presentation['hours'] ?? null))
         <div class="arkon-contact-card">
             <x-heroicon-o-clock aria-hidden="true"/>
-            <div><h3>{{ $office->title }}</h3><div class="sector-prose">{!! Str::sanitizeHtml($office->content) !!}</div></div>
+            <div>
+                <h3>{{ $office?->title ?: 'Çalışma saatleri' }}</h3>
+                @if ($hours = $presentation['hours'] ?? null)<p>{{ $hours }}</p>@endif
+                @if ($office?->content)<div class="sector-prose">{!! Str::sanitizeHtml($office->content) !!}</div>@endif
+            </div>
         </div>
     @endif
     @if ($settings?->address)

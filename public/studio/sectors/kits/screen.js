@@ -18,6 +18,16 @@ menu.addEventListener('close', () => {
     trigger?.focus();
 });
 
+const mobileRequest = document.querySelector('#mobil-kayit-talebi');
+if (mobileRequest) {
+    for (const link of document.querySelectorAll('a[href="#mobil-kayit-talebi"]')) {
+        link.addEventListener('click', () => { mobileRequest.open = true; });
+    }
+    if (location.hash === '#basvuru' && mobileRequest.open && mobileRequest.offsetWidth) {
+        mobileRequest.scrollIntoView({ block: 'start' });
+    }
+}
+
 for (const button of document.querySelectorAll('[data-kit-share]')) {
     if (!navigator.share) button.hidden = true;
     button.addEventListener('click', () => {

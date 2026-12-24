@@ -8,6 +8,7 @@ use App\Models\Tenant;
 use App\Support\ArkonExampleContent;
 use App\Support\MoonPikStudio;
 use App\Support\SectorCatalog;
+use App\Support\SectorExtensions;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Select;
@@ -33,6 +34,24 @@ class EditTenant extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('sectorExtensions')->label('Yeni sektör modülleri')->icon('heroicon-o-rectangle-stack')
+                ->visible(fn (): bool => TenantResource::canEdit($this->record) && $this->missingExtensions() !== [])
+                ->schema([
+                    \Filament\Forms\Components\CheckboxList::make('extensions')->label('Eklenecek modüller')
+                        ->options(fn (): array => $this->missingExtensions())->columns(2)->required(),
+                ])
+                ->action(function (array $data): void {
+                    abort_unless(TenantResource::canEdit($this->record), 403);
+                    $this->record->getConnection()->transaction(function () use ($data): void {
+                        $site = Tenant::query()->lockForUpdate()->findOrFail($this->record->getKey());
+                        $allowed = [...SectorExtensions::SHARED, ...(SectorExtensions::BY_PROFILE[$site->sectorProfile()] ?? [])];
+                        abort_unless($site->sectorProfile() !== null && ! MoonPikStudio::active($site), 403);
+                        $extensions = array_intersect($data['extensions'], $allowed, array_keys(SectorExtensions::MODULES));
+                        $site->update(['modules' => array_values(array_unique([...$site->activeModules(), ...$extensions])), 'module_management' => true]);
+                    });
+                    $this->refreshFormData(['modules']);
+                    Notification::make()->success()->title('Seçilen sektör modülleri etkinleştirildi')->send();
+                }),
             Action::make('arkonExample')->label('Arkon örneklerini yayımla')->icon('heroicon-o-squares-plus')
                 ->visible(fn (): bool => TenantResource::canEdit($this->record) && ArkonExampleContent::supports($this->record))
                 ->requiresConfirmation()
@@ -82,5 +101,16 @@ class EditTenant extends EditRecord
                 }),
             DeleteAction::make(),
         ];
+    }
+
+    private function missingExtensions(): array
+    {
+        $profile = $this->record->sectorProfile();
+        if ($profile === null || MoonPikStudio::active($this->record)) {
+            return [];
+        }
+        $keys = array_diff([...SectorExtensions::SHARED, ...(SectorExtensions::BY_PROFILE[$profile] ?? [])], $this->record->activeModules());
+
+        return array_intersect_key(SectorCatalog::moduleOptions(), SectorExtensions::MODULES, array_flip($keys));
     }
 }

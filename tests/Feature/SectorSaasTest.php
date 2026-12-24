@@ -6,10 +6,12 @@ use App\Filament\Admin\Resources\Pages\CreateTenant;
 use App\Filament\Admin\Resources\Pages\EditTenant;
 use App\Filament\Admin\Resources\Pages\ListTenants;
 use App\Filament\App\Pages\SectorModule;
+use App\Filament\App\Pages\SectorWorkspace;
 use App\Filament\App\Resources\Settings\Pages\EditSetting;
 use App\Filament\Pages\WebsiteAssistant;
 use App\Models\SectorEntry;
 use App\Models\SectorRequest;
+use App\Models\Page;
 use App\Models\Setting;
 use App\Models\Tenant;
 use App\Models\User;
@@ -89,6 +91,83 @@ class SectorSaasTest extends TestCase
             ->assertOk()
             ->assertSee('data-sector-theme="arkon-mimarlik"', false)
             ->assertSee('Amasya’da Yeni Yaşam Alanları');
+    }
+
+    public function test_stitch_customer_can_customize_and_reorder_sections_and_publish_an_editorial_page(): void
+    {
+        $site = $this->site('turizm');
+        $site->update(['sector_style' => 'mavi-tas-otel']);
+        tenancy()->initialize($site);
+        Filament::setCurrentPanel(Filament::getPanel('app'));
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_SITE_MANAGER]));
+        foreach (['rooms' => 'Bahçe Süiti', 'offers' => 'Hafta İçi Paketi', 'dining' => 'Mevsim Menüsü'] as $module => $title) {
+            SectorEntry::create(['module' => $module, 'slug' => Str::slug($title), 'title' => $title, 'published_at' => now()->subDay()]);
+        }
+        SectorEntry::create([
+            'module' => 'site_blocks', 'slug' => 'ozel-tanitim', 'title' => 'Ulaşım İpuçları',
+            'details' => ['placement' => 'page', 'page_slug' => 'ulasim', 'variant' => 'center'],
+            'published_at' => now()->subDay(),
+        ]);
+        SectorEntry::create([
+            'module' => 'site_notices', 'slug' => 'etkin-bildirim', 'title' => 'Güncel Konaklama Duyurusu',
+            'details' => ['expires_at' => now()->addDay()->toDateTimeString()], 'published_at' => now()->subDays(2),
+        ]);
+        SectorEntry::create([
+            'module' => 'site_notices', 'slug' => 'suresi-gecen-bildirim', 'title' => 'Eski Konaklama Duyurusu',
+            'details' => ['expires_at' => now()->subDay()->toDateTimeString()], 'published_at' => now()->subHours(2),
+        ]);
+        Page::create(['slug' => 'ulasim', 'title' => 'Bize Nasıl Gelirsiniz?', 'content' => '<p><strong>Merkezden ulaşım</strong></p>', 'is_active' => true]);
+        $setting = Setting::query()->sole();
+
+        Livewire::test(EditSetting::class, ['record' => $setting->id])->fillForm([
+            'hero_title' => 'Kıyıda Konaklayın',
+            'hero_button_text' => 'Yol tarifini aç', 'hero_button_link' => '/ulasim',
+            'presentation' => ['hero_kicker' => 'Ege Sahili', 'contact_heading' => 'Rezervasyon Ekibi', 'show_module_index' => false],
+            'home_sections' => [
+                ['key' => 'sector_offers', 'heading' => 'Öne Çıkan Fırsatlar', 'description' => 'Bu dönemin fırsatları', 'is_visible' => true],
+                ['key' => 'sector_rooms', 'heading' => 'Konaklama Seçenekleri', 'is_visible' => true],
+                ['key' => 'sector_dining', 'is_visible' => false],
+            ],
+        ])->call('save')->assertHasNoFormErrors();
+
+        $this->get('http://turizm.test/')->assertOk()
+            ->assertSee('Kıyıda Konaklayın')->assertSee('Ege Sahili')->assertSee('Yol tarifini aç')
+            ->assertSeeInOrder(['Öne Çıkan Fırsatlar', 'Konaklama Seçenekleri'])
+            ->assertSee('Bu dönemin fırsatları')->assertDontSee('Mevsim Menüsü')
+            ->assertSee('Güncel Konaklama Duyurusu')->assertDontSee('Eski Konaklama Duyurusu');
+        $this->get('http://turizm.test/ulasim')->assertOk()->assertSee('Bize Nasıl Gelirsiniz?')
+            ->assertSee('Merkezden ulaşım')->assertSee('Ulaşım İpuçları')->assertSee('mavi-tas-otel');
+        $this->get('http://turizm.test/portal/basvuru')->assertOk()->assertSee('Rezervasyon Ekibi');
+    }
+
+    public function test_new_service_tools_are_editable_and_bookings_stay_in_the_right_tenant(): void
+    {
+        $site = $this->site('turizm');
+        $other = $this->site('otomotiv');
+        $site->update(['sector_style' => 'mavi-tas-otel']);
+        tenancy()->initialize($site);
+        Filament::setCurrentPanel(Filament::getPanel('app'));
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_SITE_MANAGER]));
+
+        Livewire::test(SectorWorkspace::class)->set('search', 'rezervasyon')
+            ->assertSee('Restoran ve etkinlik rezervasyonu')->assertDontSee('Gönderi takip bağlantıları');
+        Livewire::test(SectorModule::class, ['module' => 'dining_bookings'])
+            ->callAction('create', data: [
+                'title' => 'Teras Yemeği', 'slug' => 'teras-yemegi', 'summary' => 'Açık hava masası.',
+                'details' => ['location' => 'Teras', 'guests' => 6], 'published_at' => now()->subDay(),
+            ])->assertHasNoActionErrors();
+        $url = 'http://turizm.test/portal/restoran-rezervasyonu/teras-yemegi';
+        $this->get($url)->assertOk()->assertSee('Teras Yemeği')->assertSee('name="preferred_date"', false);
+        $day = now()->addDays(4)->toDateString();
+        $data = ['name' => 'Test Misafir', 'email' => 'example@example.test', 'preferred_date' => $day, 'preferred_time' => '19:30'];
+        $this->post($url.'/talep', $data + ['guests' => 3])->assertRedirect($url.'#basvuru');
+        $site->run(function () use ($day): void {
+            $request = SectorRequest::query()->sole();
+            $this->assertStringContainsString($day.' · 19:30', $request->message);
+            $this->assertStringContainsString('Misafir sayısı: 3', $request->message);
+        });
+        $other->run(fn () => $this->assertSame(0, SectorRequest::query()->count()));
+        $this->withExceptionHandling()->get('http://otomotiv.test/portal/restoran-rezervasyonu')->assertNotFound();
     }
 
     public function test_arkon_demo_populates_each_public_screen_and_keeps_forms_in_its_own_panel(): void

@@ -4,12 +4,24 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex flex-col leading-tight min-w-0" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <span class="font-headline text-headline-sm tracking-tight">{{ $siteName }}</span>
 <span class="font-body text-label-sm text-light-on-surface-variant truncate">Butik Otel & Restoran</span>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana Menü" class="hidden lg:flex items-center gap-7">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if ($navigation['rooms']['url'] ?? null)
 <a class="font-body text-label-lg text-light-primary" href="{{ $navigation['rooms']['url'] ?? null }}">Odalar</a>
@@ -35,6 +47,8 @@
 <a class="font-body text-label-lg hover:text-light-primary transition-colors duration-state-change" href="{{ $contactUrl }}">Konum & İletişim</a>
 @endif
 
+
+@endif
 </nav>
 <div class="flex items-center gap-2 sm:gap-4 shrink-0">
 <div aria-label="Dil Seçimi" class="hidden sm:inline-flex items-center rounded border border-light-outline-variant p-0.5 text-label-sm" role="group">

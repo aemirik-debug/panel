@@ -84,9 +84,10 @@ class SectorExamples
 
     public static function records(string $profile, string $module): Collection
     {
-        $preset = SectorPortfolio::PROFILES[$profile];
+        $preset = SectorCatalog::PROFILES[$profile];
+        $rows = self::CONTENT[$profile][$module] ?? (isset(SectorExtensions::EXAMPLES[$module]) ? [SectorExtensions::EXAMPLES[$module]] : []);
 
-        return collect(self::CONTENT[$profile][$module] ?? [])->map(function (array $row, int $index) use ($preset, $module): SectorEntry {
+        return collect($rows)->map(function (array $row, int $index) use ($preset, $module): SectorEntry {
             [$title, $summary] = $row;
             $details = $row[2] ?? [];
             $definition = SectorCatalog::MODULES[$module];
@@ -100,7 +101,7 @@ class SectorExamples
             return $record->fill([
                 'module' => $module, 'title' => $title, 'slug' => Str::slug($title), 'summary' => $summary,
                 'published_at' => now()->subDay(), 'details' => $details,
-                'image' => $visual && $index === 0 ? 'studio/'.$preset['image'] : null,
+                'image' => $visual && $index === 0 && filled($preset['image'] ?? null) ? 'studio/'.$preset['image'] : null,
                 'starts_at' => isset($definition['fields']['starts_at']) ? now()->addDays(7 + $index)->setTime(14, 0) : null,
                 'capacity' => $details['capacity'] ?? null,
             ]);

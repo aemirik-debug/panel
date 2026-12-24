@@ -8,7 +8,7 @@
         <div class="sector-stitch-about-intro">
             <div>
                 <p class="sector-kicker"><a href="{{ SectorPortal::url('home') }}">{{ $siteName }}</a></p>
-                <h1>{{ $title }}</h1>
+                <h1>{{ ($presentation['about_heading'] ?? null) ?: $title }}</h1>
                 <p class="sector-intro">{{ $page?->excerpt ?: ($language === 'en' ? ($english['hero_intro'] ?? null) : null) ?: $settings?->hero_subtitle ?: $preset['intro'] }}</p>
                 @if ($page?->content)
                     <div class="sector-prose">{!! Str::sanitizeHtml($page->content) !!}</div>
@@ -19,6 +19,7 @@
             </div>
             @if ($cover)<img class="sector-detail-image" src="{{ $cover }}" width="960" height="580" alt="" decoding="async">@endif
         </div>
+        @include('themes.site.metrics')
         @if ($people->isNotEmpty() && isset($navigation['people']))
             <section class="sector-group" aria-labelledby="about-people">
                 <div class="sector-section-heading"><h2 id="about-people">{{ $navigation['people']['label'] }}</h2></div>

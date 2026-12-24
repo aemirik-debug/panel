@@ -6,6 +6,7 @@ use App\Filament\App\Resources\Settings\SettingResource;
 use App\Models\Setting;
 use App\Support\MoonPikStudio;
 use App\Support\SectorCatalog;
+use App\Support\SitePresentation;
 use Filament\Resources\Pages\EditRecord;
 
 class EditSetting extends EditRecord
@@ -22,6 +23,7 @@ class EditSetting extends EditRecord
     protected function mutateFormDataBeforeFill(array $data): array
     {
         unset($data['mail_password']);
+        $data['presentation'] = SitePresentation::settings($data['home_sections'] ?? null);
         if (MoonPikStudio::active()) {
             foreach (MoonPikStudio::COPY as $key => $value) {
                 if (blank($data[$key] ?? null)) {
@@ -42,6 +44,10 @@ class EditSetting extends EditRecord
     protected function mutateFormDataBeforeSave(array $data): array
     {
         $selected = collect($data['home_sections'] ?? [])->keyBy('key');
+        if (isset($data['presentation']) && tenant()?->sectorProfile()) {
+            $selected->put(SitePresentation::KEY, ['key' => SitePresentation::KEY, 'value' => $data['presentation']]);
+        }
+        unset($data['presentation']);
         $stored = collect($this->record->home_sections ?? [])->keyBy('key');
         $data['home_sections'] = Setting::normalizeHomeSections($selected->union($stored)->values()->all());
 

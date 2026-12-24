@@ -23,7 +23,11 @@
 <div class="flex items-center gap-gutter-md">
 <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-primary-container">
 <span aria-hidden="true" class="material-symbols-outlined text-[16px]">support_agent</span>
-<span class="tabular-nums">Üye Destek Hattı: 444 0 123 (08:30–17:30)</span>
+<span class="tabular-nums">
+@if ($hours = $presentation['hours'] ?? null){{ $hours }}@elseif ($demo)
+Üye Destek Hattı: 444 0 123 (08:30–17:30)
+@endif
+</span>
 </span>
 </div>
 </div>
@@ -33,6 +37,10 @@
 
 @if (SectorPortal::url('home'))
 <a class="flex items-center gap-gutter-md shrink-0" href="{{ SectorPortal::url('home') }}">
+@if ($settings?->logo)
+<img class="mp-site-logo" src="{{ SectorPortal::image($settings->logo, 480) }}" alt="{{ $siteName }}" width="128" height="48">
+@else
+
 <span class="w-11 h-11 rounded bg-primary text-on-primary inline-flex items-center justify-center shrink-0">
 <svg aria-hidden="true" fill="none" height="24" viewbox="0 0 24 24" width="24">
 <path d="M12 2L3 7V9H21V7L12 2Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"></path>
@@ -44,10 +52,18 @@
 <span class="font-headline text-title-md text-primary leading-tight">{{ $siteName }}</span>
 <span class="font-label text-label-md text-on-surface-variant">T.C. Resmi Meslek Kuruluşu</span>
 </div>
+
+@endif
 </a>
 @endif
 
 <nav aria-label="Ana Menü" class="hidden lg:flex items-center gap-gutter-lg">
+@if (($presentation['custom_menu'] ?? false) && $links->isNotEmpty())
+@foreach ($links as $link)
+<a class="mp-kit-custom-link" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+@endforeach
+@else
+
 
 @if (SectorPortal::url('about'))
 <a class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change" href="{{ SectorPortal::url('about') }}">Kurumsal</a>
@@ -78,6 +94,8 @@
 <a class="font-label text-label-lg text-tertiary border-b-2 border-tertiary pb-1" href="{{ $contactUrl }}">İletişim</a>
 @endif
 
+
+@endif
 </nav>
 <div class="flex items-center gap-gutter-sm shrink-0">
 
@@ -95,7 +113,9 @@
 
 <section class="bg-surface-container border-b border-outline-variant py-gutter-xl">
 <div class="max-w-7xl mx-auto px-page-margin flex flex-col gap-gutter-sm">
-<h1 class="font-display text-display-lg text-primary" >İletişim ve Başvuru Merkezi</h1>
+<h1 class="font-display text-display-lg text-primary" >{{ ($presentation['contact_heading'] ?? null) ?: 'İletişim ve Başvuru Merkezi' }}</h1>
+@if ($intro = $presentation['contact_intro'] ?? null)<p class="mp-section-description">{{ $intro }}</p>@endif
+
 <p class="font-body text-body-lg text-on-surface-variant max-w-prose">
           Üyelik kaydı, belge talebi, hukuk danışmanlığı randevusu veya kurumsal iş birliği talepleriniz için bizimle doğrudan iletişime geçebilirsiniz.
         </p>
@@ -151,7 +171,11 @@ Atatürk Bulvarı No: 142, Kat: 3, Kızılay / Çankaya, 06420 Ankara
 </span>
 <div class="flex flex-col gap-0.5">
 <span class="font-label text-label-md text-on-surface-variant">Çalışma Saatleri</span>
-<span class="font-title text-title-md text-primary tabular-nums">Pazartesi – Cuma: 08:30 – 17:30</span>
+<span class="font-title text-title-md text-primary tabular-nums">
+@if ($hours = $presentation['hours'] ?? null){{ $hours }}@elseif ($demo)
+Pazartesi – Cuma: 08:30 – 17:30
+@endif
+</span>
 </div>
 </div>
 <div class="bg-surface-container border border-outline-variant rounded p-gutter-md flex items-center justify-between gap-gutter-md">
@@ -235,6 +259,7 @@ Atatürk Bulvarı No: 142, Kat: 3, Kızılay / Çankaya, 06420 Ankara
 </div>
 </div>
 </section>
+@include('themes.site.blocks', ['placement' => 'contact'])
 </main>
 
 <footer class="bg-primary text-on-primary">
