@@ -164,6 +164,6 @@
     .moonpik-footer-brand p { max-width: 34ch; }
     .moonpik-project-window { height: 18.5rem; }
     .moonpik-project-stage[data-project-kind='web'] .moonpik-project-window { height: 15rem; }
-    .moonpik-project-stage[data-project-kind='brand'] .moonpik-project-window { height: 14rem; }
+    .moonpik-project-stage[data-project-kind='brand'] .moonpik-project-window { height: 15.5rem; }
     .moonpik-project-stage[data-project-kind='phone-panel'] img { width: min(65%, 10rem); }
 }
