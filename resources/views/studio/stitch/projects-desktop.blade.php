@@ -38,6 +38,9 @@
   </header>
 
   <main tabindex="-1" data-mp-anchor="icerik">
+@isset($ownedProduct)
+    @include('studio.stitch.owned-project')
+@else
 @include('studio.stitch.project-data')
 
     <!-- Sayfa Başlığı & Breadcrumb -->
@@ -67,11 +70,13 @@
         <div class="lg:col-span-4 rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-lg flex flex-col gap-gutter-sm">
           <span class="font-label text-label-sm text-light-on-surface-variant uppercase" data-design-text-token="label-sm">PORTFÖY YAPISI</span>
           <p class="font-body text-body-sm text-light-on-surface text-pretty" data-design-text-token="body-sm">
-            3 aktif kendi ürünümüz (BerberGo Beauty, BerberGo Store, MoonPik Web) ve devam eden kurumsal dönüşüm projemizle canlı operasyon deneyimi.
+            Kendi yazılım ürünlerimiz ve kurumlar için geliştirdiğimiz projeler.
           </p>
         </div>
       </div>
     </section>
+
+    @include('studio.stitch.owned-products')
 
     <!-- Etkileşimli Proje İnceleme Vitrini -->
     @if ($featureProjects->keys()->intersect(array_keys(\App\Support\MoonPikStudio::PROJECTS))->isNotEmpty())
@@ -427,6 +432,7 @@
       </div>
     </section>
   @include('studio.stitch.more-projects')
+@endisset
 </main>
 
   <!-- Alt Bilgi (Ana Sayfa ve Hizmet Detay ile Birebir Uyumlu) -->
@@ -441,7 +447,7 @@
       </button>
     </header>
     <nav class="flex flex-col gap-gutter-md py-gutter-lg">
-      <a href="#vaka-vitrini" data-mp-action="action-10" class="font-body text-headline-sm text-moonpik-teal">Projeler</a>
+      <a href="/projeler" data-mp-action="action-10" class="font-body text-headline-sm text-moonpik-teal">Projeler</a>
       <a href="/hizmetler" class="font-body text-headline-sm text-light-on-surface">Hizmetler</a>
       <a href="/sektorler" class="font-body text-headline-sm text-light-on-surface">Sektörler</a>
       <a href="/#surec" class="font-body text-headline-sm text-light-on-surface">Süreç</a>

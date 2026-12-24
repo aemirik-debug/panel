@@ -69,6 +69,21 @@ final class MoonPikStudio
         'istanbul-erkek-berberleri-odasi' => ['İstanbul Erkek Berberleri Odası', 'Oda için web sitesi ve mobil uygulamalar geliştiriyoruz.'],
     ];
 
+    public const OWN_PRODUCTS = [
+        'ortaknaber' => [
+            'title' => 'OrtakNaber',
+            'summary' => 'Yatırım, ortaklık, işletme devri ve bayilik ilanlarını bir araya getiren ticari fırsat platformu.',
+            'image' => '/studio/products/ortaknaber.webp',
+            'category' => 'BusinessApplication',
+        ],
+        'promptvido' => [
+            'title' => 'PromptVido',
+            'summary' => 'Kameraya bakarak video çekmeyi, kayan metni okumayı ve altyazıyı düzenlemeyi kolaylaştıran teleprompter uygulaması.',
+            'image' => '/studio/products/promptvido.webp',
+            'category' => 'MultimediaApplication',
+        ],
+    ];
+
     public const GROUPS = [
         'Web ve mobil' => ['kurumsal','mobil','oyun'],
         'İş yazılımları' => ['crm','erp','entegrasyon'],
@@ -120,7 +135,7 @@ final class MoonPikStudio
     {
         $rows = match ($model) {
             Service::class => self::SERVICES,
-            Portfolio::class => self::PROJECTS,
+            Portfolio::class => self::PROJECTS + array_map(fn (array $product) => [$product['title'], $product['summary']], self::OWN_PRODUCTS),
         };
 
         return collect($rows)->map(function ($row, $key) use ($model, $rows) {

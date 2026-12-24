@@ -695,6 +695,8 @@
       </div>
     </section>@endif@endif
 
+    @if ($sections->contains('references')) @include('studio.stitch.owned-products') @endif
+
     <!-- Nasıl Çalışıyoruz? (4 Adımlı Süreç) -->
     @if ($sections->contains('split_slider'))<section id="surec" data-mp-id="surec" class="mx-auto max-w-7xl px-page-margin py-section-lg">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-section-sm">

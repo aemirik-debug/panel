@@ -232,7 +232,7 @@ class PanelWorkspaceTest extends TestCase
         $this->assertSame(12, \App\Models\Service::count());
         Livewire::test(\App\Filament\App\Resources\Portfolios\Pages\ListPortfolios::class)
             ->callAction('importStudio')->assertHasNoActionErrors();
-        $this->assertSame(4, \App\Models\Portfolio::count());
+        $this->assertSame(6, \App\Models\Portfolio::count());
         $entry = \App\Models\Portfolio::where('slug', 'berbergo-store')->sole();
         Livewire::test(\App\Filament\App\Resources\Portfolios\Pages\EditPortfolio::class, ['record' => $entry->id])
             ->assertSet('data.story.industry', 'Profesyonel tedarik')
@@ -253,6 +253,31 @@ class PanelWorkspaceTest extends TestCase
         $this->withExceptionHandling();
         $entry->update(['is_active' => false]);
         $this->get('http://moonpik.com/projeler/berbergo-store')->assertNotFound();
+    }
+
+    public function test_owned_product_pages_are_published_without_replacing_the_existing_catalog(): void
+    {
+        $this->moonpik();
+        \App\Models\Portfolio::create(['title' => 'Mevcut proje', 'slug' => 'mevcut-proje', 'is_active' => true]);
+        $publication = require database_path('migrations/2026_12_24_160000_publish_moonpik_owned_products.php');
+        $publication->up();
+        $publication->up();
+
+        $root = 'http://moonpik.com';
+        $this->get($root.'/')->assertOk()->assertSee('OrtakNaber')->assertSee('PromptVido')
+            ->assertSee('/projeler/ortaknaber')->assertSee('/projeler/promptvido');
+        $this->get($root.'/projeler')->assertOk()->assertSee('Mevcut proje')->assertSee('OrtakNaber')->assertSee('PromptVido');
+        foreach (['ortaknaber' => 'https://ortaknaber.com/', 'promptvido' => 'https://www.promptvido.com/'] as $product => $website) {
+            $path = $root.'/projeler/'.$product;
+            $this->get($path.'?utm_source=test')->assertOk()->assertSee('href="'.$path.'"', false)
+                ->assertSee('href="'.$website.'"', false)->assertSee('MoonPik Teknoloji ürünü')
+                ->assertSee('applicationCategory')->assertSee('property="og:image"', false);
+            $this->get($root.'/sitemap.xml')->assertOk()->assertSee($path);
+        }
+        $this->assertSame(3, \App\Models\Portfolio::count());
+        \App\Models\Portfolio::where('slug', 'ortaknaber')->update(['is_active' => false]);
+        $this->get($root.'/sitemap.xml')->assertDontSee('/projeler/ortaknaber');
+        $this->withExceptionHandling()->get($root.'/projeler/ortaknaber')->assertNotFound();
     }
 
     public function test_customer_site_cannot_import_or_view_studio_content(): void

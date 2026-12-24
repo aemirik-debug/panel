@@ -24,6 +24,9 @@
                 @if (isset($featureProjects) && $featureProjects->has('moonpik-panel'))
                     <a href="/projeler/moonpik-panel">MoonPik Web</a>
                 @endif
+                @foreach (($featureProjects ?? collect())->only(array_keys(\App\Support\MoonPikStudio::OWN_PRODUCTS)) as $product)
+                    <a href="{{ route('studio.case', ['projectSlug' => $product->slug]) }}">{{ $product->title }}</a>
+                @endforeach
             </nav>
 
             <address class="moonpik-footer-group moonpik-footer-contact">

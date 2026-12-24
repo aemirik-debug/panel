@@ -29,7 +29,7 @@
         @endif
     </article>
 @endisset
-@php($moreProjects = $featureProjects->except(array_keys(\App\Support\MoonPikStudio::PROJECTS)))
+@php($moreProjects = $featureProjects->except(array_keys(\App\Support\MoonPikStudio::PROJECTS + \App\Support\MoonPikStudio::OWN_PRODUCTS)))
 @if ($moreProjects->isNotEmpty())
     <section class="mx-auto max-w-7xl px-page-margin pb-section-lg">
         <h2 class="mb-gutter-lg font-headline text-headline-lg-mobile lg:text-headline-lg">Diğer projeler</h2>

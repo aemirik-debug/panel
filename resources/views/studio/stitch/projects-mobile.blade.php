@@ -17,6 +17,9 @@
   </header>
 
   <main class="mx-auto max-w-md" tabindex="-1" data-mp-anchor="icerik">
+@isset($ownedProduct)
+    @include('studio.stitch.owned-project')
+@else
 @include('studio.stitch.project-data')
 
     <!-- Başlık -->
@@ -40,6 +43,8 @@
         {{ isset($activeProject) ? strip_tags((string) $activeProject->description) : 'BerberGo ekosisteminden MoonPik Web’e ve geliştirdiğimiz kurumsal portallara kadar projelerimizi inceleyin.' }}
       </p>
     </section>
+
+    @include('studio.stitch.owned-products')
 
     <!-- Proje Kartları -->
     <section class="px-gutter-md pb-section-sm flex flex-col gap-gutter-lg">
@@ -166,6 +171,7 @@
         </a>
       </div>
     </section>
+@endisset
 </main>
 
   <!-- Alt Bilgi -->

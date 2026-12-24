@@ -93,7 +93,7 @@ class PortfolioResource extends Resource
                         TextInput::make('story.platform')->label('Platform veya hizmet')->visible($studio)
                             ->placeholder('Web, iOS, Android')->maxLength(100),
                         \Filament\Forms\Components\Select::make('story.status')->label('Proje aşaması')->visible($studio)
-                            ->options(['soon' => 'Geliştirme aşamasında · Çok yakında'])->placeholder('Durum etiketi kullanma'),
+                            ->options(['live' => 'Yayında', 'soon' => 'Geliştirme aşamasında · Çok yakında'])->placeholder('Durum etiketi kullanma'),
                         TextInput::make('story.website')->label('Ürün bağlantısı')->visible($studio)
                             ->url()->startsWith('https://')->maxLength(512),
                     ])->columns(2)->columnSpanFull(),

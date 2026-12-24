@@ -21,6 +21,8 @@ final class ProjectStory
         return SiteTheme::safeLink($story['website'] ?? null) ?? match ($slug) {
             'berbergo-beauty' => 'https://berbergo.com.tr/',
             'berbergo-store' => 'https://store.berbergo.com.tr/',
+            'ortaknaber' => 'https://ortaknaber.com/',
+            'promptvido' => 'https://www.promptvido.com/',
             default => null,
         };
     }
@@ -71,6 +73,22 @@ final class ProjectStory
                 'chapters' => [
                     ['heading' => 'Salonların ürün ihtiyacı', 'body' => 'Berber ve kuaförlerin bakım, şekillendirme ve sarf ürünlerini aynı uygulamadan inceleyebilmesi için mağazayı salon yönetimiyle birleştirdik.'],
                     ['heading' => 'İşletmeye göre fiyatlandırma', 'body' => 'Standart satış fiyatı ve Premium üyeye özel fiyat birlikte gösterilir. İşletme alışverişe başlamadan hangi fiyatın kendisine uygulanacağını görebilir.'],
+                ],
+            ],
+            'ortaknaber' => [
+                'industry' => 'Ticari fırsat platformu', 'platform' => 'Web', 'status' => 'live',
+                'website' => 'https://ortaknaber.com/',
+                'chapters' => [
+                    ['heading' => 'İş fırsatlarını keşfedin', 'body' => 'Girişimciler ve yatırımcılar ortaklık, yatırım, devir ve bayilik ilanlarını tek bir platformda inceleyebilir.'],
+                    ['heading' => 'İlanları karşılaştırın', 'body' => 'Sektör, şehir ve bütçe gibi ölçütlerle aramanızı daraltabilir, ilginizi çeken fırsatların ayrıntılarını görebilirsiniz.'],
+                ],
+            ],
+            'promptvido' => [
+                'industry' => 'Teleprompter ve video üretimi', 'platform' => 'Mobil uygulama', 'status' => 'live',
+                'website' => 'https://www.promptvido.com/',
+                'chapters' => [
+                    ['heading' => 'Metni okuyarak çekim yapın', 'body' => 'Konuşma metninizi teleprompter’a alın. Kayan metni takip ederken kameraya bakabilir ve videonuzu kaydedebilirsiniz.'],
+                    ['heading' => 'Videoyu paylaşmaya hazırlayın', 'body' => 'Altyazıyı gözden geçirin, sessiz bölümleri kısaltın ve videonuzu filigransız dışa aktarın.'],
                 ],
             ],
             'istanbul-erkek-berberleri-odasi' => [

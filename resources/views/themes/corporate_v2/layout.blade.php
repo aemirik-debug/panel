@@ -59,6 +59,9 @@
             ]),
         ],
     ];
+    if (isset($featuredApplication)) {
+        $structuredData['@graph'][] = $featuredApplication;
+    }
 @endphp
 <!doctype html>
 <html lang="tr" @if ($studio) class="studio-document" @endif>

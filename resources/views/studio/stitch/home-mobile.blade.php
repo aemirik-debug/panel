@@ -176,6 +176,8 @@
     </section>
 @endif@endif
 
+    @if ($sections->contains('references')) @include('studio.stitch.owned-products') @endif
+
     <!-- Kapanış CTA -->
     <section class="px-gutter-md pb-section-sm">
       <div class="cta-luminous-band rounded-xl p-gutter-lg text-light-on-primary flex flex-col gap-gutter-md">
