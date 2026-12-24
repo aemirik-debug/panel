@@ -6,6 +6,7 @@ use App\Filament\App\Resources\Settings\SettingResource;
 use App\Filament\Dashboard;
 use App\Filament\PanelAvatarProvider;
 use App\Filament\PanelLogin;
+use App\Filament\Pages\WebsiteAssistant;
 use App\Http\Middleware\RedirectStaleFilamentEditRequests;
 use App\Http\Middleware\SetPanelLocale;
 use Filament\Enums\UserMenuPosition;
@@ -53,6 +54,7 @@ class AppPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/App/Pages'), for: 'App\Filament\App\Pages')
             ->pages([
                 Dashboard::class,
+                WebsiteAssistant::class,
             ])
             ->discoverWidgets(in: app_path('Filament/App/Widgets'), for: 'App\Filament\App\Widgets')
             ->navigationItems([

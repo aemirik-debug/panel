@@ -94,7 +94,9 @@ class SectorExamples
             }
             $visual = in_array($module, ['clinical_services', 'developments', 'properties', 'supplies', 'courses', 'photo_sets', 'rooms', 'fleet'], true);
 
-            return new SectorEntry([
+            $record = (new SectorEntry)->setDateFormat('Y-m-d H:i:s');
+
+            return $record->fill([
                 'module' => $module, 'title' => $title, 'slug' => Str::slug($title), 'summary' => $summary,
                 'published_at' => now()->subDay(), 'details' => $details,
                 'image' => $visual && $index === 0 ? 'studio/'.$preset['image'] : null,

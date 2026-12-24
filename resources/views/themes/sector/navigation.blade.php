@@ -9,7 +9,7 @@
         <a href="{{ $link['url'] }}">{{ $link['label'] }}</a>
     @endforeach
     @if ($stitch)
-        <a href="{{ SectorPortal::url('about') }}" @if (request()->routeIs('sector.about', 'sector.demo.about')) aria-current="page" @endif>{{ SectorPortal::text('about') }}</a>
+        <a href="{{ SectorPortal::url('about') }}" @if (request()->routeIs('sector.about', 'filament.admin.*sector-preview.about')) aria-current="page" @endif>{{ SectorPortal::text('about') }}</a>
         @if ($mobile ?? false)
             @if ($requestsEnabled)
                 <a href="{{ SectorPortal::url('apply') }}">{{ $applicationLabel }}</a>

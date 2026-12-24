@@ -108,4 +108,15 @@ class SectorThemeCatalog
             ? 'sectors/stitch/'.$code.'.webp'
             : SectorPortfolio::PROFILES[self::THEMES[$code]['example']]['image'];
     }
+
+    public static function forProfile(?string $profile): ?string
+    {
+        foreach (self::STITCH as $code => $theme) {
+            if ($theme['example'] === $profile) {
+                return $code;
+            }
+        }
+
+        return null;
+    }
 }

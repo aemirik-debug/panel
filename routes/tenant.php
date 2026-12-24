@@ -45,13 +45,11 @@ Route::middleware([
         Route::post('/{catalog}/{slug}/talep', [SectorSiteController::class, 'submit'])->middleware('throttle:8,1')->name('sector.request');
     });
 
-    Route::prefix('ornek-siteler/{profile}')->name('sector.demo.')->group(function () {
-        Route::get('/', [SectorSiteController::class, 'demo'])->name('home');
-        Route::get('/kurumsal', [SectorSiteController::class, 'demoAbout'])->name('about');
-        Route::get('/basvuru', [SectorSiteController::class, 'demoApply'])->name('apply');
-        Route::get('/{catalog}', [SectorSiteController::class, 'demo'])->name('index');
-        Route::get('/{catalog}/{slug}', [SectorSiteController::class, 'demo'])->name('show');
-    });
+    Route::get('/ornek-siteler/{path?}', function () {
+        abort_unless(MoonPikStudio::active(), 404);
+
+        return redirect('/sektorler#ornek-siteler', 301);
+    })->where('path', '.*');
 
     // ANA SAYFA
     Route::get('/', function () {

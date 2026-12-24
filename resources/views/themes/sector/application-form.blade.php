@@ -9,7 +9,6 @@
     @endif
     @if ($demo ?? false)
         <p>Bu örnek form veri göndermez. Kurulan sitelerde başvurular doğrudan yönetim paneline düşer.</p>
-        <a class="sector-action" href="{{ route('contact.index', ['konu' => $preset['label'].' sitesi']) }}">Bu site için teklif iste ↗</a>
     @elseif ($available)
         <form class="sector-form" method="post" action="{{ $action }}">
             @csrf

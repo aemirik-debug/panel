@@ -6,7 +6,9 @@ use App\Filament\Admin\Resources\TenantResource;
 use App\Filament\Dashboard;
 use App\Filament\PanelAvatarProvider;
 use App\Filament\PanelLogin;
+use App\Filament\Pages\WebsiteAssistant;
 use App\Http\Middleware\SetPanelLocale;
+use App\Http\Controllers\SectorSiteController;
 use Filament\Enums\UserMenuPosition;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -22,6 +24,7 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -59,6 +62,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\\Filament\\Admin\\Pages')
             ->pages([
                 Dashboard::class,
+                WebsiteAssistant::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->middleware([SetPanelLocale::class], isPersistent: true)
@@ -76,6 +80,15 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ])
+            ->authenticatedRoutes(function (): void {
+                Route::prefix('sablon-onizleme/{profile}')->name('sector-preview.')->group(function (): void {
+                    Route::get('/', [SectorSiteController::class, 'demo'])->name('home');
+                    Route::get('/kurumsal', [SectorSiteController::class, 'demoAbout'])->name('about');
+                    Route::get('/basvuru', [SectorSiteController::class, 'demoApply'])->name('apply');
+                    Route::get('/{catalog}', [SectorSiteController::class, 'demo'])->name('index');
+                    Route::get('/{catalog}/{slug}', [SectorSiteController::class, 'demo'])->name('show');
+                });
+            })
             ->navigationItems([
                 NavigationItem::make('Yeni müşteri sitesi')
                     ->group('Siteler')

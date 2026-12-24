@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\Pages\CreateTenant;
 use App\Filament\Admin\Resources\Pages\EditTenant;
 use App\Filament\Admin\Resources\Pages\ListTenants;
 use App\Filament\App\Pages\SectorModule;
+use App\Filament\Pages\WebsiteAssistant;
 use App\Models\SectorEntry;
 use App\Models\SectorRequest;
 use App\Models\Setting;
@@ -19,6 +20,7 @@ use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -98,9 +100,16 @@ class SectorSaasTest extends TestCase
     {
         $studio = $this->site('kurumsal');
         $studio->domains()->create(['domain' => 'moonpik.com']);
-        $root = 'http://moonpik.com/ornek-siteler';
+        $root = rtrim(config('app.url'), '/').'/admin/sablon-onizleme';
         $this->get('http://moonpik.com/sektorler')->assertOk()
-            ->assertSee('id="mobile-ornek-siteler"', false)->assertSee('data-mp-anchor="ornek-siteler"', false);
+            ->assertSee('id="mobile-ornek-siteler"', false)->assertSee('data-mp-anchor="ornek-siteler"', false)
+            ->assertSee('Teklif iste')->assertDontSee('Örnek siteyi aç')->assertDontSee('/sablon-onizleme/', false);
+        $this->get('http://moonpik.com/ornek-siteler/yapi')->assertRedirect('http://moonpik.com/sektorler#ornek-siteler');
+        tenancy()->end();
+        $this->withExceptionHandling();
+        $this->get("$root/yapi")->assertRedirect();
+        $this->withoutExceptionHandling();
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_SUPER_ADMIN]));
         foreach (SectorPortfolio::PROFILES as $key => $preset) {
             $module = $preset['modules'][0];
             $path = SectorCatalog::MODULES[$module]['path'];
@@ -124,7 +133,7 @@ class SectorSaasTest extends TestCase
         foreach (SectorThemeCatalog::THEMES as $code => $theme) {
             $catalog->assertSee($theme['label'])
                 ->assertSee($code)
-                ->assertSee('https://moonpik.com/ornek-siteler/'.$theme['example'].'?stil='.$code, false);
+                ->assertSee($root.'/admin/sablon-onizleme/'.$theme['example'].'?stil='.$code, false);
         }
         Livewire::withQueryParams(['tema' => 'koyu-prestij', 'sektor' => 'otomotiv'])->test(CreateTenant::class)
             ->assertSet('data.sector_profile', 'otomotiv')
@@ -137,15 +146,14 @@ class SectorSaasTest extends TestCase
 
     public function test_stitch_designs_render_themed_portal_pages_and_do_not_replace_tenant_content(): void
     {
-        $studio = $this->site('kurumsal');
-        $studio->domains()->create(['domain' => 'moonpik.com']);
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_SUPER_ADMIN]));
 
         foreach (SectorThemeCatalog::STITCH as $code => $design) {
             $profile = $design['example'];
             $module = SectorPortfolio::PROFILES[$profile]['modules'][0];
             $path = SectorCatalog::MODULES[$module]['path'];
-            $example = $studio->run(fn () => \App\Support\SectorExamples::records($profile, $module)->first());
-            $root = "http://moonpik.com/ornek-siteler/$profile";
+            $example = \App\Support\SectorExamples::records($profile, $module)->first();
+            $root = rtrim(config('app.url'), '/')."/admin/sablon-onizleme/$profile";
             $theme = 'data-sector-theme="'.$code.'"';
 
             $this->get("$root?stil=$code")->assertOk()->assertSee($design['name'])->assertSee($theme, false);
@@ -166,6 +174,70 @@ class SectorSaasTest extends TestCase
             ->assertRedirect("http://$domain/portal/basvuru#basvuru")
             ->assertSessionHas('sector_success');
         $site->run(fn () => $this->assertSame(1, SectorRequest::count()));
+    }
+
+    public function test_new_site_uses_the_sector_template_and_applies_only_the_supplied_business_information(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_SUPER_ADMIN]));
+        $form = Livewire::test(CreateTenant::class)->set('data.sector_profile', 'yapi');
+        $domain = array_key_first($form->get('data.domains'));
+        $form->fillForm([
+            'id' => 'atlas-yapi', 'site_label' => 'Atlas Yapı',
+            'website_brief' => ['activity' => 'İzmir’de iç mimarlık çalışmaları yürütüyoruz.', 'region' => 'İzmir',
+                'offerings' => 'İç mekân tasarımı | Konutlar için iç mimarlık.', 'email' => 'atlas@example.test'],
+            'domains' => [$domain => ['domain' => 'atlas-yapi.test']],
+        ])->call('create')->assertHasNoFormErrors();
+
+        $site = Tenant::findOrFail('atlas-yapi');
+        $this->assertSame('arkon-mimarlik', $site->sector_style);
+        $this->assertTrue($site->hasModule('developments'));
+        $this->get('http://atlas-yapi.test/')->assertOk()->assertSee('Atlas Yapı · İzmir')->assertSee('İzmir’de iç mimarlık')
+            ->assertSee('data-sector-theme="arkon-mimarlik"', false)->assertDontSee('Avlu Evleri');
+        $site->run(function (): void {
+            $entry = SectorEntry::query()->sole();
+            $this->assertSame('İç mekân tasarımı', $entry->title);
+            $this->assertNull($entry->published_at);
+            $this->assertSame('atlas@example.test', Setting::first()->email);
+        });
+    }
+
+    public function test_both_panels_assist_the_same_tenant_and_ai_changes_require_review(): void
+    {
+        $site = $this->site('yapi');
+        $other = $this->site('egitim');
+        config(['services.openai.key' => 'test-key']);
+        Http::preventStrayRequests();
+        Http::fake(['api.openai.com/v1/responses' => Http::response(['status' => 'completed', 'output' => [[
+            'type' => 'message', 'content' => [['type' => 'output_text', 'text' => json_encode([
+                'hero_title' => 'Kent Mimarlık', 'hero_subtitle' => 'İzmir’de iç mimarlık hizmetleri.',
+                'meta_description' => 'İzmir’de iç mimarlık hizmetleri.', 'about' => 'Konutlar için mekân planlıyoruz.',
+                'entries' => [['module' => 'developments', 'title' => 'Konut iç mekânı', 'summary' => 'Konut tasarımı', 'body' => 'İç mimarlık hizmeti']],
+                'suggested_modules' => ['faq'],
+            ])]],
+        ]]])]);
+
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_SUPER_ADMIN]));
+        $assistant = Livewire::withQueryParams(['site' => $site->getKey()])->test(WebsiteAssistant::class)
+            ->fillForm(['name' => 'Kent Mimarlık', 'activity' => 'Konut iç mimarlığı yapıyoruz.', 'email' => 'kent@example.test'])
+            ->call('prepare', true)->assertSee('İçerik taslağı')->assertSee('Konut iç mekânı');
+        Http::assertSent(fn ($request) => $request['store'] === false && ! str_contains($request['input'], 'kent@example.test'));
+        $site->run(fn () => $this->assertSame(0, SectorEntry::count()));
+        $assistant->set('edits.hero_title', 'Kent Mimarlık İzmir')->call('apply')->assertHasNoErrors();
+        $assistant->set('selectedModules', ['faq', 'news'])->call('enableSuggestedModules');
+        $this->assertTrue($site->fresh()->hasModule('faq'));
+        $this->assertFalse($site->fresh()->hasModule('news'));
+        $site->run(function (): void {
+            $this->assertSame('Kent Mimarlık İzmir', Setting::first()->hero_title);
+            $this->assertNull(SectorEntry::query()->sole()->published_at);
+        });
+        $other->run(fn () => $this->assertSame(0, SectorEntry::count()));
+
+        tenancy()->initialize($site->fresh());
+        Filament::setCurrentPanel(Filament::getPanel('app'));
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_SITE_MANAGER]));
+        Livewire::test(WebsiteAssistant::class)->assertSee('İşletme bilgileri')->assertSet('data.name', 'Kent Mimarlık');
     }
 
     public function test_site_list_filters_the_effective_theme_for_default_explicit_and_legacy_styles(): void

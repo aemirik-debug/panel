@@ -114,7 +114,7 @@ class TenantResource extends Resource
                                 TextInput::make('domain')
                                     ->label('Alan adı')
                                     ->placeholder('ornekfirma.com')
-                                    ->helperText('Alan adını girin ve DNS kaydını bu servise yönlendirin.')
+                                    ->helperText('Alan adı bu siteye atanır. Dışarıdan erişim için Railway özel alan adı ve DNS kaydı da tamamlanmalıdır.')
                                     ->required()
                                     ->maxLength(253)
                                     ->regex('/\A(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?\z/')

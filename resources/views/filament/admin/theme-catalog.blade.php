@@ -1,10 +1,11 @@
 @use('App\Filament\Admin\Resources\TenantResource')
 @use('App\Support\SectorThemeCatalog')
+@use('Filament\Facades\Filament')
 
 <x-filament-panels::page>
     <div class="mp-theme-grid">
         @foreach (SectorThemeCatalog::THEMES as $code => $theme)
-            @php($preview = 'https://moonpik.com'.route('sector.demo.home', ['profile' => $theme['example'], 'stil' => $code], false))
+            @php($preview = Filament::getPanel('admin')->route('sector-preview.home', ['profile' => $theme['example'], 'stil' => $code]))
             <article class="mp-block mp-theme-card">
                 <img class="mp-theme-image" src="{{ asset('studio/'.SectorThemeCatalog::cover($code)) }}" height="240" width="420" alt="" loading="lazy" decoding="async">
                 <div class="mp-theme-content">
@@ -16,8 +17,8 @@
                     </ul>
                     <div class="mp-theme-actions">
                         <a class="mp-button mp-secondary" href="{{ $preview }}" target="_blank" rel="noopener"
-                            aria-label="{{ $theme['label'] }} canlı önizlemesini yeni sekmede aç">
-                            Canlı önizleme <x-heroicon-o-arrow-top-right-on-square/>
+                            aria-label="{{ $theme['label'] }} şablonunu yeni sekmede önizle">
+                            Şablonu önizle <x-heroicon-o-arrow-top-right-on-square/>
                         </a>
                         @if (TenantResource::canCreate())
                             <a class="mp-button" href="{{ TenantResource::getUrl('create', ['tema' => $code, 'sektor' => $theme['example']]) }}"

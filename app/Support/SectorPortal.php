@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\SectorEntry;
+use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\URL;
 
@@ -22,7 +23,7 @@ class SectorPortal
                 $parameters['stil'] ??= $theme;
             }
 
-            return route('sector.demo.'.$page, $parameters);
+            return Filament::getPanel('admin')->route('sector-preview.'.$page, $parameters);
         }
 
         return $page === 'home' ? url('/').($language === 'en' ? '?dil=en' : '') : route('sector.'.$page, $parameters);

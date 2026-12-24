@@ -3,10 +3,12 @@
 namespace App\Filament\Admin\Resources\Pages;
 
 use App\Filament\Admin\Resources\TenantResource;
+use App\Models\Tenant;
 use App\Models\User;
 use App\Support\SectorCatalog;
 use App\Support\SectorExamples;
 use App\Support\SectorThemeCatalog;
+use App\Support\SiteContentDraft;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Resources\Pages\CreateRecord\Concerns\HasWizard;
@@ -22,6 +24,9 @@ class CreateTenant extends CreateRecord
 
     #[Locked]
     public bool $includeSectorDrafts = false;
+
+    #[Locked]
+    public ?array $initialDraft = null;
 
     public function getTitle(): string
     {
@@ -56,8 +61,21 @@ class CreateTenant extends CreateRecord
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         $data['module_management'] = true;
-        $this->includeSectorDrafts = (bool) ($data['sector_drafts'] ?? false);
-        unset($data['sector_drafts']);
+        $profile = $data['sector_profile'] ?? null;
+        $this->initialDraft = null;
+        if (isset(SectorCatalog::PROFILES[$profile])) {
+            $data['sector_style'] = ($data['sector_style'] ?? null) ?: SectorThemeCatalog::forProfile($profile);
+            $this->includeSectorDrafts = (bool) ($data['sector_drafts'] ?? false);
+            $brief = $data['website_brief'] ?? [];
+            $site = new Tenant(array_intersect_key($data, array_flip(['id', 'package', 'sector_profile', 'modules'])));
+            if ($site->hasModule('settings') && filled($brief['activity'] ?? null)) {
+                $this->initialDraft = app(SiteContentDraft::class)->prepare($site, [
+                    'name' => ($data['site_label'] ?? '') ?: Str::headline($data['id']),
+                    ...$brief,
+                ]);
+            }
+        }
+        unset($data['sector_drafts'], $data['website_brief']);
 
         return $data;
     }
@@ -77,10 +95,13 @@ class CreateTenant extends CreateRecord
                 'role' => User::ROLE_SITE_MANAGER,
                 'password' => $password,
             ]);
-            if ($this->includeSectorDrafts) {
+            if ($this->includeSectorDrafts && $this->initialDraft === null) {
                 SectorExamples::installDrafts($tenant);
             }
         });
+        if ($this->initialDraft !== null) {
+            app(SiteContentDraft::class)->apply($tenant, $this->initialDraft);
+        }
 
         Notification::make()
             ->title('Müşteri paneli oluşturuldu')

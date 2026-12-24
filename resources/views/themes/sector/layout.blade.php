@@ -45,7 +45,7 @@
     @if ($demo)
         <aside class="sector-demo-bar">
             <div class="sector-wrap">
-                <a href="/sektorler#ornek-siteler">← MoonPik örnek siteleri</a>
+                <a href="{{ \App\Filament\Admin\Pages\ThemeCatalog::getUrl(panel: 'admin') }}">← Tema kataloğu</a>
                 <form action="{{ request()->url() }}" method="get">
                     @if ($language === 'en')<input type="hidden" name="dil" value="en">@endif
                     <label>Site teması <select name="stil">
@@ -117,7 +117,7 @@
                 </div>
             @endif
             @if ($demo)
-                <a href="/sektorler#ornek-siteler">MoonPik · Örnek site</a>
+                <a href="{{ \App\Filament\Admin\Pages\ThemeCatalog::getUrl(panel: 'admin') }}">MoonPik · Şablon önizlemesi</a>
             @elseif ($settings?->footer_text || tenant('footer_credit_text'))
                 <p>{{ $settings?->footer_text ?: tenant('footer_credit_text') }}</p>
             @endif

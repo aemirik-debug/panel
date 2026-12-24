@@ -310,6 +310,9 @@ class SectorSiteController
         $theme = SectorCatalog::style($site->sector_style, $profile);
         $style = SectorThemeCatalog::THEMES[$theme]['renderer'] ?? null;
         $stitch = isset(SectorThemeCatalog::STITCH[$theme]);
+        if ($stitch) {
+            $preset['image'] = SectorThemeCatalog::cover($theme);
+        }
         $english = $site->hasModule('locales') ? SectorEntry::query()->where('module', 'locales')->published()->latest('published_at')->first()?->details : null;
         $language = $this->setLanguage($english);
         $navigation = [];
@@ -444,7 +447,7 @@ class SectorSiteController
 
     private function demoContext(Request $request, string $profile): array
     {
-        abort_unless(MoonPikStudio::active() && isset(SectorPortfolio::PROFILES[$profile]), 404);
+        abort_unless(isset(SectorPortfolio::PROFILES[$profile]), 404);
         $preset = SectorPortfolio::PROFILES[$profile];
         $theme = SectorCatalog::style(is_string($request->query('stil')) ? $request->query('stil') : null, $profile);
         $style = SectorThemeCatalog::THEMES[$theme]['renderer'];

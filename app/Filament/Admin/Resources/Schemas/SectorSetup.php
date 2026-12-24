@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources\Schemas;
 
 use App\Filament\Admin\Pages\ThemeCatalog;
+use App\Filament\Schemas\WebsiteBriefFields;
 use App\Models\Tenant;
 use App\Support\MoonPikStudio;
 use App\Support\SectorCatalog;
@@ -39,8 +40,8 @@ class SectorSetup
                     }),
                 Select::make('sector_style')
                     ->label('Site teması')
-                    ->placeholder(function (Get $get): string {
-                        $primary = SectorCatalog::style(null, $get('sector_profile'));
+                    ->placeholder(function (Get $get, ?Tenant $record): string {
+                        $primary = ($record ? null : SectorThemeCatalog::forProfile($get('sector_profile'))) ?? SectorCatalog::style(null, $get('sector_profile'));
                         $label = SectorThemeCatalog::THEMES[$primary]['label'] ?? null;
 
                         return $label ? $label.' · Sektör varsayılanı' : 'Sektörün varsayılan teması';
@@ -84,8 +85,13 @@ class SectorSetup
                     ->searchable(),
                 Toggle::make('sector_drafts')
                     ->label('Örnek içerikleri taslak olarak ekle')
+                    ->default(true)
                     ->visible(fn (Get $get, ?Tenant $record) => ! $record && isset(SectorPortfolio::PROFILES[$get('sector_profile')]))
-                    ->helperText('Kayıtlar yönetim panelinde düzenlenebilir. Yayın zamanını siz seçersiniz.'),
+                    ->helperText('İşletme bilgisi verdiğinizde taslaklarda kendi bilgileriniz kullanılır.'),
+                Section::make('İşletme bilgileri')
+                    ->description('Bilgiler varsa siteyi işletmeye özel açın. Yönetici bunları sonradan kendi panelinden de girebilir.')
+                    ->schema(WebsiteBriefFields::make('website_brief.', withName: false))->columns(2)
+                    ->visible(fn (Get $get, ?Tenant $record) => ! $record && isset(SectorCatalog::PROFILES[$get('sector_profile')])),
             ]);
     }
 

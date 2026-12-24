@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources\Pages;
 
 use App\Filament\Admin\Resources\TenantResource;
+use App\Filament\Pages\WebsiteAssistant;
 use App\Models\Tenant;
 use App\Support\MoonPikStudio;
 use App\Support\SectorCatalog;
@@ -31,6 +32,9 @@ class EditTenant extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('websiteAssistant')->label('Site asistanı')->icon('heroicon-o-sparkles')
+                ->visible(fn (): bool => TenantResource::canEdit($this->record) && $this->record->sectorProfile() !== null && $this->record->hasModule('settings'))
+                ->url(fn (): string => WebsiteAssistant::getUrl(['site' => $this->record->getKey()], panel: 'admin')),
             Action::make('module')
                 ->label('Modül ve fiyat ayarla')
                 ->icon('heroicon-o-puzzle-piece')
