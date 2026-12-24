@@ -24,6 +24,7 @@
     <div class="arkon-wrap arkon-footer-base">
         <small>© {{ now()->year }} {{ $siteName }}</small>
         @if ($settings?->footer_text)<small>{{ $settings->footer_text }}</small>@endif
+        @foreach (($footerPages ?? []) as $slug => $label)<a href="{{ route('pages.show', $slug) }}">{{ $label }}</a>@endforeach
     </div>
 </footer>
 @if ($requestsEnabled)

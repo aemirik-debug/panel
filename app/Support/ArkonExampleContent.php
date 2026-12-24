@@ -127,7 +127,7 @@ class ArkonExampleContent
             $this->entry('project_metrics', $label, '', ['value' => $value], order: $index);
         }
         $this->entry('documents', 'Proje Dosyası ve Örnek Kat Planı', 'Proje detayında kullanılan örnek kat planını PDF olarak inceleyin.', ['document_pdf' => $pdf]);
-        $this->entry('photo_sets', 'Mimari Galeri', 'Özgün Stitch görsellerinden seçilen dış cephe ve iç mekânlar.',
+        $this->entry('photo_sets', 'Işık, Taş ve Bronzun Kusursuz Dengesi', 'Mimari galeriyi keşfedin ve örnek proje dosyasındaki kat planını inceleyin.',
             ['gallery' => [$files['gallery-exterior'], $files['gallery-interior'], $files['vadi-living'], $files['vadi-night']]], $files['gallery-exterior']);
         Page::updateOrCreate(['slug' => 'hakkimizda'], [
             'title' => 'Mühendislik Disiplini ve Mimari Zarafet.', 'featured_image' => $files['office'], 'is_active' => true,
@@ -137,6 +137,14 @@ class ArkonExampleContent
         Page::updateOrCreate(['slug' => 'iletisim-bilgileri'], [
             'title' => 'Çalışma Saatleri', 'excerpt' => 'Konut, ticari yapı, iç mimarlık ve kentsel dönüşüm için örnek başvuru akışını inceleyin.',
             'content' => '<p>Pazartesi – Cumartesi: 09.00 – 18.30</p><p>Örnek form doğrudan bu sitenin yönetim panelindeki Sektör Başvuruları kutusuna düşer.</p>', 'is_active' => true,
+        ]);
+        Page::updateOrCreate(['slug' => 'form-verileri'], [
+            'title' => 'Form Bilgileri', 'is_active' => true,
+            'content' => '<p>Bu site bir MoonPik şablon gösterimidir. Gönderilen deneme kayıtları bu test sitesinin yönetim panelinde listelenir.</p><p>Formu denerken örnek ad ve e-posta kullanın. Gerçek müşteri verisi, kimlik bilgisi veya belge eklemeyin.</p>',
+        ]);
+        Page::updateOrCreate(['slug' => 'cerez-bilgileri'], [
+            'title' => 'Çerez Bilgileri', 'is_active' => true,
+            'content' => '<p>Bu örnekte oturum çerezi müşteri paneli girişini ve başvuru formunun güvenli gönderimini destekler.</p>',
         ]);
     }
 

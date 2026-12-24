@@ -39,6 +39,14 @@ class SectorSiteController
         return view('themes.arkon.services', $data + compact('services', 'service') + ['title' => $service?->title ?? 'Hizmetler']);
     }
 
+    public function arkonPage(Page $page): View
+    {
+        $data = $this->context();
+        abort_unless($data['arkon'], 404);
+
+        return view('themes.arkon.information', $data + ['page' => $page, 'title' => $page->title]);
+    }
+
     public function home(): View
     {
         $profile = tenant()->sectorProfile();
@@ -366,9 +374,17 @@ class SectorSiteController
         $metrics = $arkon && $site->hasModule('project_metrics') ? $this->catalogQuery('project_metrics')->limit(4)->get() : collect();
         $office = $arkon && $site->hasModule('pages')
             ? Page::query()->where('slug', 'iletisim-bilgileri')->where('is_active', true)->first() : null;
+        $footerPages = $arkon && $site->hasModule('pages')
+            ? Page::query()->whereIn('slug', ['form-verileri','cerez-bilgileri'])->where('is_active', true)->orderBy('slug', 'desc')->pluck('title', 'slug')
+            : collect();
+        $inquiryTopics = $arkon && $site->hasModule('services')
+            ? Service::query()->where('is_active', true)->orderBy('order')->limit(20)->pluck('title')->all() : [];
+        if ($arkon && $site->hasModule('developments')) {
+            $inquiryTopics = [...$this->catalogQuery('developments')->limit(12)->pluck('title')->all(), ...$inquiryTopics];
+        }
         $arkonExample = $arkon && $site->getKey() === 'moonpik-insaat-test';
 
-        return compact('settings', 'siteName', 'profile', 'preset', 'theme', 'style', 'stitch', 'arkon', 'navigation', 'links', 'requestsEnabled', 'contactEnabled', 'whatsapp', 'english', 'language', 'applicationLabel', 'metrics', 'office', 'arkonExample') + ['demo' => false];
+        return compact('settings', 'siteName', 'profile', 'preset', 'theme', 'style', 'stitch', 'arkon', 'navigation', 'links', 'requestsEnabled', 'contactEnabled', 'whatsapp', 'english', 'language', 'applicationLabel', 'metrics', 'office', 'arkonExample', 'footerPages', 'inquiryTopics') + ['demo' => false];
     }
 
     private function applicationLabel(?string $profile): string

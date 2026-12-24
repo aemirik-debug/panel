@@ -31,7 +31,7 @@
                     <label class="sector-form-wide">İlgilendiğiniz hizmet
                         <select name="interest">
                             <option value="">Konu seçin</option>
-                            @foreach (array_unique(array_filter([$interest ?? null, 'Mimari Tasarım', 'Anahtar Teslim İnşaat', 'İç Mimarlık', 'Kentsel Dönüşüm', 'Satılık Portföy', 'Diğer'])) as $purpose)
+                            @foreach (array_unique(array_filter([$interest ?? null, ...($inquiryTopics ?? []), isset($navigation['properties']) ? 'Satılık Portföy' : null, 'Diğer'])) as $purpose)
                                 <option @selected(old('interest', $interest ?? null) === $purpose)>{{ $purpose }}</option>
                             @endforeach
                         </select>

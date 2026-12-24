@@ -410,6 +410,9 @@ Route::middleware([
         $page = \App\Models\Page::where('slug', $slug)
             ->where('is_active', true)
             ->firstOrFail();
+        if (SectorCatalog::style(tenant()->sector_style, tenant()->sectorProfile()) === 'arkon-mimarlik') {
+            return app(SectorSiteController::class)->arkonPage($page);
+        }
 
         $settings = \App\Models\Setting::first();
 

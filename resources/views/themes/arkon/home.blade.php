@@ -37,12 +37,11 @@
         <section id="projeler" class="arkon-wrap arkon-section" data-arkon-projects>
             <div class="arkon-section-head">
                 <div><p class="arkon-kicker">Proje Portföyü</p><h2>Öne Çıkan Projeler</h2></div>
-                <a href="{{ $navigation['developments']['url'] }}">Tüm projeleri gör ↗</a>
-            </div>
-            <div class="arkon-pills" aria-label="Proje filtresi">
-                @foreach (['all' => 'Tümü', 'ongoing' => 'Devam Eden', 'completed' => 'Tamamlanan', 'commercial' => 'Ticari'] as $key => $label)
-                    <button type="button" data-arkon-filter="{{ $key }}" aria-pressed="{{ $key === 'all' ? 'true' : 'false' }}">{{ $label }}</button>
-                @endforeach
+                <div class="arkon-pills" aria-label="Proje filtresi">
+                    @foreach (['all' => 'Tümü', 'ongoing' => 'Devam Eden', 'completed' => 'Tamamlanan', 'commercial' => 'Ticari'] as $key => $label)
+                        <button type="button" data-arkon-filter="{{ $key }}" aria-pressed="{{ $key === 'all' ? 'true' : 'false' }}">{{ $label }}</button>
+                    @endforeach
+                </div>
             </div>
             <div class="arkon-feature-grid">
                 @foreach ($projects as $record)
@@ -52,6 +51,7 @@
                 @endforeach
             </div>
             <p data-arkon-empty hidden>Bu filtreyle eşleşen öne çıkan proje bulunamadı.</p>
+            <a class="arkon-text-link" href="{{ $navigation['developments']['url'] }}">Tüm projeleri gör ↗</a>
         </section>
     @endif
 
@@ -69,27 +69,29 @@
     @include('themes.arkon.metrics')
 
     @if ($gallery->isNotEmpty() || $brochure)
-        <section class="arkon-wrap arkon-section">
-            <div class="arkon-section-head">
-                <div><p class="arkon-kicker">Görsel Arşiv</p><h2>Mimari Galeri</h2></div>
+        <section class="arkon-wrap arkon-section arkon-gallery-section">
+            <div>
+                <p class="arkon-kicker">Mimari Detay ve Malzeme</p>
+                <h2>{{ $gallery->first()?->title ?: 'Mimari Galeri' }}</h2>
+                <p class="arkon-lede">{{ $gallery->first()?->summary }}</p>
                 @if ($brochure)
                     <a class="sector-action sector-action--quiet" href="{{ ! $demo && isset($brochure->details['document_pdf']) ? route('sector.file', ['belgeler', $brochure->slug, 'document_pdf']) : SectorPortal::url('show', ['belgeler', $brochure->slug]) }}">Proje Kataloğunu İndir (PDF)</a>
                 @endif
+                @if (isset($navigation['photo_sets']))<p><a class="arkon-text-link" href="{{ $navigation['photo_sets']['url'] }}">Fotoğraf albümlerini aç ↗</a></p>@endif
             </div>
             <div class="arkon-gallery-grid">
-                @foreach ($gallery->flatMap(fn ($album) => $album->details['gallery'] ?? [$album->image])->filter()->take(4) as $photo)
+                @foreach ($gallery->flatMap(fn ($album) => $album->details['gallery'] ?? [$album->image])->filter()->take(3) as $photo)
                     <img src="{{ SectorPortal::image($photo, 960) }}" alt="Mimari galeri görseli" loading="lazy" width="720" height="475">
                 @endforeach
             </div>
-            @if (isset($navigation['photo_sets']))<a class="arkon-text-link" href="{{ $navigation['photo_sets']['url'] }}">Fotoğraf albümlerini aç ↗</a>@endif
         </section>
     @endif
 
     @if ($requestsEnabled)
         <section id="iletisim" class="arkon-band">
-            <div class="arkon-wrap arkon-section arkon-contact-layout">
+            <div class="arkon-wrap arkon-section arkon-contact-layout arkon-home-contact">
+                @include('themes.sector.application-form', ['formTitle' => 'Teklif & Geri Arama Talebi', 'action' => $demo ? null : route('sector.apply.store'), 'available' => true])
                 @include('themes.arkon.contact-info')
-                @include('themes.sector.application-form', ['formTitle' => 'Teklif & Bilgi Al', 'action' => $demo ? null : route('sector.apply.store'), 'available' => true])
             </div>
         </section>
     @endif
