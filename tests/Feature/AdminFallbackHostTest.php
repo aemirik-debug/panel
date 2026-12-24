@@ -2,8 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\Tenant;
 use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class AdminFallbackHostTest extends TestCase
@@ -43,5 +47,28 @@ class AdminFallbackHostTest extends TestCase
 
         $this->actingAs(User::factory()->create(['role' => User::ROLE_SUPER_ADMIN]))
             ->get($fallback.'/admin/tema-katalogu')->assertOk()->assertSee('Ritim Akademi');
+    }
+
+    public function test_customer_login_links_to_the_central_admin_on_a_custom_domain(): void
+    {
+        $directory = storage_path('framework/testing/tenants/'.Str::uuid());
+        config(['tenancy.database.sqlite_path' => $directory, 'tenancy.filesystem.disks' => []]);
+        $this->withoutVite();
+        $this->withoutExceptionHandling();
+
+        $domain = 'insaat-customer.test';
+
+        try {
+            Tenant::create(['id' => 'insaat-customer'])->domains()->create(['domain' => $domain]);
+            Filament::serving(fn () => Filament::setCurrentDomain(request()->getHost()));
+
+            $this->get("http://{$domain}/yonetim/login")
+                ->assertOk()
+                ->assertSee('Yönetim Paneli Girişi')
+                ->assertSee('href="'.rtrim(config('app.url'), '/').'/admin/login"', false);
+        } finally {
+            tenancy()->end();
+            File::deleteDirectory($directory);
+        }
     }
 }

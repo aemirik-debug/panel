@@ -8,8 +8,9 @@
             @endif
             <span aria-current="page">Süper Admin</span>
         @else
+            @php($adminPanel = filament()->getPanel('admin'))
             <span aria-current="page">Site Yönetimi</span>
-            <a href="{{ filament()->getPanel('admin')->getLoginUrl() }}">Süper Admin</a>
+            <a href="{{ rtrim(config('app.url'), '/') }}/{{ $adminPanel->getPath() }}{{ $adminPanel->getLoginRouteSlug() }}">Süper Admin</a>
         @endif
     </nav>
 </div>
