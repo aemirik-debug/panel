@@ -267,7 +267,7 @@ class SectorSaasTest extends TestCase
                 'hero_title' => 'Kent Mimarlık', 'hero_subtitle' => 'İzmir’de iç mimarlık hizmetleri.',
                 'meta_description' => 'İzmir’de iç mimarlık hizmetleri.', 'about' => 'Konutlar için mekân planlıyoruz.',
                 'entries' => [['module' => 'developments', 'title' => 'Konut iç mekânı', 'summary' => 'Konut tasarımı', 'body' => 'İç mimarlık hizmeti']],
-                'suggested_modules' => ['faq'],
+                'suggested_modules' => ['articles'],
             ])]],
         ]]])]);
 
@@ -279,8 +279,8 @@ class SectorSaasTest extends TestCase
         Http::assertSent(fn ($request) => $request['store'] === false && ! str_contains($request['input'], 'kent@example.test'));
         $site->run(fn () => $this->assertSame(0, SectorEntry::count()));
         $assistant->set('edits.hero_title', 'Kent Mimarlık İzmir')->call('apply')->assertHasNoErrors();
-        $assistant->set('selectedModules', ['faq', 'news'])->call('enableSuggestedModules');
-        $this->assertTrue($site->fresh()->hasModule('faq'));
+        $assistant->set('selectedModules', ['articles', 'news'])->call('enableSuggestedModules');
+        $this->assertTrue($site->fresh()->hasModule('articles'));
         $this->assertFalse($site->fresh()->hasModule('news'));
         $site->run(function (): void {
             $this->assertSame('Kent Mimarlık İzmir', Setting::first()->hero_title);
