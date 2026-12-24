@@ -321,6 +321,7 @@ class SectorSiteController
         }
         $entry->save();
 
+        $this->setLanguage($request->query('dil') === 'en' ? $this->publishedEnglish() : null);
         $url = $record ? SectorPortal::url('show', [$catalog, $record->slug]) : SectorPortal::url('apply');
 
         return redirect($url.'#basvuru')->with('sector_success', SectorPortal::text('success'));
@@ -388,7 +389,7 @@ class SectorSiteController
         if ($stitch) {
             $preset['image'] = SectorThemeCatalog::cover($theme);
         }
-        $english = $site->hasModule('locales') ? SectorEntry::query()->where('module', 'locales')->published()->latest('published_at')->first()?->details : null;
+        $english = $this->publishedEnglish();
         $language = $this->setLanguage($english);
         $navigation = [];
         foreach (SectorCatalog::publicModules($site) as $module => $label) {
@@ -441,6 +442,13 @@ class SectorSiteController
         request()->attributes->set('sector.language', $language);
 
         return $language;
+    }
+
+    private function publishedEnglish(): ?array
+    {
+        return tenant()->hasModule('locales')
+            ? SectorEntry::query()->where('module', 'locales')->published()->latest('published_at')->first()?->details
+            : null;
     }
 
     private function publicLabel(string $module, string $label): string

@@ -152,7 +152,7 @@ class SectorSaasTest extends TestCase
         Livewire::test(SectorWorkspace::class)->set('search', 'rezervasyon')
             ->assertSee('Restoran ve etkinlik rezervasyonu')->assertDontSee('Gönderi takip bağlantıları');
         Livewire::test(SectorModule::class, ['module' => 'dining_bookings'])
-            ->callAction('create', data: [
+            ->callAction(TestAction::make('create')->table(), data: [
                 'title' => 'Teras Yemeği', 'slug' => 'teras-yemegi', 'summary' => 'Açık hava masası.',
                 'details' => ['location' => 'Teras', 'guests' => 6], 'published_at' => now()->subDay(),
             ])->assertHasNoActionErrors();
