@@ -25,8 +25,9 @@ class MenuForm
                     ->schema([
                         Select::make('parent_id')
                             ->label('Üst Menü Seçiniz')
-                            ->options(
-                                Menu::where('parent_id', null)
+                            ->options(fn (?Menu $record) =>
+                                Menu::whereNull('parent_id')
+                                    ->when($record, fn ($query) => $query->whereKeyNot($record->getKey()))
                                     ->orderBy('order')
                                     ->pluck('title', 'id')
                             )
@@ -90,6 +91,7 @@ class MenuForm
                             ->label('Sıralama Numarası')
                             ->numeric()
                             ->default(fn () => Menu::query()->exists() ? ((int) Menu::query()->max('order') + 1) : 0)
+                            ->minValue(0)
                             ->helperText('Küçükten büyüğe sıralanır. Örn: 1, 2, 3...'),
 
                     ])->columns(2),
@@ -106,8 +108,8 @@ class MenuForm
                             ->required(fn (Get $get) => $get('menu_type') === 'custom_page')
                             ->helperText('Bir sayfa seçerseniz URL alanı otomatik doldurulur.')
                             ->live()
-                            ->afterStateUpdated(function (Set $set, ?string $state, string $operation): void {
-                                if ($operation === 'create' && filled($state)) {
+                            ->afterStateUpdated(function (Set $set, ?string $state): void {
+                                if (filled($state)) {
                                     $page = Page::find($state);
                                     if ($page) {
                                         $set('url', '/' . ltrim($page->slug, '/'));

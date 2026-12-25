@@ -152,6 +152,17 @@ final class MoonPikStudio
         return self::items(Portfolio::query()->where('is_active', true)->orderBy('order')->orderBy('id')->get(), Portfolio::class);
     }
 
+    public static function showcaseOptions(): array
+    {
+        return array_map(fn (array $project): string => $project[0], self::PROJECTS)
+            + array_map(fn (array $product): string => $product['title'], self::OWN_PRODUCTS);
+    }
+
+    public static function showcaseOrder(?array $sections): array
+    {
+        return SitePresentation::settings($sections)['showcase_order'] ?? array_keys(self::PROJECTS + self::OWN_PRODUCTS);
+    }
+
     public static function hasVisibleItems(string $model): bool
     {
         return $model::query()->where('is_active', true)->exists() || ! $model::query()->exists();

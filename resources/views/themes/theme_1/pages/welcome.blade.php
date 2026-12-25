@@ -350,31 +350,13 @@
 
 <!-- Hero Section -->
 @php
-  // Build full-width carousel items from either legacy slides[] or direct slider fields.
-  $allFullWidthSlides = collect();
-  foreach($fullWidthSliders as $slider) {
-    if(!empty($slider->slides) && is_array($slider->slides)) {
-      foreach($slider->slides as $slide) {
-        if (!empty($slide['image'] ?? null)) {
-          $allFullWidthSlides->push([
-            'image' => $slide['image'],
-            'title' => $slide['title'] ?? $slider->title,
-            'subtitle' => $slide['subtitle'] ?? $slider->subtitle,
-            'button_text' => $slide['button_text'] ?? $slider->button_text,
-            'button_url' => $slide['button_url'] ?? $slider->button_url,
-          ]);
-        }
-      }
-    } elseif(!empty($slider->image)) {
-      $allFullWidthSlides->push([
-        'image' => $slider->image,
-        'title' => $slider->title,
-        'subtitle' => $slider->subtitle,
-        'button_text' => $slider->button_text,
-        'button_url' => $slider->button_url,
-      ]);
-    }
-  }
+  $allFullWidthSlides = $fullWidthSliders->flatMap(fn ($slider) => array_map(fn ($slide) => [
+    ...$slide,
+    'title' => $slide['title'] ?? $slider->title,
+    'subtitle' => $slide['subtitle'] ?? $slider->subtitle,
+    'button_text' => $slide['button_text'] ?? $slider->button_text,
+    'button_url' => $slide['button_url'] ?? $slider->button_url,
+  ], $slider->publishedSlides()))->values();
 @endphp
 
 @if($allFullWidthSlides->count() > 0)
@@ -385,16 +367,24 @@
     @foreach($allFullWidthSlides as $index => $slide)
         <div class="carousel-item {{ $index == 0 ? 'active' : '' }}">
           <img src="{{ asset('storage/' . $slide['image']) }}" alt="{{ $slide['title'] ?? '' }}">
-          @if(!empty($slide['title']) || !empty($slide['subtitle']) || !empty($slide['button_url']))
+          @php
+            $primarySlideUrl = \App\Support\SiteTheme::safeLink($slide['button_url'] ?? null);
+            $secondarySlideUrl = \App\Support\SiteTheme::safeLink($slide['secondary_button_url'] ?? null);
+          @endphp
+          @if(filled($slide['title'] ?? null) || filled($slide['subtitle'] ?? null) || filled($slide['eyebrow'] ?? null) || $primarySlideUrl || $secondarySlideUrl)
             <div class="container">
+              @if (filled($slide['eyebrow'] ?? null)) <p>{{ $slide['eyebrow'] }}</p> @endif
               @if(!empty($slide['title']))
                 <h2>{{ $slide['title'] }}</h2>
               @endif
               @if(!empty($slide['subtitle']))
                 <p>{{ $slide['subtitle'] }}</p>
               @endif
-              @if(!empty($slide['button_url']))
-                <a href="{{ $slide['button_url'] }}" class="btn-get-started">{{ $slide['button_text'] ?? 'Başlayın' }}</a>
+              @if($primarySlideUrl)
+                <a href="{{ $primarySlideUrl }}" class="btn-get-started">{{ $slide['button_text'] ?? 'Başlayın' }}</a>
+              @endif
+              @if($secondarySlideUrl && filled($slide['secondary_button_text'] ?? null))
+                <a href="{{ $secondarySlideUrl }}" class="btn-get-started">{{ $slide['secondary_button_text'] }}</a>
               @endif
             </div>
           @endif
@@ -417,27 +407,11 @@
 @endif
 
 @php
-  // Build split carousel items from either legacy slides[] or direct slider fields.
-  $allSplitSlides = collect();
-  foreach($splitSliders as $slider) {
-    if(!empty($slider->slides) && is_array($slider->slides)) {
-      foreach($slider->slides as $slide) {
-        if (!empty($slide['image'] ?? null)) {
-          $allSplitSlides->push([
-            'image' => $slide['image'],
-            'title' => $slide['title'] ?? $slider->title,
-            'subtitle' => $slide['subtitle'] ?? $slider->subtitle,
-          ]);
-        }
-      }
-    } elseif(!empty($slider->image)) {
-      $allSplitSlides->push([
-        'image' => $slider->image,
-        'title' => $slider->title,
-        'subtitle' => $slider->subtitle,
-      ]);
-    }
-  }
+  $allSplitSlides = $splitSliders->flatMap(fn ($slider) => array_map(fn ($slide) => [
+    ...$slide,
+    'title' => $slide['title'] ?? $slider->title,
+    'subtitle' => $slide['subtitle'] ?? $slider->subtitle,
+  ], $slider->publishedSlides()))->values();
 @endphp
 
 @php

@@ -3,6 +3,7 @@
 namespace App\Filament\App\Resources\Settings\Pages;
 
 use App\Filament\App\Resources\Settings\SettingResource;
+use App\Filament\App\Resources\Sliders\SliderResource;
 use App\Models\Setting;
 use App\Support\MoonPikStudio;
 use App\Support\SectorCatalog;
@@ -23,6 +24,8 @@ class EditSetting extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('slider')->label('Slaytları düzenle')->icon('heroicon-o-photo')
+                ->visible(fn (): bool => ! MoonPikStudio::active() && SliderResource::canAccess())->url(fn () => SliderResource::editorUrl()),
             Action::make('sitemap')->label('Site haritası')->icon('heroicon-o-globe-alt')->url(fn () => url('/sitemap.xml'))->openUrlInNewTab()
                 ->visible(fn () => ! SiteQuality::noindex(tenant(), $this->record)),
             Action::make('testEmail')->label('Test e-postası gönder')->icon('heroicon-o-envelope')->requiresConfirmation()
@@ -52,6 +55,7 @@ class EditSetting extends EditRecord
         }
         $data['presentation'] = SitePresentation::settings($data['home_sections'] ?? null);
         if (MoonPikStudio::active()) {
+            $data['presentation']['showcase_order'] = MoonPikStudio::showcaseOrder($data['home_sections'] ?? null);
             foreach (MoonPikStudio::COPY as $key => $value) {
                 if (blank($data[$key] ?? null)) {
                     $data[$key] = $value;
@@ -71,8 +75,9 @@ class EditSetting extends EditRecord
     protected function mutateFormDataBeforeSave(array $data): array
     {
         $selected = collect($data['home_sections'] ?? [])->keyBy('key');
-        if (isset($data['presentation']) && tenant()?->sectorProfile()) {
-            $selected->put(SitePresentation::KEY, ['key' => SitePresentation::KEY, 'value' => $data['presentation']]);
+        if (isset($data['presentation']) && (tenant()?->sectorProfile() || MoonPikStudio::active())) {
+            $value = array_replace(SitePresentation::settings($this->record->home_sections), $data['presentation']);
+            $selected->put(SitePresentation::KEY, ['key' => SitePresentation::KEY, 'value' => $value]);
         }
         unset($data['presentation']);
         if (isset($data['quality'])) {

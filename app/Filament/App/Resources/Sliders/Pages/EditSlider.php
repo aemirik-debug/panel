@@ -12,9 +12,26 @@ class EditSlider extends EditRecord
 {
     protected static string $resource = SliderResource::class;
 
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        $data['slides'] = array_map(fn (array $slide): array => $slide + ['is_active' => true], $this->record->orderedSlides());
+
+        return $data;
+    }
+
+    public function areFormActionsSticky(): bool
+    {
+        return true;
+    }
+
+    protected function getSaveFormAction(): \Filament\Actions\Action
+    {
+        return parent::getSaveFormAction()->label('Slaytları kaydet');
+    }
+
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        if (($data['is_active'] ?? false) === true) {
+        if ($data['is_active'] ?? false) {
             $hasAnotherActiveSlider = Slider::query()
                 ->where('is_active', true)
                 ->whereKeyNot($this->record->getKey())
@@ -22,22 +39,12 @@ class EditSlider extends EditRecord
 
             if ($hasAnotherActiveSlider) {
                 throw ValidationException::withMessages([
-                    'is_active' => 'Sadece bir adet slide modeli secilebilir ve aktif olabilir. Once diger aktif modeli pasife alin.',
+                    'data.is_active' => 'Önce yayındaki diğer vitrini taslağa alın.',
                 ]);
             }
         }
 
-        // Map first slide to legacy columns for NOT NULL constraint and table compatibility
-        $firstSlide = collect($data['slides'] ?? [])->first();
-        if ($firstSlide) {
-            $data['image'] = $firstSlide['image'] ?? null;
-            $data['title'] = $firstSlide['title'] ?? null;
-            $data['subtitle'] = $firstSlide['subtitle'] ?? null;
-            $data['button_text'] = $firstSlide['button_text'] ?? null;
-            $data['button_url'] = $firstSlide['button_url'] ?? null;
-        }
-
-        return $data;
+        return Slider::withLegacySlideFields($data);
     }
 
     protected function getHeaderActions(): array

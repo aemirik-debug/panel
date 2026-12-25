@@ -8,6 +8,7 @@ use App\Filament\App\Resources\Contacts\Pages\ListContacts;
 use App\Filament\App\Resources\CustomPages\Pages\EditCustomPage;
 use App\Filament\App\Resources\Post\Pages\CreatePost;
 use App\Filament\App\Resources\Post\Pages\EditPost;
+use App\Filament\App\Resources\Sliders\Pages\EditSlider;
 use App\Filament\App\Resources\Settings\Pages\EditSetting;
 use App\Filament\App\Resources\Settings\SettingResource;
 use App\Filament\App\Resources\SocialMedia\SocialMediaResource;
@@ -17,6 +18,7 @@ use App\Models\Contact;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Setting;
+use App\Models\Slider;
 use App\Models\SupportTicket;
 use App\Models\Tenant;
 use App\Models\User;
@@ -100,6 +102,41 @@ class PanelWorkspaceTest extends TestCase
         $this->get('http://yerel.test/yonetim')->assertOk()->assertSee('Site kontrol listesi')
             ->assertSee('Henüz içerik yok')->assertSee('Sayfa ekle')->assertDontSee('Ürün ekle')
             ->assertDontSee('Blog yazısı ekle')->assertDontSee('Diğer müşterinin sayfası');
+    }
+
+    public function test_homepage_slides_keep_existing_publication_state_and_follow_editor_order(): void
+    {
+        $site = $this->site('slider-edit', 'kurumsal');
+        $this->signInTo($site);
+        $record = Slider::create([
+            'title' => 'İlk slayt', 'image' => 'sliders/first.webp',
+            'slider_model' => 'full_width', 'is_active' => true,
+            'slides' => [
+                ['title' => 'İlk slayt', 'image' => 'sliders/first.webp'],
+                ['title' => 'İkinci slayt', 'image' => 'sliders/second.webp', 'is_active' => true],
+                ['title' => 'Gizli slayt', 'image' => 'sliders/draft.webp', 'is_active' => false],
+            ],
+        ]);
+
+        $editor = Livewire::test(EditSlider::class, ['record' => $record->getKey()])
+            ->assertSee('Canlı slayt önizlemesi');
+        $repeater = $editor->instance()->form->getComponent('slides');
+        [$first, $second] = array_keys($editor->get('data.slides'));
+        $editor->assertSet("data.slides.$first.is_active", true)
+            ->call('mountAction', 'moveUp', ['item' => $second], ['schemaComponent' => $repeater->getKey()])
+            ->set("data.slides.$second.secondary_button_text", 'İletişime geç')
+            ->set("data.slides.$second.secondary_button_url", '/iletisim')
+            ->call('save')->assertHasNoErrors();
+
+        $record->refresh();
+        $this->assertSame(['İkinci slayt', 'İlk slayt', 'Gizli slayt'], array_column($record->orderedSlides(), 'title'));
+        $this->assertSame(['İkinci slayt', 'İlk slayt'], array_column($record->publishedSlides(), 'title'));
+        $this->assertSame('sliders/second.webp', $record->image);
+        $this->assertSame('/iletisim', $record->publishedSlides()[0]['secondary_button_url']);
+
+        $this->get('http://slider-edit.test/')->assertOk()
+            ->assertSeeInOrder(['İkinci slayt', 'İlk slayt'])
+            ->assertDontSee('Gizli slayt');
     }
 
     public function test_available_pro_resources_render_their_lists_and_creation_forms(): void
@@ -227,6 +264,15 @@ class PanelWorkspaceTest extends TestCase
             ->assertSet('data.hero_title', \App\Support\MoonPikStudio::TITLE)
             ->call('create')->assertHasNoFormErrors();
         $this->assertSame('services', Setting::sole()->home_sections[0]['key']);
+        Livewire::test(EditSetting::class, ['record' => Setting::sole()->getKey()])
+            ->fillForm(['presentation' => ['showcase_order' => [
+                ['project' => 'promptvido'],
+                ['project' => 'berbergo-store'],
+            ]]])
+            ->call('save')->assertHasNoFormErrors();
+        $this->get('http://moonpik.com/')->assertOk()
+            ->assertSeeInOrder(['id="desktop-showcase-tab-5"', 'id="desktop-showcase-tab-1"'], false)
+            ->assertDontSee('id="desktop-showcase-tab-0"', false);
         Livewire::test(\App\Filament\App\Resources\Services\Pages\ListServices::class)
             ->callAction('importStudio')->assertHasNoActionErrors();
         $this->assertSame(12, \App\Models\Service::count());

@@ -83,7 +83,7 @@ class SectorSiteController
         if ($data['arkon']) {
             $data['services'] = tenant()->publishesModule('services') ? Service::query()->where('is_active', true)->orderBy('order')->get() : collect();
             $data['slides'] = tenant()->publishesModule('sliders')
-                ? (Slider::query()->where('is_active', true)->orderBy('order')->first()?->slides ?? []) : [];
+                ? (Slider::query()->where('is_active', true)->orderBy('order')->first()?->publishedSlides() ?? []) : [];
         }
 
         return $this->render('home', $data + compact('profile', 'groups', 'headline'), $data['arkon'] ? 'themes.arkon.home' : null);

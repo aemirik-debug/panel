@@ -3,6 +3,7 @@
 namespace App\Filament\App\Resources\Settings;
 
 use App\Filament\App\Resources\Settings\Pages;
+use App\Filament\App\Resources\Sliders\SliderResource;
 use App\Filament\Traits\HasPackageModule;
 use App\Models\Setting;
 use App\Support\MoonPikStudio;
@@ -22,6 +23,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 
 class SettingResource extends Resource
@@ -150,6 +152,24 @@ class SettingResource extends Resource
 
                         Tab::make('Ana Sayfa')->key('anasayfa')->icon('heroicon-o-home')
                             ->schema([
+                                View::make('filament.app.components.editor-banner')->viewData(fn (): array => [
+                                    'label' => 'Ana sayfa düzeni',
+                                    'heading' => $studio ? 'Ana Sayfa Vitrini' : 'Ana Sayfa Bölümleri',
+                                    'description' => 'Açılış içeriğini ve bölümlerin ziyaretçiye gösterim sırasını yönetin.',
+                                    'links' => ! $studio && SliderResource::canAccess() ? ['Slaytları düzenle' => SliderResource::editorUrl()] : [],
+                                ]),
+                                Section::make('Ana sayfa proje vitrini')
+                                    ->description('MoonPik ana sayfasında gösterilecek projeleri seçin ve gösterim sırasına dizin. Taslak projeler sitede görünmez.')
+                                    ->visible($studio)
+                                    ->schema([
+                                        Repeater::make('presentation.showcase_order')->label('Vitrin sırası')
+                                            ->simple(Select::make('project')->label('Proje')->options(MoonPikStudio::showcaseOptions())->required()
+                                                ->disableOptionsWhenSelectedInSiblingRepeaterItems())
+                                            ->default(MoonPikStudio::showcaseOrder(null))
+                                            ->reorderableWithDragAndDrop()->reorderableWithButtons()
+                                            ->minItems(1)->maxItems(count(MoonPikStudio::showcaseOptions()))
+                                            ->addActionLabel('Vitrine proje ekle'),
+                                    ]),
                                 Section::make('İlk görünen alan')
                                     ->description($studio ? 'MoonPik açılışını buradan düzenleyin. Kapak yüklemezseniz ay manzarası kullanılır.' : 'Açılış başlığını, kapak görselini ve ana düğmeyi düzenleyin.')
                                     ->collapsible()

@@ -35,7 +35,9 @@
         $sections = collect(\App\Support\MoonPikStudio::sections($settings?->home_sections))->where('is_visible', true)->pluck('key');
         $featureProjects ??= collect();
         $featuredSlugs = array_keys(\App\Support\MoonPikStudio::PROJECTS + \App\Support\MoonPikStudio::OWN_PRODUCTS);
-        $visibleFeatured = collect($featuredSlugs)->filter(fn ($slug) => $featureProjects->has($slug));
+        $visibleFeatured = collect(\App\Support\MoonPikStudio::showcaseOrder($settings?->home_sections))
+            ->filter(fn ($slug) => $featureProjects->has($slug))
+            ->mapWithKeys(fn ($slug) => [array_search($slug, $featuredSlugs, true) => $slug]);
         $showProjectLinks = $sections->contains('references') && $featureProjects->isNotEmpty();
     @endphp
     @foreach (['desktop', 'mobile'] as $device)

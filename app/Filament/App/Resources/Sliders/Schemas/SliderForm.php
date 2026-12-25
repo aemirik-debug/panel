@@ -2,207 +2,125 @@
 
 namespace App\Filament\App\Resources\Sliders\Schemas;
 
+use App\Filament\App\Resources\CustomPages\CustomPageResource;
+use App\Filament\App\Resources\Settings\SettingResource;
+use App\Models\Slider;
+use App\Support\SiteTheme;
+use Closure;
+use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Schema; 
+use Filament\Schemas\Components\View;
+use Filament\Schemas\Schema;
 
 class SliderForm
 {
     public static function configure(Schema $schema): Schema
     {
-        return $schema
-            ->components([
-                Section::make('Vitrin düzeni')
-                    ->description('Görsellerin ana sayfada nasıl yerleşeceğini seçin.')
-                    ->schema([
-                        Radio::make('slider_model')
-                            ->label('Görünüm')
-                            ->options([
-                                'full_width' => 'Tam genişlik',
-                                'split_layout' => 'Bölünmüş',
-                            ])
-                            ->descriptions([
-                                'full_width' => 'Tam genişlikte büyük görseller. Başlık, alt metin ve buton alanları ile kullanılır.',
-                                'split_layout' => 'Solda büyük kayan görsel, sağda iki sabit görsel ve açıklama alanları ile kullanılır.',
-                            ])
-                            ->columns(2)
-                            ->live()
-                            ->required(),
-                    ])
-                    ->columnSpanFull(),
-                
-                // ==========================================
-                // MODEL 1: TAM GENISLIK SLIDER
-                // ==========================================
-                Section::make('Vitrin görselleri ve metinleri')
-                    ->description('Tam genişlik vitrin için görsellerinizi ve içeriklerinizi ekleyin. + butonuna basarak yeni görsel ekleyebilirsiniz.')
-                    ->visible(fn (Get $get) => $get('slider_model') === 'full_width')
-                    ->schema([
-                        Repeater::make('slides')
-                            ->label('')
-                            ->schema([
-                                FileUpload::make('image')
-                                    ->label('Vitrin görseli')
-                                    ->helperText('Görsel otomatik olarak 1920x900 boyutuna optimize edilecektir.')
-                                    ->image()
-                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                                    ->maxSize(5120)
-                                    ->imageResizeMode('cover')
-                                    ->imageCropAspectRatio('16:9')
-                                    ->imageResizeTargetWidth('1920')
-                                    ->imageResizeTargetHeight('900')
-                                    ->fetchFileInformation(false)
-                                    ->directory('sliders')
-                                    ->disk('public')
-                                    ->visibility('public')
-                                    ->required()
-                                    ->columnSpanFull(),
+        return $schema->components([
+            View::make('filament.app.components.editor-banner')
+                ->viewData([
+                    'label' => 'Vitrin ve slaytlar',
+                    'heading' => 'Ana Sayfa ve Slayt Düzenleyici',
+                    'description' => 'Slaytlarınızı ekleyin, yayın sırasını belirleyin ve değişiklikleri önizleyin.',
+                    'links' => array_filter([
+                        'Ana sayfa bölümleri' => SettingResource::canAccess()
+                            ? SettingResource::getUrl('index', ['ayar-sekmesi' => 'anasayfa']) : null,
+                        'Sayfalar ve menüler' => CustomPageResource::canAccess() ? CustomPageResource::getUrl() : null,
+                    ]),
+                ])
+                ->columnSpanFull(),
 
-                                TextInput::make('title')
-                                    ->label('Ana Başlık')
-                                    ->helperText('Boş bırakılırsa görsel üstünde başlık gösterilmez.')
-                                    ->columnSpanFull(),
+            Section::make('Vitrin düzeni ve yayını')
+                ->schema([
+                    Radio::make('slider_model')
+                        ->label('Vitrin biçimi')
+                        ->options(['full_width' => 'Tam genişlik', 'split_layout' => 'Bölünmüş'])
+                        ->columns(2)
+                        ->default('full_width')
+                        ->live()
+                        ->required(),
+                    Toggle::make('is_active')
+                        ->label('Vitrin yayında')
+                        ->helperText('Vitrin kapalıysa bütün slaytları saklanır ve ziyaretçilerden gizlenir.')
+                        ->default(true),
+                ])
+                ->columns(['md' => 2])
+                ->collapsible()
+                ->collapsed()
+                ->persistCollapsed()
+                ->columnSpanFull(),
 
-                                TextInput::make('subtitle')
-                                    ->label('Alt Metin / İçerik')
-                                    ->helperText('Boş bırakılırsa alt metin gösterilmez.')
-                                    ->columnSpanFull(),
+            Repeater::make('slides')
+                ->label('Slaytlar')
+                ->hiddenLabel()
+                ->view('filament.app.components.slider-editor')
+                ->schema([
+                    TextInput::make('eyebrow')->label('Üst rozet / etiket')->maxLength(90),
+                    TextInput::make('nav_label')->label('Kart menüsündeki kısa ad')->maxLength(36),
+                    self::image('image', 'Arka plan görseli', '16:9', 1920, 1080)->required()->columnSpanFull(),
+                    TextInput::make('title')->label('Ana başlık')->maxLength(255)->columnSpanFull(),
+                    Textarea::make('subtitle')->label('Kısa açıklama')->maxLength(255)->rows(2)->columnSpanFull(),
+                    TextInput::make('button_text')->label('Birincil buton metni')->maxLength(100),
+                    self::link('button_url', 'Birincil buton bağlantısı'),
+                    TextInput::make('secondary_button_text')->label('İkincil buton metni')->maxLength(100),
+                    self::link('secondary_button_url', 'İkincil buton bağlantısı'),
+                    Toggle::make('is_active')->label('Slayt yayında')->default(true),
+                ])
+                ->columns(['md' => 2])
+                ->defaultItems(1)
+                ->minItems(1)
+                ->maxItems(10)
+                ->reorderableWithButtons()
+                ->addActionLabel('Yeni slayt ekle')
+                ->addAction(fn (Action $action): Action => $action->icon('heroicon-o-plus')->color('primary')
+                    ->after(function (Repeater $component): void {
+                        $component->getLivewire()->dispatch('moonpik-slide-added', key: (string) array_key_last($component->getRawState()));
+                    }))
+                ->deleteAction(fn (Action $action): Action => $action->label('Slaytı kaldır')->requiresConfirmation())
+                ->columnSpanFull(),
 
-                                TextInput::make('button_text')
-                                    ->label('Buton Yazısı')
-                                    ->placeholder('Örn: Başlayın, İncele, Detaylar'),
+            Section::make('Sağ taraftaki sabit görseller')
+                ->description('Bölünmüş vitrinde kayan slaytların yanında görünür.')
+                ->visible(fn (Get $get): bool => $get('slider_model') === 'split_layout')
+                ->schema([
+                    self::image('right_top_image', 'Sağ üst görsel', '2:1', 900, 450),
+                    self::image('right_bottom_image', 'Sağ alt görsel', '2:1', 900, 450),
+                    TextInput::make('right_top_caption')->label('Sağ üst görsel metni')->maxLength(255),
+                    TextInput::make('right_bottom_caption')->label('Sağ alt görsel metni')->maxLength(255),
+                ])
+                ->columns(['md' => 2])
+                ->columnSpanFull()
+                ->collapsible(),
+        ]);
+    }
 
-                                TextInput::make('button_url')
-                                    ->label('Buton Linki')
-                                    ->url()
-                                    ->placeholder('Örn: https://example.com'),
-                            ])
-                            ->defaultItems(1)
-                            ->minItems(1)
-                            ->maxItems(10)
-                            ->reorderable()
-                            ->collapsible()
-                            ->itemLabel(fn (?array $state): string => 
-                                !empty($state['title'] ?? null) ? $state['title'] : 'Slide')
-                            ->addActionLabel('+ Yeni Slide Ekle')
-                            ->columns(2),
-                    ])
-                    ->columnSpanFull()
-                    ->collapsible(),
-                
-                // ==========================================
-                // MODEL 2: SPLIT LAYOUT (Sol Kayar + Sag Sabit)
-                // ==========================================
-                Section::make('Soldaki kayan görseller')
-                    ->description('Solda görünecek kayan görsel görsellerinizi ekleyin. + butonuna basarak yeni görsel ekleyebilirsiniz.')
-                    ->visible(fn (Get $get) => $get('slider_model') === 'split_layout')
-                    ->schema([
-                        Repeater::make('slides')
-                            ->label('')
-                            ->schema([
-                                FileUpload::make('image')
-                                    ->label('Sol Büyük Görsel')
-                                    ->helperText('Görsel otomatik olarak 1920x900 boyutuna optimize edilecektir.')
-                                    ->image()
-                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                                    ->maxSize(5120)
-                                    ->imageResizeMode('cover')
-                                    ->imageCropAspectRatio('16:9')
-                                    ->imageResizeTargetWidth('1920')
-                                    ->imageResizeTargetHeight('900')
-                                    ->fetchFileInformation(false)
-                                    ->directory('sliders')
-                                    ->disk('public')
-                                    ->visibility('public')
-                                    ->required()
-                                    ->columnSpanFull(),
+    private static function link(string $name, string $label): TextInput
+    {
+        return TextInput::make($name)->label($label)->placeholder('/iletisim')->maxLength(255)
+            ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                if (! is_string($value) || ! SiteTheme::safeLink($value)) {
+                    $fail('Geçerli bir site içi yol veya HTTP(S) adresi girin.');
+                }
+            });
+    }
 
-                                TextInput::make('title')
-                                    ->label('Ana Başlık')
-                                    ->helperText('Boş bırakılırsa başlık gösterilmez.')
-                                    ->columnSpanFull(),
-
-                                TextInput::make('subtitle')
-                                    ->label('Alt Metin / İçerik')
-                                    ->helperText('Boş bırakılırsa alt metin gösterilmez.')
-                                    ->columnSpanFull(),
-                            ])
-                            ->defaultItems(1)
-                            ->minItems(1)
-                            ->maxItems(10)
-                            ->reorderable()
-                            ->collapsible()
-                            ->itemLabel(fn (?array $state): string => 
-                                !empty($state['title'] ?? null) ? $state['title'] : 'Slide')
-                            ->addActionLabel('+ Yeni Slide Ekle')
-                            ->columns(1),
-                    ])
-                    ->columnSpanFull()
-                    ->collapsible(),
-
-                Section::make('Sağ Taraf - Sabit Görseller')
-                    ->description('Sağ tarafta sabit olarak görünecek üst ve alt görselleri yükleyin.')
-                    ->visible(fn (Get $get) => $get('slider_model') === 'split_layout')
-                    ->schema([
-                        FileUpload::make('right_top_image')
-                            ->label('Sağ Üst Sabit Görsel')
-                            ->helperText('Görsel otomatik olarak 900x450 boyutuna optimize edilecektir.')
-                            ->image()
-                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                            ->maxSize(5120)
-                            ->imageResizeMode('cover')
-                            ->imageCropAspectRatio('2:1')
-                            ->imageResizeTargetWidth('900')
-                            ->imageResizeTargetHeight('450')
-                            ->fetchFileInformation(false)
-                            ->directory('sliders')
-                            ->disk('public')
-                            ->visibility('public')
-                            ->columnSpanFull(),
-
-                        TextInput::make('right_top_caption')
-                            ->label('Sağ Üst Görsel Altı Slogan')
-                            ->helperText('Boş ise slogan gösterilmez.')
-                            ->columnSpanFull(),
-
-                        FileUpload::make('right_bottom_image')
-                            ->label('Sağ Alt Sabit Görsel')
-                            ->helperText('Görsel otomatik olarak 900x450 boyutuna optimize edilecektir.')
-                            ->image()
-                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                            ->maxSize(5120)
-                            ->imageResizeMode('cover')
-                            ->imageCropAspectRatio('2:1')
-                            ->imageResizeTargetWidth('900')
-                            ->imageResizeTargetHeight('450')
-                            ->fetchFileInformation(false)
-                            ->directory('sliders')
-                            ->disk('public')
-                            ->visibility('public')
-                            ->columnSpanFull(),
-
-                        TextInput::make('right_bottom_caption')
-                            ->label('Sağ Alt Görsel Altı Slogan')
-                            ->helperText('Boş ise slogan gösterilmez.')
-                            ->columnSpanFull(),
-                    ])
-                    ->columnSpanFull()
-                    ->collapsible(),
-
-                Section::make('Yayın Ayarları')
-                    ->description('Vitrini yayından kaldırdığınızda görselleriniz korunur.')
-                    ->schema([
-                        Toggle::make('is_active')
-                            ->label('Vitrin yayında')
-                            ->helperText('Aktif edilirse anasayfada görünür.')
-                            ->default(true),
-                    ])
-                    ->columnSpanFull(),
-            ]);
+    private static function image(string $name, string $label, string $ratio, int $width, int $height): FileUpload
+    {
+        return FileUpload::make($name)->label($label)->image()
+            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(5120)
+            ->imageResizeMode('cover')->imageCropAspectRatio($ratio)
+            ->imageResizeTargetWidth((string) $width)->imageResizeTargetHeight((string) $height)
+            ->fetchFileInformation(false)->directory('sliders')->disk('public')->visibility('public')
+            ->preventFilePathTampering(allowFilePathUsing: $name === 'image'
+                ? fn (?Slider $record, string $file): bool => $record !== null && in_array($file, array_column($record->orderedSlides(), 'image'), true)
+                : null)
+            ->live();
     }
 }

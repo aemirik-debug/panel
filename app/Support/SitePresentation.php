@@ -30,6 +30,14 @@ class SitePresentation
         $clean['custom_menu'] = (bool) ($settings['custom_menu'] ?? false);
         $clean['show_module_index'] = (bool) ($settings['show_module_index'] ?? true);
 
+        if (is_array($settings['showcase_order'] ?? null)) {
+            $knownProjects = MoonPikStudio::PROJECTS + MoonPikStudio::OWN_PRODUCTS;
+            $clean['showcase_order'] = array_values(array_unique(array_filter(
+                $settings['showcase_order'],
+                fn ($slug): bool => is_string($slug) && isset($knownProjects[$slug]),
+            )));
+        }
+
         return $clean;
     }
 

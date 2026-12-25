@@ -13,9 +13,7 @@
             ? \App\Models\Announcement::active()->latest()->limit(tenant()->package === 'baslangic' ? 1 : 3)->get()
             : collect();
         $slides = $sliders->flatMap(function ($slider) {
-            $items = collect($slider->slides ?: [
-                ['image' => $slider->image, 'title' => $slider->title, 'subtitle' => $slider->subtitle, 'button_url' => $slider->button_url],
-            ]);
+            $items = collect($slider->publishedSlides());
 
             return $items->concat([
                 ['image' => $slider->right_top_image, 'title' => $slider->right_top_caption],
@@ -73,14 +71,25 @@
                     <x-site.section title="Öne çıkanlar" id="one-cikanlar">
                         <div class="grid auto-cols-[84%] grid-flow-col gap-4 overflow-x-auto pb-3 snap-x snap-mandatory sm:auto-cols-[54%] lg:auto-cols-[35%]" tabindex="0" aria-label="Öne çıkan görseller">
                             @foreach ($slides as $slide)
+                                @php
+                                    $mainSlideLink = \App\Support\SitePresentation::link($slide['button_url'] ?? null, tenant());
+                                    $otherSlideLink = \App\Support\SitePresentation::link($slide['secondary_button_url'] ?? null, tenant());
+                                @endphp
                                 <figure class="site-card snap-start">
                                     <div class="aspect-[16/10] bg-paper">
                                         <x-site.image :path="$slide['image']" :alt="$slide['title'] ?? ''" />
                                     </div>
-                                    @if (filled($slide['title'] ?? null) || filled($slide['subtitle'] ?? null))
+                                    @if (filled($slide['title'] ?? null) || filled($slide['subtitle'] ?? null) || filled($slide['eyebrow'] ?? null) || $mainSlideLink || $otherSlideLink)
                                         <figcaption class="grid gap-2 p-4 text-sm">
+                                            @if (filled($slide['eyebrow'] ?? null)) <span class="site-kicker">{{ $slide['eyebrow'] }}</span> @endif
                                             <strong>{{ $slide['title'] ?? '' }}</strong>
                                             <span class="text-muted">{{ $slide['subtitle'] ?? '' }}</span>
+                                            @if ($mainSlideLink && filled($slide['button_text'] ?? null))
+                                                <a href="{{ $mainSlideLink }}" class="site-link">{{ $slide['button_text'] }}</a>
+                                            @endif
+                                            @if ($otherSlideLink && filled($slide['secondary_button_text'] ?? null))
+                                                <a href="{{ $otherSlideLink }}" class="site-link">{{ $slide['secondary_button_text'] }}</a>
+                                            @endif
                                         </figcaption>
                                     @endif
                                 </figure>

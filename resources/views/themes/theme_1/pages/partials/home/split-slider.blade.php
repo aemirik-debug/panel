@@ -6,12 +6,23 @@
         <div id="split-left-carousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="4500">
           <div class="carousel-inner">
             @foreach($allSplitSlides as $index => $slide)
+              @php
+                $mainLink = \App\Support\SiteTheme::safeLink($slide['button_url'] ?? null);
+                $otherLink = \App\Support\SiteTheme::safeLink($slide['secondary_button_url'] ?? null);
+              @endphp
               <div class="carousel-item {{ $index === 0 ? 'active' : '' }}">
                 <div class="split-left-slide">
                   <img src="{{ asset('storage/' . $slide['image']) }}" alt="{{ $slide['title'] ?? 'Slider' }}">
-                  @if(!empty($slide['title']) || !empty($slide['subtitle']))
+                  @if(!empty($slide['title']) || !empty($slide['subtitle']) || !empty($slide['eyebrow']) || $mainLink || $otherLink)
                     <div class="split-caption">
+                      @if (filled($slide['eyebrow'] ?? null)) <small>{{ $slide['eyebrow'] }}</small> @endif
                       <div>{{ trim(($slide['title'] ?? '') . ' ' . ($slide['subtitle'] ?? '')) }}</div>
+                      @if ($mainLink && filled($slide['button_text'] ?? null))
+                        <a href="{{ $mainLink }}" class="btn btn-light btn-sm">{{ $slide['button_text'] }}</a>
+                      @endif
+                      @if ($otherLink && filled($slide['secondary_button_text'] ?? null))
+                        <a href="{{ $otherLink }}" class="btn btn-outline-light btn-sm">{{ $slide['secondary_button_text'] }}</a>
+                      @endif
                     </div>
                   @endif
                 </div>

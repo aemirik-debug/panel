@@ -47,6 +47,15 @@ class SliderResource extends Resource
         return 'Görsel vitrin';
     }
 
+    public static function editorUrl(): string
+    {
+        $slider = Slider::query()->where('is_active', true)->orderBy('order')->first();
+
+        return $slider && static::canEdit($slider)
+            ? static::getUrl('edit', ['record' => $slider])
+            : static::getUrl();
+    }
+
     public static function form(Schema $schema): Schema
     {
         return SliderForm::configure($schema);

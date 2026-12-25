@@ -14,7 +14,7 @@ class CreateSetting extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        if (isset($data['presentation']) && tenant()?->sectorProfile()) {
+        if (isset($data['presentation']) && (tenant()?->sectorProfile() || \App\Support\MoonPikStudio::active())) {
             $data['home_sections'][] = ['key' => \App\Support\SitePresentation::KEY, 'value' => $data['presentation']];
         }
         unset($data['presentation']);

@@ -16,6 +16,7 @@ use App\Filament\App\Resources\Post\PostResource;
 use App\Filament\App\Resources\ProductResource;
 use App\Filament\App\Resources\Services\ServiceResource;
 use App\Filament\App\Resources\Settings\SettingResource;
+use App\Filament\App\Resources\Sliders\SliderResource;
 use App\Filament\App\Resources\SupportTickets\SupportTicketResource;
 use App\Models\SectorEntry;
 use App\Models\SectorRequest;
@@ -86,6 +87,10 @@ class Dashboard extends BaseDashboard
         $totalContent = 0;
         $studio = MoonPikStudio::active();
 
+        if (! $studio && SliderResource::canAccess()) {
+            $actions[] = ['Slayt ve vitrini düzenle', 'photo', SliderResource::editorUrl()];
+        }
+
         if (SettingResource::canAccess()) {
             $settings = SettingResource::getEloquentQuery()->first(['id', 'site_name', 'phone', 'email', 'logo', 'hero_title', 'meta_description']);
             if ($settings ? SettingResource::canEdit($settings) : SettingResource::canCreate()) {
@@ -94,7 +99,7 @@ class Dashboard extends BaseDashboard
                 $steps[] = ['Telefon veya e-posta', filled($settings?->phone) || filled($settings?->email), $settingsUrl];
                 $steps[] = ['Açılış alanı', filled($settings?->hero_title), $settingsUrl.'?ayar-sekmesi=anasayfa'];
                 $steps[] = ['Arama sonucu açıklaması', filled($settings?->meta_description), $settingsUrl.'?ayar-sekmesi=arama'];
-                $actions[] = ['Ana sayfayı düzenle', 'squares-2x2', $settingsUrl.'?ayar-sekmesi=anasayfa'];
+                $actions[] = [$studio ? 'Ana sayfa vitrinini düzenle' : 'Ana sayfayı düzenle', 'squares-2x2', $settingsUrl.'?ayar-sekmesi=anasayfa'];
             }
         }
 
