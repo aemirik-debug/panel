@@ -34,6 +34,9 @@
                 <a href="mailto:{{ $companyEmail }}">{{ $companyEmail }}</a>
                 <a href="tel:{{ $companyPhoneLink }}">{{ $companyPhone }}</a>
                 <p>{{ $companyAddress }}</p>
+                @foreach (\App\Support\MoonPikStudio::SOCIAL as $network => $url)
+                    <a href="{{ $url }}" rel="me noopener noreferrer" aria-label="Moonpik Teknoloji {{ $network }}">{{ $network }}</a>
+                @endforeach
             </address>
         </div>
 

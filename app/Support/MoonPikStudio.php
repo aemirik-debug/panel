@@ -12,9 +12,12 @@ final class MoonPikStudio
 {
     public const TITLE = 'Fikirden ürüne, size özel yazılım.';
     public const INTRO = 'Web siteleri, mobil uygulamalar, oyunlar ve yapay zekâ destekli iş yazılımları geliştiriyoruz. İlk tasarımdan yayına kadar yanınızdayız.';
-    // Public MoonPik company information published by BerberGo's ecosystem footer.
+    public const SOCIAL = [
+        'Instagram' => 'https://www.instagram.com/moonpikteknoloji/',
+        'Facebook' => 'https://www.facebook.com/profile.php?id=61598234065294',
+    ];
     public const CONTACT = [
-        'email' => 'iletisim@berbergo.com.tr',
+        'email' => 'iletisim@moonpik.com',
         'phone' => '0545 884 05 75',
         'address' => 'Karasenir Mahallesi, Tamlar Küme Evleri No:10, 05110 Merkez/Amasya, Türkiye',
     ];

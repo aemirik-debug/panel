@@ -32,6 +32,9 @@
         'X' => SiteTheme::safeLink($social?->twitter),
         'WhatsApp' => $whatsapp ? 'https://wa.me/'.$whatsapp.($social?->whatsapp_message ? '?'.http_build_query(['text' => $social->whatsapp_message]) : '') : null,
     ]);
+    if ($studio) {
+        $socialLinks = array_replace($socialLinks, \App\Support\MoonPikStudio::SOCIAL);
+    }
     $organization = array_filter([
         '@type' => 'Organization',
         '@id' => url('/').'#kurum',

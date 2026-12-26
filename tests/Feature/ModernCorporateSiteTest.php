@@ -168,6 +168,11 @@ class ModernCorporateSiteTest extends TestCase
             $this->assertSame(1, preg_match('~<script type="application/ld\+json">(.+?)</script>~s', $html, $json));
             $graph = json_decode($json[1], true, 512, JSON_THROW_ON_ERROR)['@graph'];
             $website = collect($graph)->firstWhere('@type', 'WebSite');
+            $profiles = collect($graph)->firstWhere('@type', 'Organization')['sameAs'] ?? [];
+            foreach (\App\Support\MoonPikStudio::SOCIAL as $url) {
+                $this->assertContains($url, $profiles);
+                $this->assertSame(2, substr_count($html, 'href="'.e($url).'"'));
+            }
             if ($path === '/') {
                 $this->assertSame('MoonPik Teknoloji', $website['name']);
                 $this->assertSame('MoonPik', $website['alternateName']);
@@ -180,6 +185,7 @@ class ModernCorporateSiteTest extends TestCase
         $this->assertSame('Ana sayfaya özel açıklama', $descriptions['/']);
         $this->assertCount(6, array_unique($descriptions));
         $this->get('http://independent.test/')->assertOk()->assertDontSee('G-TEST123456')
+            ->assertDontSee('moonpikteknoloji')->assertDontSee('61598234065294')
             ->assertDontSee('"@type":"WebSite"', false);
     }
 
