@@ -186,6 +186,7 @@ class ModernCorporateSiteTest extends TestCase
         $this->assertCount(6, array_unique($descriptions));
         $this->get('http://independent.test/')->assertOk()->assertDontSee('G-TEST123456')
             ->assertDontSee('moonpikteknoloji')->assertDontSee('61598234065294')
+            ->assertDontSee('linkedin.com/company/moonpik-teknoloji-group')
             ->assertDontSee('"@type":"WebSite"', false);
     }
 

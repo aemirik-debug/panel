@@ -15,6 +15,7 @@ final class MoonPikStudio
     public const SOCIAL = [
         'Instagram' => 'https://www.instagram.com/moonpikteknoloji/',
         'Facebook' => 'https://www.facebook.com/profile.php?id=61598234065294',
+        'LinkedIn' => 'https://www.linkedin.com/company/moonpik-teknoloji-group/',
     ];
     public const CONTACT = [
         'email' => 'iletisim@moonpik.com',
