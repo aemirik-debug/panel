@@ -27,6 +27,14 @@ class MoonPikSiteController extends Controller
 
         $settings ??= Setting::first();
 
+        $descriptions = [
+            'services' => 'Web sitesi, mobil uygulama, CRM, ERP, pazaryeri ve yapay zekâ projelerinde MoonPik’in sunduğu hizmetleri ve teslim kapsamlarını inceleyin.',
+            'projects' => 'BerberGo Beauty, BerberGo Store ve MoonPik Panel dâhil geliştirdiğimiz ürünleri, kurumsal projeleri ve her projede çözdüğümüz sorunları keşfedin.',
+            'contact' => 'Web, mobil uygulama veya özel yazılım projeniz için MoonPik Teknoloji’den teklif alın. Amasya ofisimizin adresine ve iletişim bilgilerine ulaşın.',
+            'sectors' => 'Salon yönetiminden eğitime ve emlağa kadar farklı sektörler için web sitesi, randevu, satış ve iş takibi çözümlerini inceleyin.',
+            'about' => 'Amasya merkezli MoonPik Teknoloji’yi tanıyın. Web ve mobil uygulamalarda tasarımdan yazılım geliştirmeye ve yayına kadar nasıl çalıştığımızı öğrenin.',
+        ];
+
         $data['featureProjects'] = MoonPikStudio::projects()->toBase()->keyBy('slug');
 
         $project = $data['activeProject'] ?? null;
@@ -56,6 +64,7 @@ class MoonPikSiteController extends Controller
             'settings' => $settings,
             'screen' => $page,
             'screenTitle' => $headings[$page],
+            'screenDescription' => $descriptions[$page] ?? null,
         ]);
     }
 }

@@ -2,7 +2,7 @@
     @php
         $analyticsId = \App\Support\SiteQuality::analytics($settings ?? null);
         $pixelId = \App\Support\SiteQuality::settings($settings ?? null)['meta_pixel'] ?? null;
-        $en = app()->getLocale() === 'en';
+        $en = !($studio ?? false) && app()->getLocale() === 'en';
     @endphp
     @if ($analyticsId || $pixelId)
         <aside class="mp-consent" data-site-measurement data-ga="{{ $analyticsId }}" data-pixel="{{ $pixelId }}" data-lead="{{ session('site_lead') }}" aria-label="{{ $en ? 'Privacy preferences' : 'Gizlilik tercihleri' }}" hidden>

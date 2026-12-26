@@ -3,12 +3,13 @@
 @if ($screenTitle)
     @section('title', $screenTitle . ' · MoonPik Teknoloji')
 @endif
-@isset($activeService)
+@if (isset($activeService))
     @section('meta_description', $activeService->meta_description ?: strip_tags((string) $activeService->short_description))
-@endisset
-@isset($activeProject)
+@elseif (isset($activeProject))
     @section('meta_description', \App\Support\SiteQuality::description($activeProject->description, $featuredApplication['description'] ?? null))
-@endisset
+@elseif (isset($screenDescription))
+    @section('meta_description', $screenDescription)
+@endif
 
 @section('content')
     @php

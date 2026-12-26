@@ -143,6 +143,46 @@ class ModernCorporateSiteTest extends TestCase
         $this->get(str_replace('modern.test', 'other.test', $signed))->assertForbidden();
     }
 
+    public function test_moonpik_metadata_and_turkish_privacy_choices_are_isolated(): void
+    {
+        $site = $this->site('studio', SiteTheme::CORPORATE);
+        $site->domains()->create(['domain' => 'moonpik.com']);
+        $this->site('independent', SiteTheme::CORPORATE);
+        $site->run(fn () => Setting::create([
+            'site_name' => 'MoonPik Teknoloji',
+            'meta_description' => 'Ana sayfaya özel açıklama',
+            'google_analytics' => 'G-TEST123456',
+        ]));
+        app()->setLocale('en');
+        $descriptions = [];
+        foreach (['/', '/hakkimizda', '/projeler', '/sektorler', '/hizmetler', '/iletisim'] as $path) {
+            $html = $this->get('http://moonpik.com'.$path)->assertOk()
+                ->assertSee('Gizlilik tercihleri')
+                ->assertSee('Ziyaret ölçümü')
+                ->assertDontSee('Privacy preferences')
+                ->assertSee('data-ga="G-TEST123456"', false)
+                ->getContent();
+            $this->assertSame(1, preg_match_all('/<meta name="description" content="([^"]+)"/', $html, $description));
+            $descriptions[$path] = html_entity_decode($description[1][0], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $this->assertLessThanOrEqual(160, mb_strlen($descriptions[$path]));
+            $this->assertSame(1, preg_match('~<script type="application/ld\+json">(.+?)</script>~s', $html, $json));
+            $graph = json_decode($json[1], true, 512, JSON_THROW_ON_ERROR)['@graph'];
+            $website = collect($graph)->firstWhere('@type', 'WebSite');
+            if ($path === '/') {
+                $this->assertSame('MoonPik Teknoloji', $website['name']);
+                $this->assertSame('MoonPik', $website['alternateName']);
+                $this->assertSame('moonpik.com', parse_url($website['url'], PHP_URL_HOST));
+                $this->assertSame($graph[0]['@id'], $website['publisher']['@id']);
+            } else {
+                $this->assertNull($website);
+            }
+        }
+        $this->assertSame('Ana sayfaya özel açıklama', $descriptions['/']);
+        $this->assertCount(6, array_unique($descriptions));
+        $this->get('http://independent.test/')->assertOk()->assertDontSee('G-TEST123456')
+            ->assertDontSee('"@type":"WebSite"', false);
+    }
+
     public function test_moonpik_stitch_pages_and_quotes_are_isolated_to_the_moonpik_site(): void
     {
         $site = $this->site('studio', SiteTheme::CORPORATE);

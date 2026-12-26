@@ -59,6 +59,17 @@
             ]),
         ],
     ];
+    if ($studio && request()->is('/')) {
+        $structuredData['@graph'][] = [
+            '@type' => 'WebSite',
+            '@id' => url('/').'#website',
+            'name' => 'MoonPik Teknoloji',
+            'alternateName' => 'MoonPik',
+            'url' => url('/'),
+            'inLanguage' => 'tr',
+            'publisher' => ['@id' => $organization['@id']],
+        ];
+    }
     if (isset($featuredApplication)) {
         $structuredData['@graph'][] = $featuredApplication;
     }
