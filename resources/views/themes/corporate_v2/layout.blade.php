@@ -108,7 +108,13 @@
         @vite('resources/css/corporate.css')
     @endif
     @if ($studio)
-        @if (! $settings?->favicon)<link rel="icon" href="/studio/mark.svg" type="image/svg+xml">@endif
+        @if (! filled($settings?->favicon))
+            <link rel="icon" type="image/png" sizes="96x96" href="/studio/icons/favicon.png">
+            <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64 128x128 256x256" href="/studio/icons/favicon.ico">
+            <link rel="icon" type="image/png" sizes="32x32" href="/studio/icons/favicon-32x32.png">
+            <link rel="apple-touch-icon" sizes="180x180" href="/studio/icons/apple-touch-icon.png">
+            <link rel="manifest" href="/site.webmanifest">
+        @endif
         <meta property="og:image" content="{{ $shareImage ?? ($settings?->hero_background ? url($publicDisk->url($settings->hero_background)) : url('/studio/lunar-orbit.webp')) }}">
         <meta name="theme-color" content="{{ $stitch ? '#F9F9F9' : '#060613' }}">
         @unless ($stitch) @vite(['resources/css/studio.css', 'resources/js/studio.js']) @endunless

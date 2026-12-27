@@ -184,7 +184,16 @@ class ModernCorporateSiteTest extends TestCase
         }
         $this->assertSame('Ana sayfaya özel açıklama', $descriptions['/']);
         $this->assertCount(6, array_unique($descriptions));
+        $this->get('http://moonpik.com/')->assertOk()
+            ->assertSee('/studio/icons/favicon.png', false)
+            ->assertSee('/studio/icons/apple-touch-icon.png', false)
+            ->assertSee('/site.webmanifest', false);
+        foreach (['favicon.ico' => 'image/x-icon', 'favicon.png' => 'image/png', 'apple-touch-icon.png' => 'image/png', 'site.webmanifest' => 'application/manifest+json'] as $icon => $type) {
+            $this->get('http://moonpik.com/'.$icon)->assertOk()->assertHeader('Content-Type', $type);
+            $this->get('http://independent.test/'.$icon)->assertNotFound();
+        }
         $this->get('http://independent.test/')->assertOk()->assertDontSee('G-TEST123456')
+            ->assertDontSee('/studio/icons/', false)
             ->assertDontSee('moonpikteknoloji')->assertDontSee('61598234065294')
             ->assertDontSee('linkedin.com/company/moonpik-teknoloji-group')
             ->assertDontSee('"@type":"WebSite"', false);
