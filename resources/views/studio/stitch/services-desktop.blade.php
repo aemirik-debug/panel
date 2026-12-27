@@ -90,7 +90,7 @@
           </button>
           <button type="button" role="tab" aria-selected="false" data-mp-action="action-3" data-arch-tab="1" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm text-left border-b-2 border-transparent hover:bg-light-surface-container transition-colors duration-state-change">
             <div class="flex h-9 w-11 shrink-0 items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-1">
-              <img src="/studio/brand-berbergo-beauty.png" alt="BerberGo Beauty logosu" class="h-full w-full object-contain" loading="lazy" decoding="async">
+              <img src="/studio/brand-berbergo-beauty.webp" alt="BerberGo Beauty logosu" class="h-full w-full object-contain" loading="lazy" decoding="async">
             </div>
             <div class="flex min-w-0 flex-col">
               <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">02 · MOBİL &amp; CRM</span>
@@ -198,7 +198,7 @@
             <p class="md:col-span-5 font-body text-body-md text-light-on-surface-variant">Yönetim panelli mimari; sayfalar, duyurular ve referanslar kolayca düzenlenir.</p>
             <div class="md:col-span-3 flex items-center md:justify-end gap-2">
               <div class="flex h-7 w-9 shrink-0 items-center justify-center rounded border border-light-outline-variant bg-light-surface p-0.5">
-                <img src="/studio/stitch/istanbul-berberler-odasi.png" alt="İst. Berberler Odası" class="h-full w-full object-contain" loading="lazy" decoding="async">
+                <img src="/studio/stitch/istanbul-berberler-odasi.webp" alt="İst. Berberler Odası" class="h-full w-full object-contain" loading="lazy" decoding="async">
               </div>
               <span class="font-label text-label-sm text-moonpik-teal">İst. Berberler Odası</span>
             </div>
@@ -212,7 +212,7 @@
             <p class="md:col-span-5 font-body text-body-md text-light-on-surface-variant">Müşteri uygulamaları, randevu, üyelik, anlık bildirim ve mobil alışveriş akışları.</p>
             <div class="md:col-span-3 flex items-center md:justify-end gap-2">
               <div class="flex h-7 w-9 shrink-0 items-center justify-center rounded border border-light-outline-variant bg-light-surface p-0.5">
-                <img src="/studio/brand-berbergo-beauty.png" alt="BerberGo Beauty" class="h-full w-full object-contain" loading="lazy" decoding="async">
+                <img src="/studio/brand-berbergo-beauty.webp" alt="BerberGo Beauty" class="h-full w-full object-contain" loading="lazy" decoding="async">
               </div>
               <span class="font-label text-label-sm text-moonpik-teal">BerberGo Beauty</span>
             </div>
@@ -226,7 +226,7 @@
             <p class="md:col-span-5 font-body text-body-md text-light-on-surface-variant">Müşteri, ekip, randevu, paket/seans takibi, görev ve gelir-gider tek panelde.</p>
             <div class="md:col-span-3 flex items-center md:justify-end gap-2">
               <div class="flex h-7 w-9 shrink-0 items-center justify-center rounded border border-light-outline-variant bg-light-surface p-0.5">
-                <img src="/studio/brand-berbergo-beauty.png" alt="BerberGo Salon Paneli" class="h-full w-full object-contain" loading="lazy" decoding="async">
+                <img src="/studio/brand-berbergo-beauty.webp" alt="BerberGo Salon Paneli" class="h-full w-full object-contain" loading="lazy" decoding="async">
               </div>
               <span class="font-label text-label-sm text-moonpik-teal">BerberGo Salon Paneli</span>
             </div>
@@ -268,7 +268,7 @@
             <p class="md:col-span-5 font-body text-body-md text-light-on-surface-variant">Modüler ders akışları, eğitmen ve katılımcı yönetimi, sertifikasyon takibi.</p>
             <div class="md:col-span-3 flex items-center md:justify-end gap-2">
               <div class="flex h-7 w-9 shrink-0 items-center justify-center rounded border border-light-outline-variant bg-light-surface p-0.5">
-                <img src="/studio/brand-berbergo-beauty.png" alt="BerberGo Akademi" class="h-full w-full object-contain" loading="lazy" decoding="async">
+                <img src="/studio/brand-berbergo-beauty.webp" alt="BerberGo Akademi" class="h-full w-full object-contain" loading="lazy" decoding="async">
               </div>
               <span class="font-label text-label-sm text-moonpik-teal">BerberGo Akademi</span>
             </div>

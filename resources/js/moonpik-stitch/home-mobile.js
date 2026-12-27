@@ -7,11 +7,11 @@ export default function init(root, byId, listen) {
     const ownedPanels = root.querySelectorAll('[data-hero-panel]');
     const mobileSlides = [
           {
-            logo: '/studio/brand-berbergo-beauty.png',
+            logo: '/studio/brand-berbergo-beauty.webp',
             badge: 'SAAS & MOBİL',
             title: ['Randevu ve', 'salon yönetimi'],
             desc: 'Randevu, paket ve seans takibi, ekip, gelir-gider ve müşteri keşfini bir araya getirir.',
-            img: '/studio/stitch/beauty-app.png',
+            img: '/studio/stitch/beauty-app.webp',
             kind: 'phone-panel',
             stat1Val: '7/24',
             stat1Lbl: 'Online Randevu',
@@ -43,11 +43,11 @@ export default function init(root, byId, listen) {
             stat2Lbl: 'Site Yönetimi'
           },
           {
-            logo: '/studio/stitch/istanbul-berberler-odasi.png',
+            logo: '/studio/stitch/istanbul-berberler-odasi.webp',
             badge: 'GELİŞTİRME AŞAMASINDA',
             title: ['Kurumsal web', 've mobil uygulama'],
             desc: 'Kurumsal bilgiler, duyurular ve üyeye yönelik dijital hizmetler için geliştirme sürüyor.',
-            img: '/studio/stitch/istanbul-berberler-odasi.png',
+            img: '/studio/stitch/istanbul-berberler-odasi.webp',
             kind: 'web',
             stat1Val: 'Anlık',
             stat1Lbl: 'Üye Bildirimi',

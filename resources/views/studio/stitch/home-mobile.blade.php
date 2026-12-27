@@ -62,7 +62,7 @@
           <div id="mobile-showcase-panel" role="region" aria-labelledby="mobile-showcase-tab-{{ $visibleFeatured->keys()->first() }}" class="relative z-10 flex flex-col gap-gutter-md" @if ($visibleFeatured->keys()->first() >= count(\App\Support\MoonPikStudio::PROJECTS)) hidden @endif>
             <div class="flex items-center justify-between gap-gutter-sm">
               <div class="inline-flex items-center justify-center rounded-lg bg-light-surface-container-lowest px-3 py-1.5">
-                <img id="mobile-m-slide-logo" data-mp-id="m-slide-logo" src="/studio/brand-berbergo-beauty.png" alt="BerberGo Beauty" class="h-7 w-auto object-contain" loading="lazy" decoding="async">
+                <img id="mobile-m-slide-logo" data-mp-id="m-slide-logo" src="/studio/brand-berbergo-beauty.webp" alt="BerberGo Beauty" class="h-7 w-auto object-contain" loading="lazy" decoding="async">
               </div>
               <span id="mobile-m-slide-badge" data-mp-id="m-slide-badge" class="rounded-full border border-light-on-primary-container/30 bg-light-primary/60 px-3 py-1 font-label text-label-sm text-light-on-primary-container">
                 SAAS &amp; MOBİL
@@ -75,7 +75,7 @@
               Randevu, paket ve seans takibi, ekip, gelir-gider ve müşteri keşfini bir araya getirir.
             </p>
 
-            @include('studio.stitch.project-stage', ['kind' => 'phone-panel', 'art' => '/studio/stitch/beauty-app.png', 'alt' => 'BerberGo Beauty işletme paneli ekranı', 'caption' => 'BerberGo Beauty uygulamasından'])
+            @include('studio.stitch.project-stage', ['kind' => 'phone-panel', 'art' => '/studio/stitch/beauty-app.webp', 'alt' => 'BerberGo Beauty işletme paneli ekranı', 'caption' => 'BerberGo Beauty uygulamasından'])
 
             <div class="grid grid-cols-2 gap-gutter-sm border-t border-light-on-primary-container/20 pt-gutter-md moonpik-mobile-features">
               <div>

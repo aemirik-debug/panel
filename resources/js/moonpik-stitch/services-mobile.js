@@ -1,9 +1,9 @@
 export default function init(root, byId, listen) {
     const archItems = [
           { logo: '/studio/stitch/moonpik.svg', title: 'Çok Kiracılı Web ve SaaS Çekirdeği', desc: 'Tek kod tabanından onlarca kurumsal site, HTTPS desteği sertifikası, rol bazlı yetki ve merkezi içerik yönetimi.' },
-          { logo: '/studio/brand-berbergo-beauty.png', title: 'Çift Platform Mobil ve Randevu Mimarisi', desc: 'iOS ve Android uygulamalar, gerçek zamanlı takvim senkronizasyonu ve push bildirim motoru.' },
+          { logo: '/studio/brand-berbergo-beauty.webp', title: 'Çift Platform Mobil ve Randevu Mimarisi', desc: 'iOS ve Android uygulamalar, gerçek zamanlı takvim senkronizasyonu ve push bildirim motoru.' },
           { logo: '/studio/stitch/berbergo-store-logo.png', title: 'B2B Toptan Ticaret ve Stok Motoru', desc: 'Bayi gruplarına özel fiyat baremleri, hızlı tekrarlı sepet ve depo entegrasyonu.' },
-          { logo: '/studio/stitch/istanbul-berberler-odasi.png', title: 'Kurumsal Oda ve Üye İletişim Altyapısı', desc: 'Resmi duyuru, mevzuat arşivi ve dijital üye kimliği süreçlerini tek panelde birleştirir.' }
+          { logo: '/studio/stitch/istanbul-berberler-odasi.webp', title: 'Kurumsal Oda ve Üye İletişim Altyapısı', desc: 'Resmi duyuru, mevzuat arşivi ve dijital üye kimliği süreçlerini tek panelde birleştirir.' }
         ];
         function selectArch(idx) {
           const a = archItems[idx];

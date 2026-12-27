@@ -100,7 +100,7 @@
             <div class="min-w-0 flex flex-col gap-gutter-lg">
               <div class="flex flex-wrap items-center gap-gutter-md">
                 <div class="flex h-16 items-center justify-center rounded-xl border border-light-on-primary/25 bg-light-surface-container-lowest px-gutter-md py-1.5">
-                  <img src="/studio/brand-berbergo-beauty.png" alt="BerberGo Beauty resmi logosu" class="h-full w-auto object-contain" loading="lazy" decoding="async">
+                  <img src="/studio/brand-berbergo-beauty.webp" alt="BerberGo Beauty resmi logosu" class="h-full w-auto object-contain" loading="lazy" decoding="async">
                 </div>
                 <span class="rounded-full border border-light-on-primary/30 bg-light-on-primary/10 px-3 py-1 font-label text-label-sm text-light-on-primary-container" data-design-text-token="label-sm">
                   KENDİ ÜRÜNÜMÜZ · CANLI
@@ -142,7 +142,7 @@
 
             <!-- Sağ: Amiral Gemisi Akıllı Telefon Çerçevesi + Salon Komuta Kartı -->
             <div class="min-w-0">
-              @include('studio.stitch.project-stage', ['kind' => 'phone-panel', 'art' => '/studio/stitch/beauty-app.png', 'alt' => 'BerberGo Beauty işletme paneli ekranı', 'caption' => 'BerberGo Beauty uygulamasından'])
+              @include('studio.stitch.project-stage', ['kind' => 'phone-panel', 'art' => '/studio/stitch/beauty-app.webp', 'alt' => 'BerberGo Beauty işletme paneli ekranı', 'caption' => 'BerberGo Beauty uygulamasından'])
             </div>
           </div>
 
@@ -248,7 +248,7 @@
             <div class="min-w-0 flex flex-col gap-gutter-lg">
               <div class="flex flex-wrap items-center gap-gutter-md">
                 <div class="flex h-16 items-center justify-center rounded-xl border border-light-on-primary/25 bg-light-surface-container-lowest px-gutter-md py-1.5">
-                  <img src="/studio/stitch/istanbul-berberler-odasi.png" alt="İstanbul Erkek Berberleri Odası resmi logosu" class="h-full w-auto object-contain" loading="lazy" decoding="async">
+                  <img src="/studio/stitch/istanbul-berberler-odasi.webp" alt="İstanbul Erkek Berberleri Odası resmi logosu" class="h-full w-auto object-contain" loading="lazy" decoding="async">
                 </div>
                 <span class="rounded-full bg-moonpik-coral px-3 py-1 font-label text-label-sm text-light-on-primary" data-design-text-token="label-sm">
                   GELİŞTİRME AŞAMASINDA
@@ -286,7 +286,7 @@
             </div>
 
             <div class="min-w-0">
-              @include('studio.stitch.project-stage', ['kind' => 'web', 'art' => '/studio/stitch/istanbul-berberler-odasi.png', 'alt' => 'İstanbul Erkek Berberleri Odası logosu', 'caption' => 'Kurumsal web ve mobil uygulama'])
+              @include('studio.stitch.project-stage', ['kind' => 'web', 'art' => '/studio/stitch/istanbul-berberler-odasi.webp', 'alt' => 'İstanbul Erkek Berberleri Odası logosu', 'caption' => 'Kurumsal web ve mobil uygulama'])
             </div>
           </div>
           @include('studio.stitch.showcase-owned-panels')

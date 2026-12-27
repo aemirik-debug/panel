@@ -75,3 +75,13 @@
     [data-mp-device='desktop'] { display: none; }
     [data-mp-device='mobile'] { display: flex; }
 }
+
+/* Leave headings and links readable while their entry animations wait for scroll. */
+[data-mp-device] :is([data-mp-reveal-from], [data-mp-card])[data-mp-enter-pending] { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-mp-device] :is([data-mp-reveal], [data-mp-card][data-mp-enter]) { animation-name: mp-readable-entry; }
+  @keyframes mp-readable-entry {
+    from { translate: var(--mp-reveal-x, 0) var(--mp-reveal-y, 24px); }
+    to { translate: 0 0; }
+  }
+}

@@ -101,7 +101,7 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,400;0,500;0,600;1,400&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap">
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block&amp;icon_names=apartment,arrow_downward,arrow_forward,arrow_outward,arrow_upward,auto_awesome,badge,battery_full,calendar_month,call,campaign,category,check_circle,close,confirmation_number,dashboard_customize,edit_note,event,event_available,explore,groups,hub,inbox,language,location_on,mail,menu,neurology,newspaper,notifications_active,open_in_new,payments,person,schedule_send,school,search,send,shopping_bag,signal_cellular_alt,smartphone,spa,sports_esports,storefront,verified_user,wifi">
         @vite(['resources/css/moonpik-stitch.css', 'resources/js/moonpik-stitch/main.js'])
     @else
         <link rel="stylesheet" href="{{ asset('fonts/filament/filament/inter/index.css') }}">

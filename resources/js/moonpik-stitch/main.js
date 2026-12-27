@@ -51,11 +51,25 @@ document.addEventListener('click', (event) => {
     if (target.matches('[tabindex]')) target.focus({ preventScroll: true });
 });
 
-for (const root of document.querySelectorAll('[data-mp-root]')) {
-    const load = screens[`./${root.dataset.mpRoot}.js`];
-    if (!load) continue;
-    const init = await load();
-    init(root, (id) => root.querySelector(`[data-mp-id="${CSS.escape(id)}"]`), listen);
+// Only initialise the visible home layout. Rotate or resize to initialise the other one once.
+const started = new WeakSet();
+async function loadVisibleScreens() {
+    for (const root of document.querySelectorAll('[data-mp-root]')) {
+        const screen = root.dataset.mpRoot;
+        if (screen.startsWith('home-') && root.dataset.mpDevice !== (mobile.matches ? 'mobile' : 'desktop')) continue;
+        const load = screens['./' + screen + '.js'];
+        if (!load || started.has(root)) continue;
+        started.add(root);
+        try {
+            const init = await load();
+            init(root, (id) => root.querySelector('[data-mp-id="' + CSS.escape(id) + '"]'), listen);
+        } catch (error) {
+            started.delete(root);
+            throw error;
+        }
+    }
 }
+mobile.addEventListener('change', loadVisibleScreens);
+await loadVisibleScreens();
 
 if (mobile.matches && location.hash) visibleAnchor(location.hash)?.scrollIntoView({ behavior: 'instant' });

@@ -52,7 +52,7 @@
             <span class="font-body text-body-sm font-semibold text-light-on-surface">Web &amp; SaaS</span>
           </button>
           <button type="button" role="tab" aria-selected="false" data-mp-action="action-3" id="mobile-arch-tab-1" data-mp-id="arch-tab-1" class="flex items-center gap-gutter-xs border-b-2 border-transparent p-3 text-left">
-            <img src="/studio/brand-berbergo-beauty.png" alt="BerberGo Beauty" class="h-5 w-5 object-contain shrink-0" loading="lazy" decoding="async">
+            <img src="/studio/brand-berbergo-beauty.webp" alt="BerberGo Beauty" class="h-5 w-5 object-contain shrink-0" loading="lazy" decoding="async">
             <span class="font-body text-body-sm font-semibold text-light-on-surface-variant">Mobil Ekosistem</span>
           </button>
           <button type="button" role="tab" aria-selected="false" data-mp-action="action-4" id="mobile-arch-tab-2" data-mp-id="arch-tab-2" class="flex items-center gap-gutter-xs border-b-2 border-transparent border-t border-light-outline-variant p-3 text-left">
@@ -60,7 +60,7 @@
             <span class="font-body text-body-sm font-semibold text-light-on-surface-variant">B2B Ticaret</span>
           </button>
           <button type="button" role="tab" aria-selected="false" data-mp-action="action-5" id="mobile-arch-tab-3" data-mp-id="arch-tab-3" class="flex items-center gap-gutter-xs border-b-2 border-transparent border-t border-light-outline-variant p-3 text-left">
-            <img src="/studio/stitch/istanbul-berberler-odasi.png" alt="İEBO" class="h-5 w-5 object-contain shrink-0" loading="lazy" decoding="async">
+            <img src="/studio/stitch/istanbul-berberler-odasi.webp" alt="İEBO" class="h-5 w-5 object-contain shrink-0" loading="lazy" decoding="async">
             <span class="font-body text-body-sm font-semibold text-light-on-surface-variant">Kurum &amp; Oda</span>
           </button>
         </div>
@@ -116,7 +116,7 @@
         <article class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-sm">
           <div class="flex items-center justify-between">
             <span class="font-label text-label-sm text-moonpik-coral-dark">02 · MOBİL</span>
-            <img src="/studio/brand-berbergo-beauty.png" alt="BerberGo Beauty" class="h-6 w-auto object-contain" loading="lazy" decoding="async">
+            <img src="/studio/brand-berbergo-beauty.webp" alt="BerberGo Beauty" class="h-6 w-auto object-contain" loading="lazy" decoding="async">
           </div>
           <h3 class="font-headline text-headline-sm text-light-on-surface">iOS ve Android Mobil Uygulamalar</h3>
           <p class="font-body text-body-sm text-light-on-surface-variant">Randevu, push bildirimleri, konum servisleri ve mağaza yayın süreçleri.</p>
@@ -134,7 +134,7 @@
         <article class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-sm">
           <div class="flex items-center justify-between">
             <span class="font-label text-label-sm text-moonpik-coral-dark">04 · KURUMSAL PORTAL</span>
-            <img src="/studio/stitch/istanbul-berberler-odasi.png" alt="İEBO" class="h-6 w-auto object-contain" loading="lazy" decoding="async">
+            <img src="/studio/stitch/istanbul-berberler-odasi.webp" alt="İEBO" class="h-6 w-auto object-contain" loading="lazy" decoding="async">
           </div>
           <h3 class="font-headline text-headline-sm text-light-on-surface">Meslek Odası ve Üye Portalları</h3>
           <p class="font-body text-body-sm text-light-on-surface-variant">Resmi duyuru dağıtımı, mevzuat arşivi ve dijital üye kimliği altyapısı.</p>

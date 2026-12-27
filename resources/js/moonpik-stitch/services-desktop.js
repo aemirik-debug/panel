@@ -15,7 +15,7 @@ export default function init(root, byId, listen) {
           },
           {
             badge: 'REFERANS: BERBERGO BEAUTY & AKADEMİ',
-            logo: '/studio/brand-berbergo-beauty.png',
+            logo: '/studio/brand-berbergo-beauty.webp',
             logoAlt: 'BerberGo Beauty resmi logosu',
             title: 'Mobil Uygulama & Salon CRM Mimarisi',
             desc: 'Müşteri mobil uygulaması (iOS & Android), işletme yönetim paneli, randevu ve seans motoru ile Keşfet/hikâye sosyal akışını birleştiren hibrit mimari.',
