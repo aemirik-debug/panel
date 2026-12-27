@@ -32,21 +32,6 @@ Route::middleware([
     InitializeTenancyByDomain::class,
     PreventAccessFromCentralDomains::class,
 ])->group(function () {
-    // Conventional icon paths must not leak one tenant's branding to another.
-    foreach ([
-        'favicon.ico' => 'image/x-icon',
-        'favicon.png' => 'image/png',
-        'apple-touch-icon.png' => 'image/png',
-        'site.webmanifest' => 'application/manifest+json',
-    ] as $iconName => $iconType) {
-        Route::get('/'.$iconName, function () use ($iconName, $iconType) {
-            abort_unless(MoonPikStudio::active(), 404);
-            return response()->file(public_path('studio/icons/'.$iconName), [
-                'Content-Type' => $iconType,
-                'Cache-Control' => 'public, max-age=86400',
-            ]);
-        });
-    }
     Route::get('/robots.txt', [\App\Http\Controllers\SiteDiscoveryController::class, 'robots']);
     Route::get('/sitemap.xml', [\App\Http\Controllers\SiteDiscoveryController::class, 'sitemap']);
     Route::get('/site-image/{width}.webp', SiteImageController::class)
@@ -411,6 +396,20 @@ Route::middleware([
 
     // ÖZEL SAYFALAR (Menüden bağlanan içerik sayfaları)
     Route::get('/{slug}', function (string $slug) {
+        // Laravel retains the original position of this shared page route.
+        // Only the Moonpik tenant may resolve the conventional icon aliases.
+        $iconTypes = [
+            'favicon.ico' => 'image/x-icon',
+            'favicon.png' => 'image/png',
+            'apple-touch-icon.png' => 'image/png',
+            'site.webmanifest' => 'application/manifest+json',
+        ];
+        if (isset($iconTypes[$slug]) && MoonPikStudio::active()) {
+            return response()->file(public_path('studio/icons/'.$slug), [
+                'Content-Type' => $iconTypes[$slug],
+                'Cache-Control' => 'public, max-age=86400',
+            ]);
+        }
         $theme = SiteTheme::resolve(tenant()?->theme);
 
         if (MoonPikStudio::active() && in_array($slug, ['hakkimizda', 'sektorler'], true)) {
