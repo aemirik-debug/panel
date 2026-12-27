@@ -33,20 +33,20 @@ Route::middleware([
     PreventAccessFromCentralDomains::class,
 ])->group(function () {
     // Conventional icon paths must not leak one tenant's branding to another.
-    Route::get('/{studioIcon}', function (string $studioIcon) {
-        abort_unless(MoonPikStudio::active(), 404);
-        $types = [
-            'favicon.ico' => 'image/x-icon',
-            'favicon.png' => 'image/png',
-            'apple-touch-icon.png' => 'image/png',
-            'site.webmanifest' => 'application/manifest+json',
-        ];
-        abort_unless(isset($types[$studioIcon]), 404);
-        return response()->file(public_path('studio/icons/'.$studioIcon), [
-            'Content-Type' => $types[$studioIcon],
-            'Cache-Control' => 'public, max-age=86400',
-        ]);
-    })->where('studioIcon', 'favicon\.(?:ico|png)|apple-touch-icon\.png|site\.webmanifest');
+    foreach ([
+        'favicon.ico' => 'image/x-icon',
+        'favicon.png' => 'image/png',
+        'apple-touch-icon.png' => 'image/png',
+        'site.webmanifest' => 'application/manifest+json',
+    ] as $iconName => $iconType) {
+        Route::get('/'.$iconName, function () use ($iconName, $iconType) {
+            abort_unless(MoonPikStudio::active(), 404);
+            return response()->file(public_path('studio/icons/'.$iconName), [
+                'Content-Type' => $iconType,
+                'Cache-Control' => 'public, max-age=86400',
+            ]);
+        });
+    }
     Route::get('/robots.txt', [\App\Http\Controllers\SiteDiscoveryController::class, 'robots']);
     Route::get('/sitemap.xml', [\App\Http\Controllers\SiteDiscoveryController::class, 'sitemap']);
     Route::get('/site-image/{width}.webp', SiteImageController::class)
