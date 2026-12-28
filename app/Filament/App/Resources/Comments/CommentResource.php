@@ -79,8 +79,9 @@ class CommentResource extends Resource
                             ->required()
                             ->rows(5),
 
+                        \App\Filament\App\Forms\PublicationFields::time(),
                         \Filament\Forms\Components\Toggle::make('is_active')
-                            ->label('Yayınla')
+                            ->label('Yayın izni')
                             ->default(true),
                     ])
                     ->columns(2)
@@ -108,8 +109,7 @@ class CommentResource extends Resource
                     ->label('Açıklama')
                     ->limit(50),
 
-                ToggleColumn::make('is_active')
-                    ->label('Yayında'),
+                \App\Filament\App\Forms\PublicationFields::status('is_active'),
 
                 TextColumn::make('created_at')
                     ->label('Tarih')

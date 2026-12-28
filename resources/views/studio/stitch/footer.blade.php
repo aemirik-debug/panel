@@ -12,6 +12,12 @@
                 <h2>Sayfalar</h2>
                 <a href="/hizmetler">Hizmetler</a>
                 <a href="/projeler">Projeler</a>
+                @if (\App\Models\ServiceArea::published()->exists())
+                    <a href="/hizmet-bolgeleri">Hizmet bölgeleri</a>
+                @endif
+                @if (tenant()->publishesModule('posts') && \App\Models\Post::due()->where('is_published', true)->exists())
+                    <a href="/blog">Blog</a>
+                @endif
                 <a href="/sektorler">Sektörler</a>
                 <a href="/hakkimizda">Hakkımızda</a>
                 <a href="/iletisim">İletişim</a>

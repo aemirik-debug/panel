@@ -3,7 +3,7 @@
     $links = collect(['services' => ['Hizmetler','hizmetler'], 'references' => ['Referanslar','projeler'], 'split_slider' => ['Süreç','surec']])
         ->filter(fn ($link, $key) => $sections->contains($key) && match ($key) {
             'services' => \App\Support\MoonPikStudio::hasVisibleItems(\App\Models\Service::class),
-            'references' => \App\Support\MoonPikStudio::hasVisibleItems(\App\Models\Portfolio::class) || \App\Models\Comment::where('is_active', true)->exists(),
+            'references' => \App\Support\MoonPikStudio::hasVisibleItems(\App\Models\Portfolio::class) || \App\Models\Comment::due()->where('is_active', true)->exists(),
             default => true,
         });
 @endphp

@@ -12,7 +12,7 @@ class BlogController extends Controller
 {
     $categorySlug = request('category');
 
-    $posts = Post::where('is_published', true)
+    $posts = Post::due()->where('is_published', true)
         ->when($categorySlug, function ($query) use ($categorySlug) {
             $query->whereHas('categories', function ($q) use ($categorySlug) {
                 $q->where('slug', $categorySlug);
@@ -28,7 +28,7 @@ class BlogController extends Controller
 
     public function show($slug)
     {
-        $post = Post::where('slug', $slug)
+        $post = Post::due()->where('slug', $slug)
             ->where('is_published', true)
             ->firstOrFail();
 

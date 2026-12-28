@@ -9,6 +9,7 @@ use Stancl\Tenancy\Database\Concerns\TenantConnection;
 
 class Portfolio extends Model
 {
+    use HasPublicationTime;
     use TenantConnection;
     
     protected $fillable = [

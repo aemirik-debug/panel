@@ -26,9 +26,7 @@ class CustomPagesTable
                     ->prefix('/')
                     ->searchable(),
 
-                IconColumn::make('is_active')
-                    ->label('Durum')
-                    ->boolean(),
+                \App\Filament\App\Forms\PublicationFields::status('is_active'),
 
                 TextColumn::make('updated_at')
                     ->label('Güncelleme')

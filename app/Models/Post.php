@@ -8,6 +8,7 @@ use Stancl\Tenancy\Database\Concerns\TenantConnection;
 
 class Post extends Model
 {
+    use HasPublicationTime;
     use HasFactory, TenantConnection;
 
     protected $fillable = [

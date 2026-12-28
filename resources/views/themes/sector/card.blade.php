@@ -21,6 +21,8 @@
     <div class="sector-card-copy">
         @if ($module === 'news' && ($record->details['priority'] ?? null) === 'son-dakika')
             <p class="sector-kicker">Son dakika</p>
+        @elseif ($module === 'news' && ($record->details['priority'] ?? null) === 'kose')
+            <p class="sector-kicker">Köşe yazısı</p>
         @elseif ($publishedTopic)
             <p class="sector-kicker">{{ $publishedTopic->title }}</p>
         @elseif ($module === 'properties' && isset($record->details['deal']))

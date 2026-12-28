@@ -7,7 +7,7 @@
         $copy = fn ($key) => filled($settings?->{$key}) ? $settings->{$key} : MoonPikStudio::COPY[$key];
         $projects = MoonPikStudio::items($references, \App\Models\Portfolio::class);
         $offers = MoonPikStudio::items($services, \App\Models\Service::class);
-        $clients = $sections->contains('references') ? \App\Models\Comment::where('is_active', true)->get() : collect();
+        $clients = $sections->contains('references') ? \App\Models\Comment::due()->where('is_active', true)->get() : collect();
         $showProjects = $sections->contains('references') && ($projects->isNotEmpty() || $clients->isNotEmpty());
         $hasScene = $showProjects && $projects->whereIn('slug', ['berbergo-beauty', 'berbergo-store', 'moonpik-panel', 'istanbul-erkek-berberleri-odasi'])->isNotEmpty();
     @endphp

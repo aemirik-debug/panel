@@ -57,7 +57,8 @@ class CustomPageForm
                     Group::make([
                         Section::make('Yayın ve görünüm')
                             ->schema([
-                                Toggle::make('is_active')->label('Sayfa yayında')->default(true)->inline(false),
+                                \App\Filament\App\Forms\PublicationFields::time(),
+                                Toggle::make('is_active')->label('Yayın izni')->default(true)->inline(false),
                                 FileUpload::make('featured_image')->label('Kapak görseli')
                                     ->image()->imageResizeMode('cover')->imageCropAspectRatio('16:9')
                                     ->imageResizeTargetWidth('1200')->imageResizeTargetHeight('675')

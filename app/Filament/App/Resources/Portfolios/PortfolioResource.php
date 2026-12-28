@@ -143,8 +143,9 @@ class PortfolioResource extends Resource
                             ->default(0)
                             ->helperText('Küçük sayılar önce görünür.'),
 
+                        \App\Filament\App\Forms\PublicationFields::time(),
                         Toggle::make('is_active')
-                            ->label('Yayınla')
+                            ->label('Yayın izni')
                             ->helperText($studio ? 'Kapalıyken proje sayfası dahil hiçbir yerde yayımlanmaz.' : null)
                             ->default(! $studio),
                     ])
@@ -174,8 +175,7 @@ class PortfolioResource extends Resource
                     ->label('Sıra')
                     ->sortable(),
 
-                ToggleColumn::make('is_active')
-                    ->label('Yayında'),
+                \App\Filament\App\Forms\PublicationFields::status('is_active'),
 
                 TextColumn::make('created_at')
                     ->label('Tarih')
@@ -185,7 +185,7 @@ class PortfolioResource extends Resource
             ->defaultSort('order', 'asc')
             ->actions([
                 Action::make('visit')->label('Sayfayı aç')->icon('heroicon-o-arrow-up-right')
-                    ->visible(fn (Portfolio $record) => $record->is_active && MoonPikStudio::active())
+                    ->visible(fn (Portfolio $record) => $record->visibleNow() && MoonPikStudio::active())
                     ->url(fn (Portfolio $record) => url('/projeler/'.$record->slug))->openUrlInNewTab(),
                 EditAction::make()->label('Düzenle')->button(),
                 DeleteAction::make()->label('Sil')->button(),

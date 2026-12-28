@@ -26,7 +26,7 @@ class SectorCatalog
             'meta_description' => ['İngilizce SEO açıklaması', 'textarea'],
         ]],
         'news' => ['label' => 'Haberler', 'singular' => 'Haber', 'path' => 'haberler', 'icon' => 'newspaper', 'relations' => ['topics' => 'Kategori', 'people' => 'Yazar'], 'fields' => [
-            'priority' => ['Yayın türü', ['normal' => 'Haber', 'manset' => 'Manşet', 'son-dakika' => 'Son dakika']],
+            'priority' => ['Yayın türü', ['normal' => 'Haber', 'kose' => 'Köşe yazısı', 'manset' => 'Manşet', 'son-dakika' => 'Son dakika']],
         ]],
         'topics' => ['label' => 'Kategoriler', 'singular' => 'Kategori', 'path' => null, 'icon' => 'tag', 'fields' => []],
         'properties' => ['label' => 'Emlak ilanları', 'singular' => 'İlan', 'path' => 'ilanlar', 'icon' => 'building-office-2', 'relations' => ['people' => 'Danışman'], 'gallery' => true, 'request' => 'Görüşme talebi', 'fields' => [

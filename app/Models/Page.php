@@ -9,6 +9,7 @@ use Stancl\Tenancy\Database\Concerns\TenantConnection;
 
 class Page extends Model
 {
+    use HasPublicationTime;
     use HasFactory, TenantConnection;
 
     protected $fillable = [

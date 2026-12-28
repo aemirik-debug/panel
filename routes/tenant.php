@@ -32,6 +32,7 @@ Route::middleware([
     InitializeTenancyByDomain::class,
     PreventAccessFromCentralDomains::class,
 ])->group(function () {
+    Route::get('/hizmet-bolgeleri/{slug}', \App\Http\Controllers\ServiceAreaController::class)->name('areas');
     Route::get('/robots.txt', [\App\Http\Controllers\SiteDiscoveryController::class, 'robots']);
     Route::get('/sitemap.xml', [\App\Http\Controllers\SiteDiscoveryController::class, 'sitemap']);
     Route::get('/site-image/{width}.webp', SiteImageController::class)
@@ -79,16 +80,16 @@ Route::middleware([
             ->orderBy('order', 'asc')
             ->get() : collect();
 
-        $references = $site->publishesModule('portfolios') ? \App\Models\Portfolio::where('is_active', true)
+        $references = $site->publishesModule('portfolios') ? \App\Models\Portfolio::due()->where('is_active', true)
             ->orderBy('order', 'asc')
             ->get() : collect();
         
         $hasActivePosts = Schema::hasColumn('posts', 'is_active');
-        $posts = $site->publishesModule('posts') ? \App\Models\Post::query()
+        $posts = $site->publishesModule('posts') ? \App\Models\Post::due()
             ->when($hasActivePosts, fn ($query) => $query->where('is_active', true))
-            ->when($theme === SiteTheme::CORPORATE || ! $hasActivePosts, fn ($query) => $query->where('is_published', true))
+            ->where('is_published', true)
             ->when($theme === SiteTheme::CORPORATE, fn ($query) => $query->limit(3))
-            ->orderBy('created_at', 'desc')
+            ->orderByRaw('COALESCE(published_at, created_at) DESC')
             ->get() : collect();
         
         if (MoonPikStudio::active()) {
@@ -272,7 +273,7 @@ Route::middleware([
     Route::get('/blog', function () {
         $theme = SiteTheme::resolve(tenant()?->theme);
         
-        $query = \App\Models\Post::where('is_published', true);
+        $query = \App\Models\Post::due()->where('is_published', true);
         
         if (request('q')) {
             $query->where(function($q) {
@@ -282,7 +283,7 @@ Route::middleware([
         }
         
         $posts = $query->orderBy('published_at', 'desc')->paginate(9);
-        $recentPosts = \App\Models\Post::where('is_published', true)
+        $recentPosts = \App\Models\Post::due()->where('is_published', true)
             ->orderBy('published_at', 'desc')
             ->limit(5)
             ->get();
@@ -296,11 +297,11 @@ Route::middleware([
     Route::get('/blog/{slug}', function ($slug) {
         $theme = SiteTheme::resolve(tenant()?->theme);
         
-        $post = \App\Models\Post::where('slug', $slug)
+        $post = \App\Models\Post::due()->where('slug', $slug)
             ->where('is_published', true)
             ->firstOrFail();
         
-        $recentPosts = \App\Models\Post::where('is_published', true)
+        $recentPosts = \App\Models\Post::due()->where('is_published', true)
             ->where('id', '!=', $post->id)
             ->orderBy('published_at', 'desc')
             ->limit(5)
@@ -396,6 +397,9 @@ Route::middleware([
 
     // ÖZEL SAYFALAR (Menüden bağlanan içerik sayfaları)
     Route::get('/{slug}', function (string $slug) {
+        if ($slug === 'hizmet-bolgeleri' && \App\Models\ServiceArea::enabled() && \App\Models\ServiceArea::published()->exists()) {
+            return app(\App\Http\Controllers\ServiceAreaController::class)();
+        }
         // Laravel retains the original position of this shared page route.
         // Only the Moonpik tenant may resolve the conventional icon aliases.
         $iconTypes = [
@@ -420,7 +424,7 @@ Route::middleware([
             abort(404);
         }
 
-        $page = \App\Models\Page::where('slug', $slug)
+        $page = \App\Models\Page::due()->where('slug', $slug)
             ->where('is_active', true)
             ->firstOrFail();
         $sectorTheme = SectorCatalog::style(tenant()->sector_style, tenant()->sectorProfile());

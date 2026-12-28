@@ -7,6 +7,7 @@ use Stancl\Tenancy\Database\Concerns\TenantConnection;
 
 class Comment extends Model
 {
+    use HasPublicationTime;
     use TenantConnection;
     
     protected $fillable = [

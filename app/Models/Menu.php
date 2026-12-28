@@ -57,6 +57,12 @@ class Menu extends Model
     }
 
     // Bağlantılı sayfa
+    public function scopeWithVisiblePage(\Illuminate\Database\Eloquent\Builder $query): void
+    {
+        $query->where(fn ($q) => $q->whereNull('page_id')
+            ->orWhereHas('page', fn ($page) => $page->where('is_active', true)->due()));
+    }
+
     public function page()
     {
         return $this->belongsTo(Page::class);

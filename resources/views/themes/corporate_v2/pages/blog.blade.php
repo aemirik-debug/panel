@@ -10,7 +10,7 @@
         </form>
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @forelse ($posts as $post)
-                <x-site.card :title="$post->title" :image="$post->featured_image" :description="$post->excerpt ?: $post->content" :href="url('/blog/'.$post->slug)" :label="$post->published_at?->format('d.m.Y')" />
+                <x-site.card :title="$post->title" :image="$post->featured_image" :description="$post->excerpt ?: $post->content" :href="url('/blog/'.$post->slug)" :label="$post->published_at?->copy()->timezone('Europe/Istanbul')->format('d.m.Y')" />
             @empty
                 <p class="text-muted">Gösterilecek yazı bulunamadı.</p>
             @endforelse

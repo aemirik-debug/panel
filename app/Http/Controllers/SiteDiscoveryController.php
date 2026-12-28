@@ -7,6 +7,7 @@ use App\Models\Post;
 use App\Models\Product;
 use App\Models\SectorEntry;
 use App\Models\Service;
+use App\Models\ServiceArea;
 use App\Models\Setting;
 use App\Support\MoonPikStudio;
 use App\Support\SectorCatalog;
@@ -36,6 +37,23 @@ final class SiteDiscoveryController
         $profile = $site->sectorProfile();
         $theme = SectorCatalog::style($site->sector_style, $profile);
         $paths = ['/'];
+        $modified = [];
+        $add = function (string $path, $record) use (&$paths, &$modified) {
+            $paths[] = $path;
+            $date = collect([$record->updated_at, $record->published_at])->filter()->max();
+            if ($date && ! $date->isFuture()) {
+                $modified[rtrim(url('/'), '/').$path] = $date->toAtomString();
+            }
+        };
+        if (ServiceArea::enabled()) {
+            $areas = ServiceArea::published()->limit(5000)->get(['slug', 'updated_at', 'published_at']);
+            if ($areas->isNotEmpty()) {
+                $paths[] = '/hizmet-bolgeleri';
+                foreach ($areas as $area) {
+                    $add('/hizmet-bolgeleri/'.rawurlencode($area->slug), $area);
+                }
+            }
+        }
 
         foreach (['services' => '/hizmetler', 'contacts' => '/iletisim', 'galleries' => '/foto-galeri', 'products' => '/urunler', 'posts' => '/blog'] as $module => $path) {
             if ($site->publishesModule($module) && (! $studio || $module === 'services' || $module === 'contacts')) {
@@ -43,14 +61,23 @@ final class SiteDiscoveryController
             }
         }
         foreach (['services' => [Service::class, 'is_active', '/servis/'], 'products' => [Product::class, 'is_active', '/urunler/'], 'posts' => [Post::class, 'is_published', '/blog/'], 'pages' => [Page::class, 'is_active', '/']] as $module => [$model, $flag, $prefix]) {
-            if (! $site->publishesModule($module) || ($studio && ! in_array($module, ['services', 'pages'], true))) {
+            if (! $site->publishesModule($module) || ($studio && ! in_array($module, ['services', 'pages', 'posts'], true))) {
                 continue;
             }
             $records = $model::query()->where($flag, true);
+            if (in_array($module, ['pages', 'posts'], true)) {
+                $records->due();
+                if ($studio && $module === 'posts' && $records->exists()) {
+                    $paths[] = '/blog';
+                }
+            }
             if ($module === 'pages') {
                 $records->whereNotIn('slug', ['admin', 'panel', 'yonetim', 'storage', 'iletisim', 'projeler', 'referanslar', 'hizmetler', 'servis', 'blog', 'urunler', 'foto-galeri', 'robots.txt', 'sitemap.xml']);
             }
-            $paths = [...$paths, ...$records->limit(5000)->pluck('slug')->map(fn ($slug) => $prefix.rawurlencode($slug))->all()];
+            $columns = in_array($module, ['pages', 'posts'], true) ? ['slug', 'updated_at', 'published_at'] : ['slug', 'updated_at'];
+            foreach ($records->limit(5000)->get($columns) as $record) {
+                $add($prefix.rawurlencode($record->slug), $record);
+            }
         }
 
         if ($studio) {
@@ -75,7 +102,7 @@ final class SiteDiscoveryController
                 if (in_array($module, ['classes', 'slots', 'events_program'], true)) {
                     $query->where('starts_at', '>', now());
                 }
-                $records = $query->latest('published_at')->limit(5000)->get(['slug', 'details']);
+                $records = $query->latest('published_at')->limit(5000)->get(['slug', 'details', 'updated_at', 'published_at']);
                 if ($records->isEmpty()) {
                     continue;
                 }
@@ -83,9 +110,9 @@ final class SiteDiscoveryController
                 $paths[] = $path;
                 foreach ($records as $record) {
                     $location = $path.'/'.rawurlencode($record->slug);
-                    $paths[] = $location;
+                    $add($location, $record);
                     if ($english && filled($record->details['en']['title'] ?? null)) {
-                        $paths[] = $location.'?dil=en';
+                        $add($location.'?dil=en', $record);
                     }
                 }
             }
@@ -93,6 +120,6 @@ final class SiteDiscoveryController
 
         $locations = array_map(fn (string $path) => rtrim(url('/'), '/').$path, array_slice(array_values(array_unique($paths)), 0, 50000));
 
-        return response()->view('site.sitemap', compact('locations'))->header('Content-Type', 'application/xml; charset=UTF-8');
+        return response()->view('site.sitemap', compact('locations', 'modified'))->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 }

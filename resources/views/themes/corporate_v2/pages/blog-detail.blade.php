@@ -9,7 +9,7 @@
     <div class="site-shell grid gap-8 pb-14 lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
         <article class="grid min-w-0 content-start gap-6">
             @if ($post->published_at)
-                <time class="text-sm text-muted" datetime="{{ $post->published_at->toAtomString() }}">{{ $post->published_at->format('d.m.Y') }}</time>
+                <time class="text-sm text-muted" datetime="{{ $post->published_at->toAtomString() }}">{{ $post->published_at->copy()->timezone('Europe/Istanbul')->format('d.m.Y') }}</time>
             @endif
             @if ($post->featured_image)
                 <div class="aspect-[16/9] overflow-hidden rounded-3xl"><x-site.image :path="$post->featured_image" :alt="$post->title" :priority="true" /></div>

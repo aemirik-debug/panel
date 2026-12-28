@@ -65,6 +65,9 @@ class SiteTheme
             'iletisim' => '/iletisim',
             default => null,
         };
+        if ($menu->page_id && ! $menu->page?->visibleNow()) {
+            return null;
+        }
         $path = $menu->page?->is_active ? '/'.$menu->page->slug : ($knownPath ?? ($menu->url ?: $fallbackPath));
 
         if (filled($path) && preg_match('/\A[a-z0-9][a-z0-9_\/-]*\z/i', $path)) {

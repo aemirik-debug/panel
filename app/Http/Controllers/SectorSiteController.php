@@ -258,7 +258,7 @@ class SectorSiteController
         $data = $this->context();
         abort_unless($data['profile'] && ($data['stitch'] || tenant()->publishesModule('pages')) && ! MoonPikStudio::active(), 404);
         $page = tenant()->publishesModule('pages')
-            ? Page::query()->where('slug', 'hakkimizda')->where('is_active', true)->first() : null;
+            ? Page::due()->where('slug', 'hakkimizda')->where('is_active', true)->first() : null;
 
         return $this->render('about', $data + [
             'page' => $page, 'title' => $page?->title ?? SectorPortal::text('about'),
@@ -407,7 +407,7 @@ class SectorSiteController
             $navigation[$module] = ['label' => $this->publicLabel($module, $label), 'url' => SectorPortal::url('index', [SectorCatalog::MODULES[$module]['path']])];
         }
         $links = $site->hasModule('menus')
-            ? Menu::query()->with('page')->whereNull('parent_id')->where('is_active', true)->orderBy('order')->limit(12)->get()
+            ? Menu::query()->withVisiblePage()->with('page')->whereNull('parent_id')->where('is_active', true)->orderBy('order')->limit(12)->get()
                 ->map(fn (Menu $menu) => ['label' => $menu->title, 'url' => SiteTheme::menuLink($menu)])
                 ->filter(fn (array $link) => filled($link['url']) && $link['url'] !== '/' && $site->allowsPublicPath($link['url']))
             : collect();
@@ -419,9 +419,9 @@ class SectorSiteController
         $applicationLabel = $arkon ? 'Teklif & Bilgi Al' : ($language === 'en' ? SectorPortal::text('apply') : $this->applicationLabel($profile));
         $metrics = $arkon && $site->hasModule('project_metrics') ? $this->catalogQuery('project_metrics')->limit(4)->get() : collect();
         $office = $arkon && $site->hasModule('pages')
-            ? Page::query()->where('slug', 'iletisim-bilgileri')->where('is_active', true)->first() : null;
+            ? Page::due()->where('slug', 'iletisim-bilgileri')->where('is_active', true)->first() : null;
         $footerPages = $arkon && $site->hasModule('pages')
-            ? Page::query()->whereIn('slug', ['form-verileri','cerez-bilgileri'])->where('is_active', true)->orderBy('slug', 'desc')->pluck('title', 'slug')
+            ? Page::due()->whereIn('slug', ['form-verileri','cerez-bilgileri'])->where('is_active', true)->orderBy('slug', 'desc')->pluck('title', 'slug')
             : collect();
         $inquiryTopics = $arkon && $site->hasModule('services')
             ? Service::query()->where('is_active', true)->orderBy('order')->limit(20)->pluck('title')->all() : [];

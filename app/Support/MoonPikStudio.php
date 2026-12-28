@@ -153,7 +153,7 @@ final class MoonPikStudio
 
     public static function projects(): Collection
     {
-        return self::items(Portfolio::query()->where('is_active', true)->orderBy('order')->orderBy('id')->get(), Portfolio::class);
+        return self::items(Portfolio::due()->where('is_active', true)->orderBy('order')->orderBy('id')->get(), Portfolio::class);
     }
 
     public static function showcaseOptions(): array
@@ -169,7 +169,7 @@ final class MoonPikStudio
 
     public static function hasVisibleItems(string $model): bool
     {
-        return $model::query()->where('is_active', true)->exists() || ! $model::query()->exists();
+        return $model::query()->when($model === Portfolio::class, fn ($q) => $q->due())->where('is_active', true)->exists() || ! $model::query()->exists();
     }
 
     /** Built-in content only on a completely empty collection. Never bring a hidden row back. */

@@ -9,7 +9,7 @@ use App\Support\SiteTheme;
 Route::get('/blog', function () {
     $theme = 'theme_1';
 
-    $query = \App\Models\Post::query()->where('is_published', true);
+    $query = \App\Models\Post::due()->where('is_published', true);
 
     if (request('q')) {
         $query->where(function ($q) {
@@ -19,7 +19,7 @@ Route::get('/blog', function () {
     }
 
     $posts = $query->orderBy('published_at', 'desc')->paginate(9);
-    $recentPosts = \App\Models\Post::where('is_published', true)
+    $recentPosts = \App\Models\Post::due()->where('is_published', true)
         ->orderBy('published_at', 'desc')
         ->limit(5)
         ->get();
@@ -32,11 +32,11 @@ Route::get('/blog', function () {
 Route::get('/blog/{slug}', function ($slug) {
     $theme = 'theme_1';
 
-    $post = \App\Models\Post::where('slug', $slug)
+    $post = \App\Models\Post::due()->where('slug', $slug)
         ->where('is_published', true)
         ->firstOrFail();
 
-    $recentPosts = \App\Models\Post::where('is_published', true)
+    $recentPosts = \App\Models\Post::due()->where('is_published', true)
         ->where('id', '!=', $post->id)
         ->orderBy('published_at', 'desc')
         ->limit(5)
@@ -242,7 +242,7 @@ Route::get('/projeler', function () {
 
     $theme = SiteTheme::resolve(tenant()?->theme);
     
-    $portfolios = \App\Models\Portfolio::where('is_active', true)
+    $portfolios = \App\Models\Portfolio::due()->where('is_active', true)
         ->orderBy('order', 'asc')
         ->get();
     
@@ -267,7 +267,7 @@ Route::get('/referanslar', function () {
         ->orderBy('order', 'asc')
         ->get();
     
-    $testimonials = \App\Models\Comment::where('is_active', true)
+    $testimonials = \App\Models\Comment::due()->where('is_active', true)
         ->orderBy('created_at', 'desc')
         ->get();
     
@@ -299,7 +299,7 @@ Route::get('/{slug}', function (string $slug) {
         abort(404);
     }
 
-    $page = \App\Models\Page::where('slug', $slug)
+    $page = \App\Models\Page::due()->where('slug', $slug)
         ->where('is_active', true)
         ->firstOrFail();
 

@@ -92,8 +92,9 @@ class PostResource extends Resource
                             ->disk('public')
                             ->columnSpanFull(),
 
+                        \App\Filament\App\Forms\PublicationFields::time(),
                         Toggle::make('is_published')
-                            ->label('Yazıyı yayına al')
+                            ->label('Yayın izni')
                             ->helperText('Kapalı bırakırsanız yazı taslak olarak kaydedilir.')
                             ->default(true),
                     ])->columns(2),
@@ -112,14 +113,14 @@ class PostResource extends Resource
         return $table
             ->defaultSort('updated_at', 'desc')
             ->filters([
-                \Filament\Tables\Filters\TernaryFilter::make('is_published')->label('Yayın durumu')
-                    ->trueLabel('Yayında')->falseLabel('Taslak'),
+                \Filament\Tables\Filters\TernaryFilter::make('is_published')->label('Yayın izni')
+                    ->trueLabel('Yayında veya planlı')->falseLabel('Taslak'),
             ])
             ->columns([
                 ImageColumn::make('featured_image')->label('Görsel')->disk('public')->square(),
                 TextColumn::make('title')->label('Başlık')->searchable()->sortable(),
                 TextColumn::make('slug')->label('Yazı adresi')->prefix('/blog/')->toggleable(isToggledHiddenByDefault: true),
-                ToggleColumn::make('is_published')->label('Yayında'),
+                \App\Filament\App\Forms\PublicationFields::status('is_published'),
                 TextColumn::make('created_at')->label('Tarih')->dateTime('d.m.Y'),
             ])
             ->actions([

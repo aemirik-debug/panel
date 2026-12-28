@@ -125,7 +125,7 @@ class AppServiceProvider extends ServiceProvider
                 }
 
                 if (Schema::hasTable('menus')) {
-                    $query = Menu::query()
+                    $query = Menu::query()->withVisiblePage()
                         ->where('is_active', true)
                         ->orderBy('order')
                         ->with('page');
@@ -134,7 +134,7 @@ class AppServiceProvider extends ServiceProvider
                         $menus = $query
                             ->whereNull('parent_id')
                             ->with([
-                                'children' => fn ($childQuery) => $childQuery
+                                'children' => fn ($childQuery) => $childQuery->withVisiblePage()
                                     ->where('is_active', true)
                                     ->orderBy('order')
                                     ->with('page'),
