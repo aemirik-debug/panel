@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Support\MoonPikStudio;
 use App\Support\SectorCatalog;
 use Filament\Forms\Components\ColorPicker;
+use App\Filament\App\Forms\PhotoUpload;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Placeholder;
@@ -99,13 +100,8 @@ class SettingResource extends Resource
                                     ->description('Logo sitede, küçük simge tarayıcı sekmesinde görünür.')
                                     ->schema([
                                         Grid::make(2)->schema([
-                                            FileUpload::make('logo')
+                                            PhotoUpload::framed('logo', 400, 200, fit: true)
                                                 ->label('Logo')
-                                                ->helperText('En fazla 2 MB. Logo 400 × 200 piksel alana sığdırılır.')
-                                                ->image()
-                                                ->imageResizeMode('contain')
-                                                ->imageResizeTargetWidth('400')
-                                                ->imageResizeTargetHeight('200')
                                                 ->maxSize(2048)
                                                 ->disk('public')
                                                 ->directory('settings')
@@ -182,7 +178,7 @@ class SettingResource extends Resource
                                         TextInput::make('hero_button_link')->default($studio ? MoonPikStudio::COPY['hero_button_link'] : null)->label('Düğme bağlantısı')->maxLength(255)
                                             ->helperText('Örnek: /iletisim veya https://ornek.com'),
                                         FileUpload::make('hero_background')->label('Kapak görseli')
-                                            ->image()->disk('public')->directory('site-hero')->visibility('public')->preventFilePathTampering()->maxSize(8192)
+                                            ->image()->imageEditor()->disk('public')->directory('site-hero')->visibility('public')->preventFilePathTampering()->maxSize(8192)
                                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                                             ->columnSpanFull(),
                                     ])->columns(['md' => 2]),

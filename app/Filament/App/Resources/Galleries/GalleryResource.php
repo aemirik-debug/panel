@@ -110,7 +110,7 @@ class GalleryResource extends Resource
                             ->directory('galleries/albums')
                             ->visibility('public')
                             ->fetchFileInformation(false)
-                            ->image()
+                            ->image()->imageEditor()
                             ->imagePreviewHeight('300')
                             ->panelLayout('grid')
                             ->columns(4)

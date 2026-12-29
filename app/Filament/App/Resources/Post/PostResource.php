@@ -11,7 +11,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\FileUpload;
+use App\Filament\App\Forms\PhotoUpload;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -78,14 +78,8 @@ class PostResource extends Resource
                             ->required()
                             ->columnSpanFull(),
 
-                        FileUpload::make('featured_image')
+                        PhotoUpload::framed('featured_image', 1200, 675)
                             ->label('Kapak Görseli')
-                            ->helperText('Görsel otomatik olarak 1200x675 boyutuna optimize edilecektir.')
-                            ->image()
-                            ->imageResizeMode('cover')
-                            ->imageCropAspectRatio('16:9')
-                            ->imageResizeTargetWidth('1200')
-                            ->imageResizeTargetHeight('675')
                             ->maxSize(5120)
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->directory('posts')

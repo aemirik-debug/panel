@@ -15,7 +15,7 @@ use Filament\Tables\Columns\ImageColumn;
 use Filament\Support\Icons\Heroicon;
 use Filament\Actions\EditAction;
 use Filament\Actions\DeleteAction;
-use Filament\Forms\Components\FileUpload;
+use App\Filament\App\Forms\PhotoUpload;
 use Filament\Forms\Components\TextInput;
 
 class CommentResource extends Resource
@@ -63,16 +63,9 @@ class CommentResource extends Resource
                             ->helperText('Örneğin kurumsal web sitesi veya e-ticaret')
                             ->maxLength(255),
 
-                        FileUpload::make('image')
+                        PhotoUpload::framed('image', 250, 250, fit: true)
                             ->label('Firma Logosu (250x250)')
-                            ->image()
-                            ->directory('referrals')->disk('public')
-                            // Tum gorselleri merkezden kirp ve 250x250 standardina getir.
-                            ->imageEditor()
-                            ->imageResizeMode('cover')
-                            ->imageResizeTargetWidth('250')
-                            ->imageResizeTargetHeight('250')
-                            ->helperText('Firma logosu 250 × 250 piksel olarak kaydedilir.'),
+                            ->directory('referrals')->disk('public'),
 
                         \Filament\Forms\Components\Textarea::make('comment')
                             ->label('Kısa proje açıklaması')

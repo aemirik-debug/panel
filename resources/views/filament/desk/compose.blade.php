@@ -8,10 +8,17 @@
         <p>Yaptığınız bir işi, duyuruyu veya etkinliği paylaşın. Sitede görünmeden önce son halini kontrol edeceksiniz.</p>
         <div class="desk-box">
             <h2>Fotoğraflar ve kısa videolar</h2>
+            <div @if (empty($existing)) data-mp-desk data-mp-frame="1600x1000" @endif>
+                @if (empty($existing))
+                    <label class="desk-line" style="min-height:44px;justify-content:flex-start">
+                        <input type="checkbox"> İlk fotoğrafı kapak için düzenle
+                    </label>
+                @endif
             <label class="desk-file">Telefondan veya bilgisayardan seçin
                 <input type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" wire:model="uploads">
                 <small>En fazla 8 dosya. Her biri 12 MB’a kadar JPG, PNG, WebP, MP4 veya WebM. İlk dosya kapakta görünür.</small>
             </label>
+            </div>
             <div x-show="uploading" role="status" x-cloak>Yükleniyor <span x-text="progress+'%'"></span></div>
         </div>
     @else

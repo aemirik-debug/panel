@@ -9,7 +9,7 @@ use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\FileUpload;
+use App\Filament\App\Forms\PhotoUpload;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -123,14 +123,8 @@ class ProductResource extends Resource
                     Tab::make('Görseller')->schema([
                         Section::make('Görseller')
                             ->schema([
-                                FileUpload::make('main_image')
+                                PhotoUpload::framed('main_image', 1000, 1000)
                                     ->label('Ana Ürün Görseli')
-                                    ->helperText('Görsel otomatik olarak 1000x1000 boyutuna optimize edilecektir.')
-                                    ->image()
-                                    ->imageResizeMode('cover')
-                                    ->imageCropAspectRatio('1:1')
-                                    ->imageResizeTargetWidth('1000')
-                                    ->imageResizeTargetHeight('1000')
                                     ->maxSize(5120)
                                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                                     ->directory('products')
@@ -138,15 +132,9 @@ class ProductResource extends Resource
                                     ->visibility('public')
                                     ->columnSpanFull(),
 
-                                FileUpload::make('gallery_images')
+                                PhotoUpload::framed('gallery_images', 1000, 1000)
                                     ->label('Galeri Görselleri')
-                                    ->helperText('Görseller otomatik olarak 1000x1000 boyutuna optimize edilecektir.')
-                                    ->image()
-                                    ->imageResizeMode('cover')
-                                    ->imageCropAspectRatio('1:1')
-                                    ->imageResizeTargetWidth('1000')
-                                    ->imageResizeTargetHeight('1000')
-                                    ->multiple()
+                                    ->multiple()->appendFiles()
                                     ->reorderable()
                                     ->maxSize(5120)
                                     ->maxFiles(10)

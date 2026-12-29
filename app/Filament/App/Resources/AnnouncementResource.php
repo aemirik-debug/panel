@@ -9,7 +9,7 @@ use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\FileUpload;
+use App\Filament\App\Forms\PhotoUpload;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -87,14 +87,8 @@ class AnnouncementResource extends Resource
                             ->required()
                             ->columnSpanFull(),
 
-                        FileUpload::make('image')
+                        PhotoUpload::framed('image', 1080, 1350)
                             ->label('Duyuru Görseli')
-                            ->helperText('Instagram formati: 1080x1350px (4:5). Otomatik olarak optimize edilecektir. Max: 5MB')
-                            ->image()
-                            ->imageResizeMode('cover')
-                            ->imageCropAspectRatio('4:5')
-                            ->imageResizeTargetWidth('1080')
-                            ->imageResizeTargetHeight('1350')
                             ->maxSize(5120)
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->directory('announcements')

@@ -8,6 +8,7 @@ use App\Models\Slider;
 use App\Support\SiteTheme;
 use Closure;
 use Filament\Actions\Action;
+use App\Filament\App\Forms\PhotoUpload;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
@@ -64,7 +65,7 @@ class SliderForm
                 ->schema([
                     TextInput::make('eyebrow')->label('Üst rozet / etiket')->maxLength(90),
                     TextInput::make('nav_label')->label('Kart menüsündeki kısa ad')->maxLength(36),
-                    self::image('image', 'Arka plan görseli', '16:9', 1920, 1080)->required()->columnSpanFull(),
+                    self::image('image', 'Arka plan görseli', 1920, 1080)->required()->columnSpanFull(),
                     TextInput::make('title')->label('Ana başlık')->maxLength(255)->columnSpanFull(),
                     Textarea::make('subtitle')->label('Kısa açıklama')->maxLength(255)->rows(2)->columnSpanFull(),
                     TextInput::make('button_text')->label('Birincil buton metni')->maxLength(100),
@@ -90,8 +91,8 @@ class SliderForm
                 ->description('Bölünmüş vitrinde kayan slaytların yanında görünür.')
                 ->visible(fn (Get $get): bool => $get('slider_model') === 'split_layout')
                 ->schema([
-                    self::image('right_top_image', 'Sağ üst görsel', '2:1', 900, 450),
-                    self::image('right_bottom_image', 'Sağ alt görsel', '2:1', 900, 450),
+                    self::image('right_top_image', 'Sağ üst görsel', 900, 450),
+                    self::image('right_bottom_image', 'Sağ alt görsel', 900, 450),
                     TextInput::make('right_top_caption')->label('Sağ üst görsel metni')->maxLength(255),
                     TextInput::make('right_bottom_caption')->label('Sağ alt görsel metni')->maxLength(255),
                 ])
@@ -111,12 +112,10 @@ class SliderForm
             });
     }
 
-    private static function image(string $name, string $label, string $ratio, int $width, int $height): FileUpload
+    private static function image(string $name, string $label, int $width, int $height): FileUpload
     {
-        return FileUpload::make($name)->label($label)->image()
+        return PhotoUpload::framed($name, $width, $height)->label($label)
             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(5120)
-            ->imageResizeMode('cover')->imageCropAspectRatio($ratio)
-            ->imageResizeTargetWidth((string) $width)->imageResizeTargetHeight((string) $height)
             ->fetchFileInformation(false)->directory('sliders')->disk('public')->visibility('public')
             ->preventFilePathTampering(allowFilePathUsing: $name === 'image'
                 ? fn (?Slider $record, string $file): bool => $record !== null && in_array($file, array_column($record->orderedSlides(), 'image'), true)

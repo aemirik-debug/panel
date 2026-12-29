@@ -3,7 +3,7 @@
 namespace App\Filament\App\Resources\CustomPages\Schemas;
 
 use App\Filament\App\Resources\Menus\MenuResource;
-use Filament\Forms\Components\FileUpload;
+use App\Filament\App\Forms\PhotoUpload;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -59,9 +59,7 @@ class CustomPageForm
                             ->schema([
                                 \App\Filament\App\Forms\PublicationFields::time(),
                                 Toggle::make('is_active')->label('Yayın izni')->default(true)->inline(false),
-                                FileUpload::make('featured_image')->label('Kapak görseli')
-                                    ->image()->imageResizeMode('cover')->imageCropAspectRatio('16:9')
-                                    ->imageResizeTargetWidth('1200')->imageResizeTargetHeight('675')
+                                PhotoUpload::framed('featured_image', 1200, 675)->label('Kapak görseli')
                                     ->maxSize(5120)->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                                     ->directory('pages')->disk('public')->preventFilePathTampering(),
                             ]),

@@ -79,7 +79,7 @@ class SectorEntryForm
 
         if ($definition['gallery'] ?? false) {
             $fields[] = FileUpload::make('details.gallery')->label('Fotoğraf galerisi')->multiple()->reorderable()->maxFiles(12)
-                ->image()->disk('public')->directory('sector-media/'.tenant('id'))->visibility('public')
+                ->image()->imageEditor()->disk('public')->directory('sector-media/'.tenant('id'))->visibility('public')
                 ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(8192)->preventFilePathTampering()->columnSpanFull();
         }
         if ($definition['specifications'] ?? false) {
@@ -127,7 +127,7 @@ class SectorEntryForm
                     Textarea::make('details.en.body')->label('İngilizce ayrıntılar')->maxLength(30_000)->rows(6),
                 ]) : null,
                 Tab::make('Kapak ve sıra')->icon('heroicon-o-eye')->schema([
-                    FileUpload::make('image')->label('Kapak fotoğrafı')->image()->disk('public')->directory('sector-media')
+                    FileUpload::make('image')->label('Kapak fotoğrafı')->image()->imageEditor()->disk('public')->directory('sector-media')
                         ->visibility('public')->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(8192)
                         ->preventFilePathTampering()->visible(! ($definition['publicationConsent'] ?? false)),
                     TextInput::make('details.sort_order')->label('Listedeki sıra')->integer()->minValue(1)->maxValue(9999)

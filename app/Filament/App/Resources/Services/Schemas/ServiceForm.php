@@ -8,7 +8,7 @@ use Filament\Schemas\Components\Grid;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\FileUpload;
+use App\Filament\App\Forms\PhotoUpload;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\Select;
 use Illuminate\Support\Str;
@@ -48,14 +48,8 @@ class ServiceForm
                         Section::make('Görsel')
                             ->schema([
 
-                                FileUpload::make('image')
+                                PhotoUpload::framed('image', 800, 600)
                                     ->label('Hizmet Görseli')
-                                    ->helperText('Görsel otomatik olarak 800x600 boyutuna optimize edilecektir.')
-                                    ->image()
-                                    ->imageResizeMode('cover')
-                                    ->imageCropAspectRatio('4:3')
-                                    ->imageResizeTargetWidth('800')
-                                    ->imageResizeTargetHeight('600')
                                     ->maxSize(5120)
                                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                                     ->directory('services')

@@ -60,6 +60,23 @@ class EasyDeskTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_photo_frames_follow_the_field_and_keep_logos_uncut_by_default(): void
+    {
+        tenant()->modules = ['services', 'products', 'posts', 'settings', 'sliders', 'galleries'];
+        tenant()->save();
+        $this->get('http://easy.test/yonetim/services/create')->assertOk()
+            ->assertSee('photo-frame.js')->assertSee('photo-frame.css')
+            ->assertSee('data-mp-frame="800x600"', false)->assertSee('data-mp-mode="cover"', false);
+        $this->get('http://easy.test/yonetim/products/create')->assertOk()
+            ->assertSee('data-mp-frame="1000x1000"', false);
+        $this->get('http://easy.test/yonetim/kolay/paylas')->assertOk()
+            ->assertSee('data-mp-frame="1600x1000"', false);
+        $logo = \App\Filament\App\Forms\PhotoUpload::framed('logo', 400, 200, fit: true);
+        $this->assertSame('contain', $logo->getAutomaticallyResizeImagesMode());
+        $this->assertNull($logo->getAutomaticallyCropImagesAspectRatio());
+        $this->assertSame('fit', $logo->getExtraAttributes()['data-mp-mode']);
+    }
+
     public function test_all_profiles_only_offer_enabled_actions_and_old_dashboard_is_available(): void
     {
         $this->get('http://easy.test/yonetim')->assertOk()->assertSee('Sık kullanılanlar')->assertSee('Hizmetlerim')->assertSee('Gelişmiş yönetim');

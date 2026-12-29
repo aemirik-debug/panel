@@ -18,6 +18,7 @@ use Filament\Tables\Columns\ImageColumn;
 use Filament\Support\Icons\Heroicon;
 use Filament\Actions\EditAction;
 use Filament\Actions\DeleteAction;
+use App\Filament\App\Forms\PhotoUpload;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
@@ -113,16 +114,10 @@ class PortfolioResource extends Resource
                     ]),
                 Section::make('Görseller ve yayın')->columnSpanFull()
                     ->schema([
-                        FileUpload::make('featured_image')
-                            ->label('Ana Görsel (800x600)')
-                            ->image()->disk('public')->visibility('public')->maxSize(6144)
+                        PhotoUpload::framed('featured_image', 800, 600)
+                            ->label('Ana Görsel (800x600)')->disk('public')->visibility('public')->maxSize(6144)
                             ->acceptedFileTypes(['image/webp', 'image/jpeg', 'image/png'])
                             ->directory('portfolios')
-                            ->imageEditor()
-                            ->imageResizeMode('cover')
-                            ->imageResizeTargetWidth('800')
-                            ->imageResizeTargetHeight('600')
-                            ->helperText('Proje kartında görünecek ana görsel.')
                             ->columnSpanFull(),
 
                         FileUpload::make('images')
