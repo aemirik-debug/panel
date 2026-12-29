@@ -8,6 +8,29 @@ use Illuminate\Validation\ValidationException;
 
 final class DanceSchool
 {
+    public const SECTIONS = [
+        'baslangic'=>'Ana Sayfa', 'okulumuz'=>'Okulumuz', 'egitimler'=>'Eğitimler', 'galeri'=>'Galeri',
+        'haberler'=>'Haberler', 'iletisim'=>'İletişim', 'atolyeler'=>'Dans ve pilates', 'sorular'=>'Sık sorulanlar',
+        'talepler'=>'Ön kayıt ve ücret',
+    ];
+
+    public static function navigation(array $school): array
+    {
+        $hidden = [
+            'haberler'=>empty($school['notices']), 'galeri'=>empty($school['gallery']),
+            'sorular'=>empty($school['faq']), 'atolyeler'=>! self::activities($school),
+        ];
+        $links = [];
+        foreach ($school['navigation'] ?? [] as $item) {
+            $key = $item['target'];
+            if (isset(self::SECTIONS[$key]) && empty($hidden[$key])) {
+                $links[$key] = trim($item['label'] ?? '') ?: self::SECTIONS[$key];
+            }
+        }
+
+        return $links ?: ['egitimler'=>'Eğitimler', 'iletisim'=>'İletişim'];
+    }
+
     public const PATH = '/demo/gulum-pekcan';
     public const REQUESTS = [
         'info'=>'Bilgi talebi', 'call'=>'Geri arama', 'quote'=>'Ücret teklifi', 'visit'=>'Ön kayıt', 'message'=>'İletişim',
@@ -43,7 +66,7 @@ final class DanceSchool
             if (self::read()['revision'] !== $revision) {
                 throw ValidationException::withMessages(['data.name'=>'Başka bir yönetici demoyu değiştirdi. Yazdıklarınızı kopyalayıp sayfayı yenileyin.']);
             }
-            foreach (['programs', 'gallery', 'faq', 'notices'] as $list) {
+            foreach (['programs', 'gallery', 'faq', 'notices', 'navigation'] as $list) {
                 $content[$list] = array_values($content[$list] ?? []);
             }
             File::replace($path, json_encode(['revision'=>$revision+1, 'content'=>$content], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
@@ -82,6 +105,7 @@ final class DanceSchool
     {
         return [
             'enabled'=>true, 'name'=>'Gülüm Pekcan', 'school'=>'Bale ve Dans Okulu',
+            'navigation'=>array_map(fn ($target) => ['target'=>$target,'label'=>null], array_slice(array_keys(self::SECTIONS),0,6)),
             'season'=>'2026 – 2027', 'place'=>'Çankaya, Ankara',
             'heading'=>'Sahneye', 'emphasis'=>'ilk adım.',
             'intro'=>'Çankaya’da çocuklar ve yetişkinler için mini baleden sahne çalışmalarına uzanan bir eğitim.',

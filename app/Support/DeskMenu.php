@@ -134,7 +134,7 @@ final class DeskMenu
             [ProductResource::class, 'Ürünlerim', 'Fiyat ve ürün bilgilerini değiştir', 'shopping-bag'],
             [GalleryResource::class, 'Fotoğraf albümleri', 'Fotoğrafları grupla', 'photo'],
             [CustomPageResource::class, 'Sayfalarım', 'Hakkımızda ve diğer sayfalar', 'document-text'],
-            [MenuResource::class, 'Site menüsü', 'Site bağlantılarını düzenle', 'bars-3'],
+            [MenuResource::class, 'Site menüsü', 'Üst menüyü ve sayfaları seç', 'bars-3'],
             [SettingResource::class, 'Site görünümü', 'Logo, renkler ve ana sayfa', 'paint-brush'],
             [SocialMediaResource::class, 'Sosyal medya', 'Instagram, Facebook ve WhatsApp', 'chat-bubble-left-right'],
             [SliderResource::class, 'Ana sayfa vitrini', 'Slayt ve kapak görselleri', 'rectangle-group'],

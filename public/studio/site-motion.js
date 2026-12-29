@@ -1,3 +1,63 @@
+// Shared by the visitor layouts, kept separate from the management panel.
+(() => {
+    const root = document.documentElement;
+    const bars = [...document.querySelectorAll('body > header, body > nav.navbar, .mp-stories > nav, [data-kit-screen] > header:first-of-type, [data-mp-root] > header:first-of-type')];
+    if (!bars.length) return;
+    const extraLinks = [...document.querySelectorAll('.kit-menu-links [data-mp-site-link]')];
+    if (extraLinks.length) {
+        for (const bar of bars) {
+            const nav = bar.closest('[data-kit-screen]') && bar.querySelector('nav');
+            if (!nav || nav.querySelector('.mp-kit-custom-link')) continue;
+            const current = [...nav.querySelectorAll('a')].map(a => a.href);
+            const missing = extraLinks.filter(a => !current.includes(a.href));
+            if (!missing.length) continue;
+            const group = document.createElement('details');
+            group.setAttribute('data-mp-dropdown','');
+            const label = document.createElement('summary');
+            label.textContent = root.lang === 'en' ? 'More' : 'Diğer';
+            const list = document.createElement('div');
+            missing.forEach(a => list.append(a.cloneNode(true)));
+            group.append(label,list);
+            nav.append(group);
+        }
+    }
+    const menus = document.querySelectorAll('[data-mp-dropdown]');
+    for (const bar of bars) {
+        for (let p = bar.parentElement; p && p !== root; p = p.parentElement) {
+            const style = getComputedStyle(p);
+            if (style.overflowX === 'hidden' && style.overflowY === 'auto' && p.scrollHeight <= p.clientHeight + 1)
+                p.setAttribute('data-mp-sticky-scroll','');
+        }
+    }
+    let active;
+    function measure() {
+        active = bars.find(el => el.getClientRects().length && el.offsetHeight);
+        if (!active) return;
+        const h = Math.ceil(active.getBoundingClientRect().height + (parseFloat(getComputedStyle(active).top) || 0));
+        root.style.setProperty('--mp-nav-height', Math.min(h,innerHeight / 2) + 'px');
+        pinned();
+    }
+    function pinned() {
+        active?.toggleAttribute('data-mp-pinned',scrollY > 2);
+    }
+    measure();
+    if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(measure);
+        bars.forEach(el => observer.observe(el));
+    }
+    window.addEventListener('resize',measure,{passive:true});
+    window.addEventListener('scroll',pinned,{passive:true});
+    document.addEventListener('click',e => {
+        menus.forEach(m => { if (m.open && (!m.contains(e.target) || e.target.closest('a'))) m.open = false; });
+        const drawer = e.target.closest('header details[open] nav a');
+        if (drawer) drawer.closest('details').open = false;
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        menus.forEach(m => { if (m.open) { m.open = false; m.querySelector('summary').focus(); } });
+    });
+})();
+
 /* Progressive enhancement. Markup stays visible if JS, animation or observation is unavailable. */
 (() => {
     if (!('IntersectionObserver' in window) || !Element.prototype.animate) return;

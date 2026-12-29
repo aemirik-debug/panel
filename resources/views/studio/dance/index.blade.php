@@ -47,9 +47,10 @@
             <span>{{ $school['name'] }}<small>{{ $school['school'] }}</small></span>
         </a>
         <nav id="main-nav" aria-label="Ana menü">
-            <a href="#baslangic">Ana Sayfa</a>
+            @foreach(DanceSchool::navigation($school) as $section=>$title)
+            @if($section === 'okulumuz')
             <div class="navgroup">
-                <button aria-expanded="false" aria-controls="school-nav">Okulumuz <svg><use href="#chevron"/></svg></button>
+                <button aria-expanded="false" aria-controls="school-nav">{{ $title }} <svg><use href="#chevron"/></svg></button>
                 <div id="school-nav" hidden>
                     <a href="#okulumuz">Hakkımızda</a>
                     <button data-detail="bio">Gülüm Pekcan kimdir?</button>
@@ -57,8 +58,9 @@
                     @if($school['faq'])<a href="#sorular">Sık sorulanlar</a>@endif
                 </div>
             </div>
+            @elseif($section === 'egitimler')
             <div class="navgroup">
-                <button aria-expanded="false" aria-controls="class-nav">Eğitimler <svg><use href="#chevron"/></svg></button>
+                <button aria-expanded="false" aria-controls="class-nav">{{ $title }} <svg><use href="#chevron"/></svg></button>
                 <div id="class-nav" hidden>
                     <a href="#egitimler">Tüm eğitimler</a>
                     <button data-detail="training">Bale eğitimi · MEB ve RAD</button>
@@ -68,9 +70,10 @@
                     @if ($activities)<a href="#atolyeler">Dans ve pilates</a>@endif
                 </div>
             </div>
-            @if($school['gallery'])<a href="#galeri">Galeri</a>@endif
-            @if($school['notices'])<a href="#haberler">Haberler</a>@endif
-            <a href="#iletisim">İletişim</a>
+            @else
+                <a href="#{{ $section }}">{{ $title }}</a>
+            @endif
+            @endforeach
         </nav>
         <div class="tools">
             <button class="btn wine" data-request="info">Bilgi al <svg><use href="#slant"/></svg></button>
@@ -209,7 +212,7 @@
         @endforeach</div>
     </section>
     @endif
-    <section class="requests">
+    <section class="requests" id="talepler">
         <div class="wrap">
             <div><div class="over"><span></span>{{ $school['season'] }}</div><h2>Sizi dinleyelim</h2></div>
             <div class="buttons">

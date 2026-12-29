@@ -16,7 +16,7 @@
     @include('site.motion')
 </head>
 <body>
-<header>
+<header class="mp-area-header">
     <a href="/" class="brand">@if ($studio)<img src="/studio/stitch/moonpik.svg" width="160" height="36" alt="{{ $brand }}">@else{{ $brand }}@endif</a>
     <nav>
         @if (tenant()->publishesModule('services'))<a href="/hizmetler">Hizmetler</a>@endif

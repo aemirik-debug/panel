@@ -569,13 +569,14 @@ class PanelWorkspaceTest extends TestCase
         $first = array_key_first($rows);
         $rows[$first]['title']='Küçükler için ritim';
         $rows[array_key_last($rows)]['active']=false;
-        $page->fillForm(['heading'=>'Deneme başlığı','programs'=>$rows,'address'=>'Yeni stüdyo adresi',
+        $page->fillForm(['heading'=>'Deneme başlığı','programs'=>$rows,
+                'navigation'=>[['target'=>'iletisim','label'=>'Bize ulaşın'],['target'=>'egitimler','label'=>'Derslerimiz']],'address'=>'Yeni stüdyo adresi',
                 'hero'=>\Illuminate\Http\UploadedFile::fake()->image('studio.jpg',1840,860)])
             ->call('save')->assertHasNoFormErrors()->assertSet('revision',1);
         $this->assertFalse(\App\Support\DanceSchool::ownsImage('pekcan/other.png'));
         $this->assertTrue(\App\Support\DanceSchool::ownsImage(\App\Support\DanceSchool::read()['content']['hero']));
         $this->get($public)->assertOk()->assertSee('Deneme başlığı')->assertSee('Küçükler için ritim')
-            ->assertSee('Yeni stüdyo adresi')->assertDontSee('RAD Sınavları')->assertSee('/demo/gulum-pekcan/gorsel/',false);
+            ->assertSeeInOrder(['Bize ulaşın','Derslerimiz'])->assertSee('Yeni stüdyo adresi')->assertDontSee('RAD Sınavları')->assertSee('/demo/gulum-pekcan/gorsel/',false);
         $hero = \App\Support\DanceSchool::read()['content']['hero'];
         $this->get($public.'/gorsel/'.basename($hero))->assertOk()->assertHeader('X-Content-Type-Options','nosniff');
         $this->get('http://moonpik.com/yonetim/dans-okulu')->assertOk();
@@ -635,5 +636,48 @@ class PanelWorkspaceTest extends TestCase
                 data:['stage'=>'quoted','note'=>'Ücret bilgisi verildi'])->assertHasNoActionErrors();
         $this->assertTrue((bool) $record->fresh()->is_read);
         \Illuminate\Support\Facades\Mail::assertNothingSent();
+    }
+
+    public function test_top_menu_setup_connects_existing_pages_and_builds_new_pages_without_changing_scheduled_content(): void
+    {
+        $this->menuSite();
+        $page = \App\Models\Page::create(['title'=>'Özel ders','slug'=>'ozel-ders','is_active'=>true,'content'=>'Mevcut yazı']);
+        $later = \App\Models\Page::create(['title'=>'Yakında','slug'=>'yakinda','is_active'=>true,'published_at'=>now()->addDay()]);
+        $items = \App\Support\MenuSetup::options(true);
+        $this->assertArrayHasKey('page_'.$page->id,$items);
+        $this->assertArrayNotHasKey('page_'.$later->id,$items);
+        $this->assertArrayHasKey('new_faq',$items);
+        $this->get('http://moonpik.com/yonetim/menus')->assertOk()->assertSee('Üst menüyü hazırla');
+        Livewire::test(\App\Filament\App\Resources\Menus\Pages\ListMenus::class)
+            ->callAction('setup',data:['ready'=>['page_'.$page->id], 'new'=>['new_faq'],'custom'=>'Yaz atölyeleri','note'=>'Pazar buluşması'])
+            ->assertHasNoActionErrors();
+        $this->assertSame('Mevcut yazı',$page->fresh()->content);
+        $this->assertTrue($later->fresh()->published_at->isFuture());
+        $this->assertSame(0,\App\Support\MenuSetup::apply(['page_'.$page->id,'page_'.$later->id,'new_faq','module_fake']));
+        $this->get('http://moonpik.com/')->assertOk()->assertSee('data-mp-dropdown',false)->assertSee('Yaz atölyeleri');
+        foreach (['Yaz atölyeleri'=>'Pazar buluşması','Sık sorulan sorular'=>'İlk görüşmede','Özel ders'=>'Mevcut yazı'] as $label=>$body) {
+            $entry = \App\Models\Menu::where('title',$label)->sole();
+            $this->get('http://moonpik.com'.$entry->url)->assertOk()->assertSee($body);
+            $this->assertTrue($entry->page->visibleNow());
+        }
+    }
+
+    public function test_top_menu_setup_offers_only_available_sector_modules_and_supports_custom_titles(): void
+    {
+        $site = $this->site('teststudio','kurumsal');
+        $site->update(['sector_profile'=>'dans','modules'=>['classes','pages','requests','menus','settings']]);
+        $this->signInTo($site);
+        $items = \App\Support\MenuSetup::destinations();
+        $this->assertArrayHasKey('module_classes',$items);
+        $this->assertArrayNotHasKey('module_news',$items);
+        $this->assertArrayNotHasKey('products',$items);
+        $this->assertArrayHasKey('requests',$items);
+        $this->assertSame(2,\App\Support\MenuSetup::apply(['module_classes','module_news','requests']));
+        foreach (['module_classes','requests'] as $id) {
+            $this->get('http://teststudio.test'.$items[$id]['url'])->assertOk()->assertSee('site-motion.js');
+        }
+        Livewire::test(\App\Filament\App\Resources\Menus\Pages\CreateMenu::class)
+            ->set('data.suggestion','module_classes')->assertSet('data.url',$items['module_classes']['url'])
+            ->assertSet('data.title',$items['module_classes']['title']);
     }
 }

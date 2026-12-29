@@ -159,5 +159,6 @@
       <a href="/iletisim" class="mt-gutter-md inline-flex items-center justify-center rounded-full bg-moonpik-teal px-gutter-lg py-3 font-body text-label-lg text-light-on-primary">
         <span>Proje teklifi iste</span>
       </a>
+      @include('studio.top-links', ['drawer'=>true])
     </nav>
   </dialog>

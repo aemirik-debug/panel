@@ -75,6 +75,17 @@ class DanceDemo extends Page
     public function form(Schema $schema): Schema
     {
         return $schema->statePath('data')->components([
+            Section::make('Üst menü')->collapsed()
+                ->description('Bölümü seçin, gerekirse görünen adı değiştirin. Sıralamak için sürükleyin. Boş bölümler gizlenir.')
+                ->schema([
+                    Repeater::make('navigation')->hiddenLabel()->minItems(1)->maxItems(9)->required()
+                        ->itemLabel(fn (array $state) => ($state['label'] ?? null) ?: (DanceSchool::SECTIONS[$state['target'] ?? ''] ?? 'Yeni başlık'))
+                        ->schema([
+                            Select::make('target')->label('Hazır bölüm')->options(DanceSchool::SECTIONS)
+                                ->required()->distinct()->disableOptionsWhenSelectedInSiblingRepeaterItems(),
+                            TextInput::make('label')->label('Özel başlık (isteğe bağlı)')->placeholder('Bölümün adı kullanılır')->maxLength(28),
+                        ])->columns(2)->addActionLabel('Başlık ekle')->reorderableWithButtons(),
+                ]),
             Section::make('Ana sayfa')->columns(2)->collapsible()->schema([
                 Toggle::make('enabled')->label('Demo bağlantısı açık')->helperText('Kapatırsanız bağlantı ziyaretçiye açılmaz.')->columnSpanFull(),
                 TextInput::make('name')->label('Okul adı')->required()->maxLength(60),

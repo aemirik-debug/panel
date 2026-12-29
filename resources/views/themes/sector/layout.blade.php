@@ -21,6 +21,15 @@
             'Hakkımızda' => SectorPortal::url('about'),
             'İletişim' => ! $demo && $contactEnabled ? route('contact.index') : null,
         ]);
+        if (! $demo && $links->isNotEmpty()) {
+            $custom = $links->pluck('url','label')->all();
+            if ($presentation['custom_menu'] ?? false) {
+                $arkonNav = $custom;
+            } else {
+                $paths = array_map(fn ($href) => url($href), $custom);
+                $arkonNav = array_filter($arkonNav, fn ($href) => ! in_array(url($href),$paths,true)) + $custom;
+            }
+        }
     }
     $schema = array_filter([
         '@context' => 'https://schema.org',

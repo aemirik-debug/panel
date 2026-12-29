@@ -21,6 +21,7 @@
         <a href="/iletisim" aria-current="page" class="font-body text-label-lg text-moonpik-teal border-b-2 border-moonpik-coral pb-0.5 whitespace-nowrap">
           <span data-design-text-token="label-lg">İletişim</span>
         </a>
+        @include('studio.top-links', ['drawer'=>false])
       </nav>
 
       <div class="flex shrink-0 items-center gap-gutter-xs sm:gap-gutter-sm">
@@ -315,5 +316,6 @@
       <a href="#teklif-formu" data-mp-action="action-8" class="mt-gutter-md inline-flex items-center justify-center rounded-full bg-moonpik-teal px-gutter-lg py-3 font-body text-label-lg text-light-on-primary">
         <span data-design-text-token="label-lg">Proje teklifi iste</span>
       </a>
+      @include('studio.top-links', ['drawer'=>true])
     </nav>
   </dialog>

@@ -2,6 +2,19 @@
     const one = selector => document.querySelector(selector);
     const all = selector => Array.from(document.querySelectorAll(selector));
     const nav = one('#main-nav'), toggle = one('#toggle');
+    const header = nav.closest('header');
+    function fitNavigation() {
+        header.classList.remove('compact');
+        if (getComputedStyle(toggle).display === 'none') {
+            const row = nav.parentElement;
+            const children = [...row.children];
+            const needed = children.reduce((sum, el) => sum + el.scrollWidth, 0) + parseFloat(getComputedStyle(row).columnGap) * (children.length - 1);
+            header.classList.toggle('compact', needed > row.clientWidth + 1 || nav.scrollWidth > nav.clientWidth + 1);
+        }
+    }
+    fitNavigation();
+    document.fonts?.ready.then(fitNavigation);
+    window.addEventListener('resize', fitNavigation, {passive: true});
     const groups = all('.navgroup > button');
     function expand(target) {
         groups.forEach(b => {

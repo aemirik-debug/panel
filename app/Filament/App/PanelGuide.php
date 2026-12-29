@@ -15,7 +15,7 @@ final class PanelGuide
         'PublicationPlanner' => ['Yayınları önceden planlama', 'Önce ilgili bölümde yazınızı veya projenizi taslak olarak kaydedin.', 'Takvime eklenecek kayıtları seçip yayın sırasına alın.', 'Türkiye saatine göre gün ve saatleri belirleyin. Önizlemeyi kontrol edip onaylayın.'],
         'ServiceAreas' => ['Şehir sayfası hazırlama', 'Bölge ekle ile başlayın. Şehri yazınca sayfa adresi önerilir.', 'Bölgeye özel bir ihtiyaç, çözüm adımları ve sık sorulan bir soru yazın.', 'Tarih vermezseniz kayıt taslak kalır. Yayın için tarih ve saat seçin.'],
         'Home' => ['Ana sayfayı düzenleme', 'Ana Sayfa sekmesinde ilk görünen başlığı ve tanıtım metnini kontrol edin.', 'İstediğiniz bölümleri açın ve sıralayın. Görünmesini istemediklerinizi kapatın.', 'Değişiklikleri kaydedin. Siteyi aç düğmesiyle sonucu kontrol edin.'],
-        'MenuResource' => ['Sayfayı menüye ekleme', 'Menüde görünecek kısa adı yazın. Üst menüyü yalnızca bir alt bağlantı ekliyorsanız seçin.', 'Hazır bir bölüm, oluşturduğunuz bir sayfa veya bir internet adresi seçin.', 'Gösterim sırasını kontrol edin. Görünürlüğü açıp kaydedin ve bağlantıyı deneyin.'],
+        'MenuResource' => ['Sayfayı menüye ekleme', 'Menüler ekranında Üst menüyü hazırla düğmesine dokunun. İstediğiniz başlıkları işaretleyin.', 'Sayfası da hazırlansın bölümünü seçebilir veya kendi başlığınızı yazabilirsiniz. Sayfa adresi otomatik oluşur.', 'Seçtiklerimi menüde yayınla düğmesine dokunun. Sayfa editörü ile metni değiştirebilirsiniz.'],
         'CustomPageResource' => ['Yeni bir sayfa hazırlama', 'Başlığı ve sayfa metnini yazın. Adres başlıktan oluşur.', 'Taslak için yayın iznini kapatın. Yayınlamak için izni açıp gerekirse tarih seçin.', 'Ziyaretçilerin ulaşması için yayınlanan sayfayı Menüler bölümünden ekleyin.'],
         'ServiceResource' => ['Hizmet ekleme', 'Hizmet adını yazın. Bağlantısı otomatik hazırlanır.', 'Kısa açıklamada sunduğunuz faydayı anlatın. Varsa fotoğraf seçip kadrajı kontrol edin.', 'Küçük sıra numarası önce görünür. Yayın durumunu kontrol edip kaydedin.'],
         'CommentResource' => ['Firma bilgisi ekleme', 'Firmanın adını ve birlikte yaptığınız işi yazın.', 'Varsa logoyu seçin. Yazılar kesilmesin diye görselin tamamı sığdırılır.', 'Kısa bir açıklama yazın. Yayın iznini ve zamanı kontrol edip kaydedin.'],
@@ -55,7 +55,7 @@ final class PanelGuide
 
             if (MoonPikStudio::active()) {
                 $steps[3] = match ($key) {
-                    'MenuResource' => 'Kaydedilen bağlantılar sayfanın altındaki menüye eklenir. Mevcut üst menü korunur.',
+                    'MenuResource' => 'MoonPik ana sayfasında ek başlıkları üst menüde Diğer altında, telefonda açık menüde bulabilirsiniz.',
                     'CommentResource' => 'Yayın izni ve tarihi uygunsa logo Projeler sayfasında görünür.',
                     'EventResource' => 'Yayına açtığınız etkinlik ana sayfada görünür. Bitiş zamanı geçince listeden kalkar.',
                     'SliderResource' => 'Kaydedilen vitrin ana sayfadaki tanıtımın altında görünür. Aynı anda tek vitrin yayınlanır.',

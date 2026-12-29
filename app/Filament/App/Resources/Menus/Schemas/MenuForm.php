@@ -21,10 +21,23 @@ class MenuForm
         return $schema
             ->components([
                 Section::make('Menü Yapısı')
-                    ->description('Menü bağlantısı en üstte görünsün istiyorsanız üst menü alanını boş bırakın.')
+                    ->description('Üst menü için hazır bir başlık seçin. Alt menü istiyorsanız altında görüneceği başlığı da seçin.')
                     ->schema([
+                        Select::make('suggestion')->label('Hazır başlık seçin')->placeholder('Özel başlık yazacağım')
+                            ->options(fn () => \App\Support\MenuSetup::options())->searchable()->live()->dehydrated(false)
+                            ->helperText('Adı ve bağlantısı otomatik gelir. İsterseniz adını değiştirebilirsiniz.')->columnSpanFull()
+                            ->afterStateUpdated(function (Set $set, ?string $state): void {
+                                $row = \App\Support\MenuSetup::destinations()[$state] ?? null;
+                                if (! $row) {
+                                    return;
+                                }
+                                foreach ($row as $key=>$value) {
+                                    $set($key,$value);
+                                }
+                                $set('meta_title', Str::limit($row['title'],60,''));
+                            }),
                         Select::make('parent_id')
-                            ->label('Üst menü (isteğe bağlı)')
+                            ->label('Altında görüneceği başlık (isteğe bağlı)')
                             ->options(fn (?Menu $record) =>
                                 Menu::whereNull('parent_id')
                                     ->when($record, fn ($query) => $query->whereKeyNot($record->getKey()))
@@ -33,7 +46,7 @@ class MenuForm
                             )
                             ->searchable()
                             ->nullable()
-                            ->placeholder('— Ana Menü —')
+                            ->placeholder('Üst menüde göster')
                             ->helperText('Eğer bu menüyü başka bir menünün altında göstermek istiyorsanız, o menüyü seçin.'),
 
                         TextInput::make('title')
@@ -90,7 +103,7 @@ class MenuForm
                             ->helperText('Hazır bir bölüm seçerseniz adresi biz doldururuz.'),
 
                         TextInput::make('order')
-                            ->label('Sıralama Numarası')
+                            ->label('Menü sırası')
                             ->numeric()
                             ->default(fn () => Menu::query()->exists() ? ((int) Menu::query()->max('order') + 1) : 0)
                             ->minValue(0)

@@ -407,7 +407,7 @@ class SectorSiteController
             $navigation[$module] = ['label' => $this->publicLabel($module, $label), 'url' => SectorPortal::url('index', [SectorCatalog::MODULES[$module]['path']])];
         }
         $links = $site->hasModule('menus')
-            ? Menu::query()->withVisiblePage()->with('page')->whereNull('parent_id')->where('is_active', true)->orderBy('order')->limit(12)->get()
+            ? Menu::query()->withVisiblePage()->with('page')->whereNull('parent_id')->where('is_active', true)->orderBy('order')->orderBy('id')->get()
                 ->map(fn (Menu $menu) => ['label' => $menu->title, 'url' => SiteTheme::menuLink($menu)])
                 ->filter(fn (array $link) => filled($link['url']) && $link['url'] !== '/' && $site->allowsPublicPath($link['url']))
             : collect();

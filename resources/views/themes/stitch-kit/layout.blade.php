@@ -77,7 +77,7 @@
                 @endforeach
             @endunless
             @foreach ($links as $entry)
-                <a href="{{ $entry['url'] }}">{{ $entry['label'] }}</a>
+                <a data-mp-site-link href="{{ $entry['url'] }}">{{ $entry['label'] }}</a>
             @endforeach
             @if ($contactUrl)<a href="{{ $contactUrl }}">{{ $applicationLabel }}</a>@endif
             @if (!$demo && $contactEnabled)<a href="{{ route('contact.index') }}">Genel iletişim</a>@endif
