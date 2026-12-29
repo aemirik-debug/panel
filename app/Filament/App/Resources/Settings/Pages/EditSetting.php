@@ -13,9 +13,9 @@ use App\Support\SiteFormNotifications;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\RateLimiter;
-use Filament\Resources\Pages\EditRecord;
+use App\Filament\App\Forms\SiteEditRecord;
 
-class EditSetting extends EditRecord
+class EditSetting extends SiteEditRecord
 {
     use HasHomepageEditorHeading;
 
@@ -25,7 +25,7 @@ class EditSetting extends EditRecord
     {
         return [
             Action::make('slider')->label('Slaytları düzenle')->icon('heroicon-o-photo')
-                ->visible(fn (): bool => ! MoonPikStudio::active() && SliderResource::canAccess())->url(fn () => SliderResource::editorUrl()),
+                ->visible(fn (): bool => SliderResource::canAccess())->url(fn () => SliderResource::editorUrl()),
             Action::make('sitemap')->label('Site haritası')->icon('heroicon-o-globe-alt')->url(fn () => url('/sitemap.xml'))->openUrlInNewTab()
                 ->visible(fn () => ! SiteQuality::noindex(tenant(), $this->record)),
             Action::make('testEmail')->label('Test e-postası gönder')->icon('heroicon-o-envelope')->requiresConfirmation()

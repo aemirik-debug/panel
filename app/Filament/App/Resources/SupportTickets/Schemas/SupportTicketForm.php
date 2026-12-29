@@ -36,7 +36,8 @@ class SupportTicketForm
                             ->native(false),
 
                         RichEditor::make('message')
-                            ->label('Sorun Açıklaması')
+                            ->label('Nasıl yardımcı olabiliriz?')
+                            ->helperText('Hangi ekranda ne yapmak istediğinizi ve ne olduğunu yazın. Parola veya müşteri bilgisi eklemeyin.')
                             ->required()
                             ->disabledOn('edit')
                             ->disableToolbarButtons(['attachFiles'])

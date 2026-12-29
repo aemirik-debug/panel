@@ -262,6 +262,10 @@ class EasyDesk extends Page
                 $row->fill($data);
                 if ($row->isDirty()) {
                     $row->save();
+                    if ($row instanceof SocialMedia && \App\Support\MoonPikStudio::active()) {
+                        DB::connection('tenant')->table('studio_publications')
+                            ->insertOrIgnore(['area' => 'desk_whatsapp', 'record_id' => $row->id]);
+                    }
                     $rows[] = DeskUndo::snapshot($row, $before);
                 }
             }

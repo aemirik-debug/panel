@@ -5,10 +5,10 @@ namespace App\Filament\App\Resources\Maps\Pages;
 use App\Filament\App\Resources\Maps\MapResource;
 use App\Models\Map;
 use Filament\Actions\DeleteAction;
-use Filament\Resources\Pages\EditRecord;
+use App\Filament\App\Forms\SiteEditRecord;
 use Filament\Notifications\Notification;
 
-class EditMap extends EditRecord
+class EditMap extends SiteEditRecord
 {
     protected static string $resource = MapResource::class;
 
@@ -45,7 +45,7 @@ class EditMap extends EditRecord
             if ($existingCount >= 1) {
                 Notification::make()
                     ->danger()
-                    ->title('Footer için zaten bir harita eklenmiş')
+                    ->title('Alt bilgide zaten bir harita var')
                     ->body('Lütfen mevcut haritayı düzenleyin veya silin.')
                     ->persistent()
                     ->send();

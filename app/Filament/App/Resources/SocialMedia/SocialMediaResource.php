@@ -71,16 +71,20 @@ class SocialMediaResource extends Resource
                         Grid::make(2)->schema([
 
                             TextInput::make('facebook')
+                                ->default(fn () => \App\Support\MoonPikStudio::active() ? \App\Support\StudioPublications::defaults()['facebook'] : null)
                                 ->label('Facebook')
                                 ->url()
                                 ->placeholder('https://facebook.com/sirketiniz')
                                 ->helperText('Facebook profil veya sayfa linkinizi girin'),
 
                             TextInput::make('instagram')
+                                ->default(fn () => \App\Support\MoonPikStudio::active() ? \App\Support\StudioPublications::defaults()['instagram'] : null)
                                 ->label('Instagram')
-                                ->url()
+                                ->rules(['url:http,https'])
                                 ->placeholder('https://instagram.com/sirketiniz')
-                                ->helperText('Instagram profil linkinizi girin'),
+                                ->mutateStateForValidationUsing(fn ($state) => static::instagramUrl($state))
+                                ->dehydrateStateUsing(fn ($state) => static::instagramUrl($state))
+                                ->helperText('Profil bağlantınızı veya @kullaniciadi yazın.'),
 
                             TextInput::make('twitter')
                                 ->label('Twitter / X')
@@ -89,6 +93,7 @@ class SocialMediaResource extends Resource
                                 ->helperText('Twitter/X profil linkinizi girin'),
 
                             TextInput::make('linkedin')
+                                ->default(fn () => \App\Support\MoonPikStudio::active() ? \App\Support\StudioPublications::defaults()['linkedin'] : null)
                                 ->label('LinkedIn')
                                 ->url()
                                 ->placeholder('https://linkedin.com/company/sirketiniz')
@@ -103,7 +108,11 @@ class SocialMediaResource extends Resource
 
                         TextInput::make('whatsapp_number')
                             ->label('WhatsApp Numarası')
-                            ->helperText('Örn: 905001234567 (ülke kodu ile birlikte, başında + olmadan)')
+                            ->mutateStateForValidationUsing(fn ($state) => static::phone($state))
+                            ->dehydrateStateUsing(fn ($state) => static::phone($state))
+                            ->regex('/^[1-9][0-9]{6,14}$/')
+                            ->validationMessages(['regex' => 'Geçerli bir telefon numarası girin. Örneğin 0532 123 45 67.'])
+                            ->helperText('Türkiye numaraları için 05 ile başlayabilirsiniz. Diğer ülkelerde ülke kodunu ekleyin.')
                             ->placeholder('905001234567')
                             ->tel(),
 
@@ -116,6 +125,26 @@ class SocialMediaResource extends Resource
 
                     ]),
             ]);
+    }
+
+    private static function instagramUrl(?string $value): ?string
+    {
+        $value = trim((string) $value);
+        if (preg_match('/^@?([a-z0-9._]{1,30})$/iD', $value, $match)) {
+            return 'https://www.instagram.com/'.$match[1].'/';
+        }
+
+        return $value ?: null;
+    }
+
+    private static function phone(?string $value): ?string
+    {
+        $number = preg_replace('/[\s()+-]/', '', (string) $value);
+        if (preg_match('/^0?(5\d{9})$/D', $number, $match)) {
+            return '90'.$match[1];
+        }
+
+        return $number ?: null;
     }
 
     public static function table(Table $table): Table

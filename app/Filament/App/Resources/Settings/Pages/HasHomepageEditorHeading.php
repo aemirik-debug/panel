@@ -11,7 +11,7 @@ trait HasHomepageEditorHeading
     {
         return original_request()->query('ayar-sekmesi') === 'anasayfa'
             ? 'Ana Sayfa Düzenleyici'
-            : parent::getHeading();
+            : 'Site ayarları';
     }
 
     public function getSubheading(): string|Htmlable|null

@@ -3,9 +3,9 @@
 namespace App\Filament\App\Resources\Events\Pages;
 
 use App\Filament\App\Resources\Events\EventResource;
-use Filament\Resources\Pages\CreateRecord;
+use App\Filament\App\Forms\SiteCreateRecord;
 
-class CreateEvent extends CreateRecord
+class CreateEvent extends SiteCreateRecord
 {
     protected static string $resource = EventResource::class;
 }

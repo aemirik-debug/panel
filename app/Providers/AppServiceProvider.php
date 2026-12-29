@@ -38,6 +38,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Illuminate\Support\Facades\Event::listen(\Filament\Resources\Events\RecordSaved::class,
+            static function ($record, $data, $page): void {
+                if (str_starts_with($page::class, 'App\\Filament\\App\\Resources\\')) {
+                    \App\Support\StudioPublications::saved($record);
+                }
+            });
+
         // SQLite veritabanı dosyası Volume içinde yoksa oluştur (500 hatasını önlemek için)
         if (config('database.default') === 'sqlite') {
             $dbPath = config('database.connections.sqlite.database');
@@ -62,6 +69,12 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Model Observer'ları kaydet (RichEditor görsel optimizasyonu için)
+        \Filament\Tables\Table::configureUsing(static function (\Filament\Tables\Table $table): void {
+            if (str_starts_with($table->getLivewire()::class, 'App\\Filament\\App\\')) {
+                $table->stackedOnMobile();
+            }
+        });
+
         Post::observe(PostObserver::class);
         Service::observe(ServiceObserver::class);
         Page::observe(PageObserver::class);

@@ -69,16 +69,16 @@ class EventResource extends Resource
                             ->maxLength(255),
 
                         DateTimePicker::make('start_date')
-                            ->label('Başlangıç Tarihi ve Saati')
+                            ->label('Başlangıç tarihi ve saati')->seconds(false)
                             ->required()
                             ->native(false)
                             ->displayFormat('d.m.Y H:i'),
 
                         DateTimePicker::make('end_date')
-                            ->label('Bitiş Tarihi ve Saati')
+                            ->label('Bitiş tarihi ve saati')->seconds(false)->helperText('Bitiş saati kesin değilse boş bırakın.')
                             ->native(false)
                             ->displayFormat('d.m.Y H:i')
-                            ->after('start_date'),
+                            ->after('start_date')->validationMessages(['after' => 'Bitiş zamanı başlangıçtan sonra olmalı.']),
 
                         Textarea::make('description')
                             ->label('Etkinlik Açıklaması')
@@ -115,6 +115,7 @@ class EventResource extends Resource
                         ->searchable(),
 
                     ToggleColumn::make('is_active')
+                    ->afterStateUpdated(fn ($record) => \App\Support\StudioPublications::saved($record))
                         ->label('Aktif'),
                 ])->space(3), // Kart içi öğeler arasına boşluk bırakır
             ])

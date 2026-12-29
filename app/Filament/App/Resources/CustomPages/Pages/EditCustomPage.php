@@ -6,9 +6,9 @@ use App\Filament\App\Resources\CustomPages\CustomPageResource;
 use App\Filament\App\Resources\Menus\MenuResource;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
-use Filament\Resources\Pages\EditRecord;
+use App\Filament\App\Forms\SiteEditRecord;
 
-class EditCustomPage extends EditRecord
+class EditCustomPage extends SiteEditRecord
 {
     protected static string $resource = CustomPageResource::class;
 

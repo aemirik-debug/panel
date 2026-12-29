@@ -76,6 +76,10 @@ class Menu extends Model
                 $menu->slug = Str::slug($menu->title);
             }
 
+            if ($menu->isDirty('menu_type') && filled($menu->menu_type) && $menu->menu_type !== 'custom_page') {
+                $menu->page_id = null;
+            }
+
             if (filled($menu->menu_type) && $menu->menu_type !== 'custom_url' && $menu->menu_type !== 'custom_page') {
                 $mappedRoute = static::routeByMenuType($menu->menu_type);
 

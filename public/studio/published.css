@@ -1,0 +1,26 @@
+.mp-feed{box-sizing:border-box;width:min(1180px,90%);margin:clamp(32px,5vw,80px) auto;color:#123941;overflow-wrap:anywhere;text-align:left;line-height:1.55}
+.mp-feed h2{font-weight:650;font-size:clamp(24px,3vw,36px);line-height:1.18;letter-spacing:-.03em;margin:0 0 1rem}
+.mp-feed h3{font-size:1.22rem;font-weight:650;line-height:1.3}
+.mp-feed p{margin:.6rem 0;color:#446167}
+.mp-feed strong,.mp-feed>a,.mp-feed figcaption a{color:#006a65;font-weight:650;display:inline-block;padding:.65rem 0}
+.mp-feed iframe{width:100%;border-radius:20px}
+.mp-feed img,.mp-hero-photo{display:block;max-width:100%;width:100%;height:auto;object-fit:contain;border-radius:14px}
+.mp-shelf{display:grid;gap:1.1rem;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
+.mp-shelf>*{border-radius:22px;border:1px solid #d9e5e3;padding:clamp(16px,2.2vw,32px);background:#f6faf9;color:inherit}
+.mp-shelf img{aspect-ratio:16/10;margin-bottom:1rem}
+.mp-logos img{height:96px;object-position:left center}
+.mp-reel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-color:#007673 #dbeae6}
+.mp-reel figure{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:start;scroll-margin-top:6rem}
+.mp-reel img{max-height:60vh;background:#f1f6f5}
+.mp-reel figcaption{padding:1rem 0}
+.mp-feed nav{display:flex;flex-wrap:wrap;gap:.4rem}
+.mp-feed nav a{display:grid;place-items:center;min-width:44px;padding:0 .8rem;min-height:44px;border-radius:24px;background:#e1f3f1;color:#06534f}
+.mp-feed a:hover,.mp-feed a:focus-visible{text-decoration:underline;text-underline-offset:.25em}
+.mp-shelf a:hover,.mp-shelf a:focus-visible{border-color:#007570}
+
+.mp-feed figcaption a+a{margin-inline-start:1rem}
+.mp-split aside{display:grid;gap:1rem;align-content:start}
+.mp-split>*{min-width:0}
+@media(min-width:760px){.mp-split{display:grid;grid-template-columns:2fr 1fr;gap:1.35rem}}
+[data-mp-root][data-user-accent] .bg-moonpik-teal{background-color:color-mix(in srgb,var(--mp-user-accent) 60%,#001a23)}
+[data-mp-root][data-user-accent] .text-moonpik-teal{color:color-mix(in srgb,var(--mp-user-accent) 60%,#001a23)}

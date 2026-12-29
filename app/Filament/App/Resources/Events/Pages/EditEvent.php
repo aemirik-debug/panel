@@ -4,9 +4,9 @@ namespace App\Filament\App\Resources\Events\Pages;
 
 use App\Filament\App\Resources\Events\EventResource;
 use Filament\Actions\DeleteAction;
-use Filament\Resources\Pages\EditRecord;
+use App\Filament\App\Forms\SiteEditRecord;
 
-class EditEvent extends EditRecord
+class EditEvent extends SiteEditRecord
 {
     protected static string $resource = EventResource::class;
 

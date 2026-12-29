@@ -34,8 +34,8 @@
       <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">{{ $intro }}</p>
 
       <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
-        <a href="/iletisim" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-moonpik-teal px-gutter-lg py-3 text-light-on-primary transition-colors duration-state-change hover:bg-light-primary">
-          <span class="font-body text-label-lg" data-design-text-token="label-lg">Proje teklifi iste</span>
+        <a href="{{ \App\Support\SiteTheme::safeLink($edited['hero_button_link'] ?? null) ?? '/iletisim' }} class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-moonpik-teal px-gutter-lg py-3 text-light-on-primary transition-colors duration-state-change hover:bg-light-primary">
+          <span class="font-body text-label-lg" data-design-text-token="label-lg">{{ $edited['hero_button_text'] ?? 'Proje teklifi iste' }}</span>
           <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_outward</span>
         </a>
 
@@ -44,7 +44,11 @@
           <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
         </a>
       </div>
-      @include('studio.stitch.brand-scene')
+      @if (isset($edited['hero_background']))
+            <img class="mp-hero-photo" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($edited['hero_background']) }}" alt="">
+          @else
+            @include('studio.stitch.brand-scene')
+          @endif
     </section>
 
     <!-- İnteraktif Mobil Vitrin Slide Alanı -->
@@ -98,14 +102,18 @@
       </div>
     </section>
 @endif
+    @include('studio.published', ['block' => 'showcase'])
 
+    @section('mp-mobile-services')
+    @if ($sections->contains('services'))
     <!-- Hizmetlerimiz -->
     <section class="border-t border-light-outline-variant bg-light-surface-container-low px-gutter-md py-section-sm flex flex-col gap-gutter-lg">
       <div class="flex flex-col gap-gutter-sm">
         <span class="font-label text-label-md text-moonpik-coral-dark uppercase" data-design-text-token="label-md">HİZMET ALANLARIMIZ</span>
         <h2 class="font-display text-display-md-mobile text-light-on-surface text-balance" data-design-text-token="display-md-mobile">
-          İhtiyaca özel yazılım ve ürün mimarisi.
+          {{ $edited['services_section_title'] ?? 'İhtiyaca özel yazılım ve ürün mimarisi.' }}
         </h2>
+        @if (isset($edited['services_description']))<p>{{ $edited['services_description'] }}</p>@endif
       </div>
 
       <div class="grid grid-cols-1 gap-gutter-md">
@@ -142,15 +150,19 @@
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
       </a>
     </section>
+    @endif
+    @endsection
 
+    @section('mp-mobile-split_slider')
     <!-- Çalışma Süreci -->
-    @if ($sections->contains('split_slider'))@if ($sections->contains('split_slider'))
+    @if ($sections->contains('split_slider'))
 <section id="mobile-surec" data-mp-id="surec" class="px-gutter-md py-section-sm flex flex-col gap-gutter-lg">
       <div class="flex flex-col gap-gutter-sm">
         <span class="font-label text-label-md text-moonpik-coral-dark uppercase">ÇALIŞMA SÜRECİ</span>
         <h2 class="font-display text-display-md-mobile text-light-on-surface text-balance" data-design-text-token="display-md-mobile">
-          Net takvim, şeffaf mühendislik.
+          {{ $edited['references_section_title'] ?? 'Net takvim, şeffaf mühendislik.' }}
         </h2>
+        @if (isset($edited['references_section_description']))<p>{{ $edited['references_section_description'] }}</p>@endif
       </div>
 
       <div class="grid grid-cols-1 gap-gutter-md">
@@ -177,23 +189,48 @@
         </div>
       </div>
     </section>
-@endif@endif
+@endif
+    @endsection
 
-    @if ($sections->contains('references')) @include('studio.stitch.owned-products') @endif
+    @section('mp-mobile-references')
+    @if ($sections->contains('references'))
+      @if (isset($edited['portfolio_section_title']) || isset($edited['portfolio_section_description']))
+        <div class="px-gutter-md">
+          @if (isset($edited['portfolio_section_title']))<h2 class="font-display text-display-md-mobile">{{ $edited['portfolio_section_title'] }}</h2>@endif
+          @if (isset($edited['portfolio_section_description']))<p>{{ $edited['portfolio_section_description'] }}</p>@endif
+        </div>
+      @endif
+      @include('studio.stitch.owned-products')
+    @endif
+    @endsection
 
+    @section('mp-mobile-cta')
+    @if ($sections->contains('cta'))
     <!-- Kapanış CTA -->
     <section class="px-gutter-md pb-section-sm">
       <div class="cta-luminous-band rounded-xl p-gutter-lg text-light-on-primary flex flex-col gap-gutter-md">
         <span class="font-label text-label-md text-light-on-primary-container uppercase">PROJENİZİ BAŞLATIN</span>
         <h2 class="font-display text-display-md-mobile text-light-on-primary text-balance" data-design-text-token="display-md-mobile">
-          Fikrinizi çalışan bir ürüne dönüştürelim.
+          {{ $edited['cta_title'] ?? 'Fikrinizi çalışan bir ürüne dönüştürelim.' }}
         </h2>
+        @if (isset($edited['cta_description']))<p>{{ $edited['cta_description'] }}</p>@endif
         <a href="/iletisim" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-surface-container-lowest px-gutter-lg py-3 font-body text-label-lg text-light-primary">
           <span>Proje teklifi iste</span>
           <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_outward</span>
         </a>
       </div>
     </section>
+    @endif
+    @endsection
+    @foreach ($displayOrder as $part)
+      @if (in_array($part, ['gallery', 'posts'], true))
+        @if ($sections->contains($part))
+          @include('studio.published', ['block' => $part])
+        @endif
+      @else
+        @yield('mp-'.$device.'-'.$part)
+      @endif
+    @endforeach
   </main>
 
   <!-- Alt Bilgi -->

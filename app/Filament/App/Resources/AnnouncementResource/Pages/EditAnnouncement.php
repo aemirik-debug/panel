@@ -4,9 +4,9 @@ namespace App\Filament\App\Resources\AnnouncementResource\Pages;
 
 use App\Filament\App\Resources\AnnouncementResource;
 use Filament\Actions;
-use Filament\Resources\Pages\EditRecord;
+use App\Filament\App\Forms\SiteEditRecord;
 
-class EditAnnouncement extends EditRecord
+class EditAnnouncement extends SiteEditRecord
 {
     protected static string $resource = AnnouncementResource::class;
 

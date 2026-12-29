@@ -13,6 +13,10 @@
 
 @section('content')
     @php
+        $extras = \App\Support\StudioPublications::content($screen, $settings);
+        $edited = $extras['copy'];
+        $studioLinks = \App\Support\StudioPublications::networks(\App\Models\SocialMedia::first());
+        $logo = isset($edited['logo']) ? \Illuminate\Support\Facades\Storage::disk('public')->url($settings->logo) : null;
         $contact = \App\Support\MoonPikStudio::CONTACT;
         $companyEmail = filter_var($settings?->email, FILTER_VALIDATE_EMAIL) ?: $contact['email'];
         $companyPhone = filled($settings?->phone) ? $settings->phone : $contact['phone'];
@@ -42,7 +46,12 @@
         $showProjectLinks = $sections->contains('references') && $featureProjects->isNotEmpty();
     @endphp
     @foreach (['desktop', 'mobile'] as $device)
-        <div data-mp-root="{{ $screen }}-{{ $device }}" data-mp-device="{{ $device }}" data-mp-anchor="icerik" @isset($activeProject) data-active-project="{{ $activeProject->slug }}" @endisset>
+        @php
+            $displayOrder = $extras['reorder']
+                ? array_column(\App\Support\MoonPikStudio::sections($settings?->home_sections), 'key')
+                : ($device === 'desktop' ? \App\Support\MoonPikStudio::ORDER : ['services', 'split_slider', 'references', 'gallery', 'posts', 'cta']);
+        @endphp
+        <div @if(isset($edited['primary_color'])) style="--mp-user-accent:{{ $edited['primary_color'] }}" data-user-accent @endif data-mp-root="{{ $screen }}-{{ $device }}" data-mp-device="{{ $device }}" data-mp-anchor="icerik" @isset($activeProject) data-active-project="{{ $activeProject->slug }}" @endisset>
             @include('studio.stitch.' . $screen . '-' . $device)
         </div>
     @endforeach

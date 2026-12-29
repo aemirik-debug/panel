@@ -13,7 +13,7 @@ class ListComments extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            CreateAction::make()->label(\App\Support\MoonPikStudio::active() ? 'Firma logosu ekle' : 'Referans ekle')->icon('heroicon-m-plus'),
         ];
     }
     public function getSubheading(): ?string

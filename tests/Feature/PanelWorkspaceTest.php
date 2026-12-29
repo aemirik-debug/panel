@@ -335,4 +335,219 @@ class PanelWorkspaceTest extends TestCase
         $this->withExceptionHandling();
         $this->get('http://musteri.test/projeler/berbergo-beauty')->assertNotFound();
     }
+
+    private function menuSite(): void
+    {
+        $this->moonpik();
+        tenant()->update(['modules' => ['pages','menus','services','comments','portfolios','posts','events','sliders','galleries','contacts','maps','settings','users','social_media']]);
+        \Illuminate\Support\Facades\Storage::fake('public');
+    }
+
+    public function test_menu_walkthroughs_and_mobile_tables_are_available_to_the_site_manager(): void
+    {
+        $this->menuSite();
+        \App\Models\Service::create(['title'=>'Dijital baskı','slug'=>'dijital-baski','is_active'=>true]);
+        $this->get('http://moonpik.com/yonetim/services')->assertOk()->assertSee('fi-ta-table-stacked-on-mobile',false)
+            ->assertSee('gorunum=gelismis',false)->assertSee('Hizmet ekleme')->assertSee('workspace.css');
+        $this->get('http://moonpik.com/yonetim/comments/create')->assertOk()->assertSee('Logo ile proje arasındaki fark')
+            ->assertSee('Kaydet ve yeni ekle')->assertDontSee('Referans oluştur');
+        foreach (['menus','custom-pages','services','comments','portfolios','post/posts','events','sliders','galleries','support-tickets','maps','users'] as $route) {
+            $this->get('http://moonpik.com/yonetim/'.$route.'/create')->assertOk()->assertSee('mp-guide-title',false);
+        }
+        foreach (['yayin-takvimi','hizmet-bolgeleri','contacts'] as $route) {
+            $this->get('http://moonpik.com/yonetim/'.$route)->assertOk()->assertSee('mp-guide-title',false);
+        }
+    }
+
+    public function test_menu_page_and_destination_can_be_created_and_changed(): void
+    {
+        $this->menuSite();
+        Livewire::test(\App\Filament\App\Resources\CustomPages\Pages\CreateCustomPage::class)
+            ->fillForm(['title'=>'Sık sorulanlar','slug'=>'sik-sorulanlar','content'=>'<p>Çalışma günlerimiz</p>','is_active'=>true])
+            ->call('create')->assertHasNoFormErrors();
+        $page = Page::where('slug','sik-sorulanlar')->firstOrFail();
+        Livewire::test(\App\Filament\App\Resources\Menus\Pages\CreateMenu::class)
+            ->fillForm(['title'=>'Yardım', 'menu_type'=>'custom_page','page_id'=>$page->id,'is_active'=>true])
+            ->call('create')->assertHasNoFormErrors();
+        $menu = \App\Models\Menu::where('title','Yardım')->firstOrFail();
+        $this->assertSame('/sik-sorulanlar',$menu->url);
+        $this->get('http://moonpik.com/')->assertOk()->assertSee('href="/sik-sorulanlar"',false);
+        $page->update(['published_at'=>now()->addDay()]);
+        $this->get('http://moonpik.com/')->assertOk()->assertDontSee('href="/sik-sorulanlar"',false);
+        $page->update(['published_at'=>null]);
+        Livewire::test(\App\Filament\App\Resources\Menus\Pages\EditMenu::class,['record'=>$menu->id])
+            ->fillForm(['menu_type'=>'services'])->call('save')->assertHasNoFormErrors();
+        $this->assertSame('/hizmetler',$menu->fresh()->url);
+        $this->assertNull($menu->fresh()->page_id);
+        $this->get('http://moonpik.com/')->assertOk()->assertSee('href="/hizmetler">Yardım',false);
+    }
+
+    public function test_menu_service_logo_portfolio_and_event_can_be_entered_by_the_manager(): void
+    {
+        $this->menuSite();
+        Livewire::test(\App\Filament\App\Resources\Services\Pages\CreateService::class)
+            ->fillForm(['title'=>'Mobil uygulama','short_description'=>'Mobil çözümler','is_active'=>true])
+            ->assertSet('data.slug','mobil-uygulama')->call('create')->assertHasNoFormErrors();
+        $this->assertTrue(\App\Models\Service::where('slug','mobil-uygulama')->exists());
+        Livewire::test(\App\Filament\App\Resources\Comments\Pages\CreateComment::class)
+            ->fillForm(['name_surname'=>'Deneme şirketi','comment'=>'Mağaza yenileme','is_active'=>false,
+                'image'=>\Illuminate\Http\UploadedFile::fake()->image('logo.jpg',250,250)])
+            ->call('create')->assertHasNoFormErrors();
+        $this->assertNotEmpty(\App\Models\Comment::where('name_surname','Deneme şirketi')->firstOrFail()->image);
+        Livewire::test(\App\Filament\App\Resources\Portfolios\Pages\CreatePortfolio::class)
+            ->fillForm(['title'=>'Bahar Projesi','description'=>'Proje tanıtımı','story.industry'=>'Turizm','is_active'=>false])
+            ->call('create')->assertHasNoFormErrors();
+        $this->assertTrue(\App\Models\Portfolio::where('slug','bahar-projesi')->exists());
+        Livewire::test(\App\Filament\App\Resources\Events\Pages\CreateEvent::class)
+            ->fillForm(['title'=>'Açık gün', 'start_date'=>'2030-05-12 14:00:00', 'end_date'=>'2030-05-12 13:00:00'])
+            ->call('create')->assertHasFormErrors(['end_date'])
+            ->fillForm(['end_date'=>'2030-05-12 18:00:00'])->call('create')->assertHasNoFormErrors();
+        $this->assertTrue(\App\Models\Event::where('title','Açık gün')->exists());
+    }
+
+    public function test_menu_gallery_upload_and_new_slider_work_with_real_image_files(): void
+    {
+        $this->menuSite();
+        $pic = fn ($name,$w,$h) => \Illuminate\Http\UploadedFile::fake()->image($name.'.jpg',$w,$h);
+        Livewire::test(\App\Filament\App\Resources\Galleries\Pages\CreateGallery::class)
+            ->fillForm(['title'=>'Atölye','show_on'=>['home'],'images'=>[$pic('bir',540,360),$pic('iki',540,360)]])
+            ->call('create')->assertHasNoFormErrors();
+        $album = \App\Models\Album::where('title','Atölye')->firstOrFail();
+        $this->assertCount(2,$album->images);
+        $this->assertSame($album->images[0],$album->cover_image);
+        Livewire::test(\App\Filament\App\Resources\Galleries\Pages\EditGallery::class,['record'=>$album->id])
+            ->fillForm(['cover_image'=>$album->images[1]])->call('save')->assertHasNoFormErrors();
+        $this->assertSame($album->images[1],$album->fresh()->cover_image);
+        Livewire::test(\App\Filament\App\Resources\Sliders\Pages\CreateSlider::class)
+            ->fillForm(['slider_model'=>'split_layout','is_active'=>true,
+                'right_top_image'=>$pic('sag',900,450),'right_top_caption'=>'Yandaki görsel','slides'=>[
+                ['title'=>'Vitrin fotoğrafı','is_active'=>true,'secondary_button_text'=>'Teklifi gör','secondary_button_url'=>'/iletisim','image'=>[(string) \Illuminate\Support\Str::uuid()=>$pic('vitrin',1920,1080)]]
+            ]])->call('create')->assertHasNoFormErrors();
+        $this->assertTrue(Slider::where('title','Vitrin fotoğrafı')->exists());
+        $this->get('http://moonpik.com/')->assertOk()->assertSee('Vitrin fotoğrafı')->assertSee('Atölye')->assertSee('Yandaki görsel')->assertSee('Teklifi gör');
+        $this->get('http://moonpik.com/hizmetler')->assertOk()->assertDontSee('Vitrin fotoğrafı')->assertDontSee('Atölye');
+    }
+
+    public function test_menu_map_entry_supports_address_and_rejects_other_embed_sources(): void
+    {
+        $this->menuSite();
+        $address = 'Yavuz Selim Meydanı, Amasya';
+        Livewire::test(\App\Filament\App\Resources\Maps\Pages\CreateMap::class)
+            ->fillForm(['page'=>'iletisim','title'=>'Mağazamız','iframe_code'=>'https://example.test/maps'])
+            ->call('create')->assertHasFormErrors(['iframe_code'])
+            ->fillForm(['iframe_code'=>$address])->call('create')->assertHasNoFormErrors();
+        $map = \App\Models\Map::where('title','Mağazamız')->firstOrFail();
+        $this->assertSame($address,\App\Support\MapLocation::editable($map->iframe_code));
+        Livewire::test(\App\Filament\App\Resources\Maps\Pages\EditMap::class,['record'=>$map->id])
+            ->assertSet('data.iframe_code',$address)
+            ->fillForm(['iframe_code'=>'<iframe src="https://www.google.com/maps/embed?pb=demo"></iframe>'])
+            ->call('save')->assertHasNoFormErrors();
+        $this->assertStringContainsString('maps/embed?pb=demo',$map->fresh()->iframe_code);
+        $this->assertNull(\App\Support\MapLocation::embed('<iframe src="https://example.test/location"></iframe>'));
+    }
+
+    public function test_menu_social_links_site_users_and_support_tickets_save_correctly(): void
+    {
+        $this->menuSite();
+        $social = \App\Models\SocialMedia::firstOrCreate([]);
+        Livewire::test(\App\Filament\App\Resources\SocialMedia\Pages\EditSocialMedia::class,['record'=>$social->id])
+            ->fillForm(['instagram'=>'@ornekfirma','whatsapp_number'=>'0 (532) 123 45 67'])
+            ->call('save')->assertHasNoFormErrors();
+        $this->assertSame('https://www.instagram.com/ornekfirma/',$social->fresh()->instagram);
+        $this->assertSame('905321234567',$social->fresh()->whatsapp_number);
+        Livewire::test(\App\Filament\App\Resources\Users\Pages\CreateUser::class)
+            ->fillForm(['name'=>'Deneme yöneticisi','email'=>'testuser@example.test','password'=>Str::random(25)])
+            ->call('create')->assertHasNoFormErrors();
+        $this->assertSame(User::ROLE_SITE_MANAGER, User::where('email','testuser@example.test')->sole()->role);
+        Livewire::test(\App\Filament\App\Resources\SupportTickets\Pages\CreateSupportTicket::class)
+            ->fillForm(['category'=>'menu','message'=>'<p>Menüye yeni bir sayfa ekleyebilir miyim?</p>'])
+            ->call('create')->assertHasNoFormErrors();
+        $this->assertTrue(SupportTicket::where('tenant_id',tenant('id'))->where('category','menu')->exists());
+    }
+
+    public function test_menu_studio_preserves_legacy_content_and_applies_only_selected_changes(): void
+    {
+        $this->menuSite();
+        $social = \App\Models\SocialMedia::firstOrCreate([]);
+        $social->update(['instagram'=>'https://instagram.com/eskideneme/']);
+        \App\Models\Event::create(['title'=>'Eski demo', 'start_date'=>'2036-02-03 09:00:00', 'is_active'=>true]);
+        $this->get('http://moonpik.com/')->assertOk()->assertDontSee('Eski demo')
+            ->assertDontSee('eskideneme')->assertSee('https://www.instagram.com/moonpikteknoloji/',false);
+        Livewire::test(\App\Filament\App\Resources\SocialMedia\Pages\EditSocialMedia::class,['record'=>$social->id])
+            ->fillForm(['instagram'=>'@canlifirma','whatsapp_number'=>'05320000000','linkedin'=>null])
+            ->call('save')->assertHasNoFormErrors();
+        Livewire::test(\App\Filament\App\Resources\Events\Pages\CreateEvent::class)
+            ->fillForm(['title'=>'Yeni tanıtım', 'start_date'=>'2036-01-12 14:00:00', 'is_active'=>true])
+            ->call('create')->assertHasNoFormErrors();
+        Livewire::test(\App\Filament\App\Resources\Menus\Pages\CreateMenu::class)
+            ->fillForm(['title'=>'Sergi ziyareti','menu_type'=>'custom_url','url'=>'/iletisim?konu=sergi','is_active'=>true])
+            ->call('create')->assertHasNoFormErrors();
+        Livewire::test(\App\Filament\App\Resources\Maps\Pages\CreateMap::class)
+            ->fillForm(['page'=>'iletisim','title'=>'Deneme konumu','iframe_code'=>'Amasya Merkez','is_active'=>true])
+            ->call('create')->assertHasNoFormErrors();
+        $this->get('http://moonpik.com/')->assertOk()->assertDontSee('Eski demo')
+            ->assertSee('https://www.instagram.com/canlifirma/',false)->assertSee('https://wa.me/905320000000',false)
+            ->assertDontSee('linkedin.com/company/moonpik-teknoloji-group/',false)
+            ->assertSee('Yeni tanıtım')->assertSee('Sergi ziyareti')->assertDontSee('Deneme konumu');
+        $this->get('http://moonpik.com/iletisim')->assertOk()->assertSee('Deneme konumu')
+            ->assertSee('maps.google.com/maps?q=Amasya%20Merkez',false)->assertDontSee('Yeni tanıtım');
+        $this->get('http://moonpik.com/blog')->assertOk()->assertSee('Sergi ziyareti')->assertSee('canlifirma');
+        \App\Models\Event::where('title','Yeni tanıtım')->update(['is_active'=>false]);
+        $this->get('http://moonpik.com/')->assertDontSee('Yeni tanıtım');
+    }
+
+    public function test_menu_studio_home_sections_follow_panel_on_both_devices(): void
+    {
+        $this->menuSite();
+        Livewire::test(\App\Filament\App\Resources\Settings\Pages\CreateSetting::class)
+            ->call('create')->assertHasNoFormErrors();
+        $order = collect(['cta','services','references','gallery','split_slider','posts'])
+            ->map(fn ($key)=>['key'=>$key, 'is_visible'=>! in_array($key,['services','split_slider'])])->all();
+        Livewire::test(EditSetting::class,['record'=>Setting::sole()->getKey()])
+            ->fillForm(['cta_title'=>'Bizimle tanışın', 'hero_button_text'=>'Plan yapın', 'hero_button_link'=>'/iletisim?konu=gun',
+                'footer_text'=>'Emeğimizle büyüyoruz', 'portfolio_section_title'=>'İşlerimiz', 'home_sections'=>$order])
+            ->call('save')->assertHasNoFormErrors();
+        $this->get('http://moonpik.com/')->assertOk()->assertDontSee('HİZMET ALANLARIMIZ')->assertDontSee('ÇALIŞMA SÜRECİ')
+            ->assertSee('href="/iletisim?konu=gun"',false)
+            ->assertSeeInOrder(['Plan yapın','Bizimle tanışın','İşlerimiz','Emeğimizle büyüyoruz',
+                'Plan yapın','Bizimle tanışın','İşlerimiz','Emeğimizle büyüyoruz']);
+    }
+
+    public function test_menu_studio_blog_and_logo_obey_publication_dates(): void
+    {
+        $this->menuSite();
+        $future = now()->addDays(2)->format('Y-m-d H:i:s');
+        Livewire::test(\App\Filament\App\Resources\Post\Pages\CreatePost::class)
+            ->fillForm(['title'=>'Yenilik günlüğü','slug'=>'yenilik-gunlugu','content'=>'<p>Yeni duyuru</p>',
+                'is_published'=>true,'published_at'=>$future])->call('create')->assertHasNoFormErrors();
+        Livewire::test(\App\Filament\App\Resources\Comments\Pages\CreateComment::class)
+            ->fillForm(['name_surname'=>'Örnek iş ortağı','comment'=>'Kurumsal proje','is_active'=>true,'published_at'=>$future,
+                'image'=>\Illuminate\Http\UploadedFile::fake()->image('firma.jpg',250,250)])
+            ->call('create')->assertHasNoFormErrors();
+        $this->get('http://moonpik.com/')->assertOk()->assertDontSee('Yenilik günlüğü');
+        $this->get('http://moonpik.com/projeler')->assertOk()->assertDontSee('Örnek iş ortağı');
+        $this->travel(3)->days();
+        $this->get('http://moonpik.com/')->assertOk()->assertSee('Yenilik günlüğü')->assertSee('/blog/yenilik-gunlugu',false);
+        $this->get('http://moonpik.com/projeler')->assertOk()->assertSee('Örnek iş ortağı');
+        $this->travelBack();
+    }
+
+    public function test_menu_region_creation_and_invalid_menu_link_feedback(): void
+    {
+        $this->menuSite();
+        Livewire::test(\App\Filament\App\Resources\Menus\Pages\CreateMenu::class)
+            ->fillForm(['title'=>'Kısayol', 'menu_type'=>'custom_url', 'url'=>'siteadresi'])
+            ->call('create')->assertHasFormErrors(['url']);
+        Livewire::test(\App\Filament\App\Pages\ServiceAreas::class)
+            ->callAction(\Filament\Actions\Testing\TestAction::make('create')->table(), data: [
+                'city'=>'İzmir', 'title'=>'İzmir için yerel servis çözümleri',
+                'intro'=>'İzmir kent merkezi için işletmelerin randevu düzenini ve müşteri iletişimini planlayın.',
+                'focus'=>'Servis planlama',
+                'example'=>'İzmir içinde farklı mahallelere hizmet veren ekip, her müşteriye seçim yapabileceği uygun saatleri gösterir.',
+                'steps'=>"Adres al\nGünü seç\nOnayla", 'question'=>'Nasıl çalışır?', 'answer'=>'Uygun gün seçilerek onaylanır.',
+            ])->assertHasNoActionErrors();
+        $region = \App\Models\ServiceArea::where('city','İzmir')->firstOrFail();
+        $this->assertSame('izmir', $region->slug);
+        $this->assertNull($region->published_at);
+    }
 }

@@ -31,18 +31,23 @@ class ServiceForm
                             ->schema([
 
                                 TextInput::make('title')
-                                    ->label('Hizmet Adı')
+                                    ->label('Hizmet adı')
+                                    ->placeholder('Örneğin Kombi bakımı')
+                                    ->maxLength(180)
                                     ->required()
                                     ->live(onBlur: true)
                                     ->afterStateUpdated(fn ($state, callable $set, string $operation) =>
-                                        $operation === 'create' ? $set('slug', Str::slug((string) $state)) : null
+                                        $operation === 'create' ? $set('slug', Str::slug((string) $state, '-', 'tr')) : null
                                     ),
 
                                 TextInput::make('slug')
                                     ->label('Sayfa adresi')
                                     ->required()
-                                    ->unique('services', 'slug', ignoreRecord: true)
-                                    ->readOnly(),
+                                    ->unique(\App\Models\Service::class, 'slug', ignoreRecord: true)
+                                    ->prefix('/servis/')->readOnlyOn('edit')
+                                    ->helperText('Hizmet adından oluşur. Yeni kayıtta gerekirse değiştirebilirsiniz.')
+                                    ->maxLength(255)->rules(fn (string $operation) => $operation === 'create' ? ['regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'] : [])
+                                    ->validationMessages(['unique' => 'Bu adres kullanılıyor. Adresin sonuna kısa bir kelime ekleyin.', 'regex' => 'Küçük harf, rakam ve kısa çizgi kullanın. Örneğin kombi-bakimi.']),
                             ]),
 
                         Section::make('Görsel')
@@ -63,7 +68,7 @@ class ServiceForm
                     ->schema([
 
                         Textarea::make('short_description')
-                            ->label('Kısa Açıklama')
+                            ->label('Kısa açıklama')->helperText('Hizmet listesinde görünen bir veya iki cümle yazın.')
                             ->rows(2),
 
                         RichEditor::make('description')
@@ -81,7 +86,7 @@ class ServiceForm
                     ]),
 
                 // İkon & Ayarlar → TAM GENİŞLİK
-                Section::make('İkon & Ayarlar')
+                Section::make('Görünüm ve yayın')
                     ->columnSpanFull()
                     ->schema([
 
@@ -104,7 +109,7 @@ class ServiceForm
                                 ]),
 
                             TextInput::make('order')
-                                ->label('Sıralama')
+                                ->label('Gösterim sırası')->helperText('Küçük sayı önce görünür.')
                                 ->numeric()
                                 ->default(0),
 
@@ -115,7 +120,7 @@ class ServiceForm
                     ]),
 
                 // SEO
-                Section::make('SEO Ayarları')
+                Section::make('Arama sonuçları (isteğe bağlı)')
                     ->collapsed()
                     ->columnSpanFull()
                     ->schema([

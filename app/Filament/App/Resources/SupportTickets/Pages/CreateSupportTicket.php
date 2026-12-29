@@ -4,12 +4,17 @@ namespace App\Filament\App\Resources\SupportTickets\Pages;
 
 use App\Filament\App\Resources\SupportTickets\SupportTicketResource;
 use App\Models\SupportTicket;
-use Filament\Resources\Pages\CreateRecord;
+use App\Filament\App\Forms\SiteCreateRecord;
 use Illuminate\Support\Facades\Auth;
 
-class CreateSupportTicket extends CreateRecord
+class CreateSupportTicket extends SiteCreateRecord
 {
     protected static string $resource = SupportTicketResource::class;
+
+    public function canCreateAnother(): bool
+    {
+        return false;
+    }
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {

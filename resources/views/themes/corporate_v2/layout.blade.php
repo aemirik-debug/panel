@@ -33,7 +33,9 @@
         'WhatsApp' => $whatsapp ? 'https://wa.me/'.$whatsapp.($social?->whatsapp_message ? '?'.http_build_query(['text' => $social->whatsapp_message]) : '') : null,
     ]);
     if ($studio) {
-        $socialLinks = array_replace($socialLinks, \App\Support\MoonPikStudio::SOCIAL);
+        $socialLinks = \App\Support\StudioPublications::usesSocial($social)
+            ? \App\Support\StudioPublications::networks($social)
+            : array_replace($socialLinks, \App\Support\MoonPikStudio::SOCIAL);
     }
     $organization = array_filter([
         '@type' => 'Organization',
@@ -117,6 +119,7 @@
         @endif
         <meta property="og:image" content="{{ $shareImage ?? ($settings?->hero_background ? url($publicDisk->url($settings->hero_background)) : url('/studio/lunar-orbit.webp')) }}">
         <meta name="theme-color" content="{{ $stitch ? '#F9F9F9' : '#060613' }}">
+        <link rel="stylesheet" href="/studio/published.css?v=20261229a">
         @unless ($stitch) @vite(['resources/css/studio.css', 'resources/js/studio.js']) @endunless
     @endif
 </head>

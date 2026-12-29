@@ -44,20 +44,21 @@ class UserResource extends Resource
     {
         return $schema
             ->components([
-                \Filament\Schemas\Components\Section::make('Yönetici Bilgileri')
+                \Filament\Schemas\Components\Section::make('Yönetici bilgileri')
+                    ->description('Bu kişi, site yönetimindeki içerik ve ayarları değiştirebilir. Yalnızca yetki vermek istediğiniz kişileri ekleyin.')
                     ->schema([
                         TextInput::make('name')
-                            ->label('Kullanıcı Adı')
+                            ->label('Ad soyad')
                             ->required(),
                         TextInput::make('email')
-                            ->label('E-posta adresi')
+                            ->label('E-posta adresi')->helperText('Yönetici bu e-posta adresiyle giriş yapar.')
                             ->email()
                             ->unique(ignoreRecord: true)
                             ->required(),
                         TextInput::make('password')
                             ->label('Parola')
                             ->helperText(fn (string $operation) => $operation === 'edit' ? 'Mevcut parolayı korumak için boş bırakın.' : null)
-                            ->password()
+                            ->password()->revealable()->autocomplete('new-password')
                             ->dehydrateStateUsing(fn ($state) => Hash::make($state))
                             ->dehydrated(fn ($state) => filled($state))
                             ->required(fn (string $operation): bool => $operation === 'create'),
@@ -70,7 +71,7 @@ class UserResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('id')->label('No')->toggleable(isToggledHiddenByDefault: true)->sortable(),
-                TextColumn::make('name')->label('Kullanıcı Adı')->searchable(),
+                TextColumn::make('name')->label('Ad soyad')->searchable(),
                 TextColumn::make('email')->label('E-posta adresi')->searchable(),
             ])
             ->actions([

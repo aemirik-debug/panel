@@ -4,9 +4,9 @@ namespace App\Filament\App\Resources\Services\Pages;
 
 use App\Filament\App\Resources\Services\ServiceResource;
 use Filament\Actions\DeleteAction;
-use Filament\Resources\Pages\EditRecord;
+use App\Filament\App\Forms\SiteEditRecord;
 
-class EditService extends EditRecord
+class EditService extends SiteEditRecord
 {
     protected static string $resource = ServiceResource::class;
 

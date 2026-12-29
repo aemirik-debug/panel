@@ -35,6 +35,16 @@ class CommentResource extends Resource
         return \App\Support\MoonPikStudio::active() ? 'Firma logoları' : 'Referanslar';
     }
 
+    public static function getModelLabel(): string
+    {
+        return \App\Support\MoonPikStudio::active() ? 'Firma logosu' : 'Referans';
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return static::getNavigationLabel();
+    }
+
     public static function getPluralLabel(): string
     {
         return \App\Support\MoonPikStudio::active() ? 'Firma logoları' : 'Referanslar';
@@ -51,10 +61,11 @@ class CommentResource extends Resource
     {
         return $schema
             ->components([
-                \Filament\Schemas\Components\Section::make('Referans Detayları')
+                \Filament\Schemas\Components\Section::make(\App\Support\MoonPikStudio::active() ? 'Firma bilgileri' : 'Referans bilgileri')
                     ->schema([
                         TextInput::make('name_surname')
                             ->label('Firma adı')
+                            ->placeholder('Örneğin Arkon Mimarlık')
                             ->required()
                             ->maxLength(255),
 
@@ -68,7 +79,8 @@ class CommentResource extends Resource
                             ->directory('referrals')->disk('public'),
 
                         \Filament\Forms\Components\Textarea::make('comment')
-                            ->label('Kısa proje açıklaması')
+                            ->label('Kısa açıklama')
+                            ->placeholder('Birlikte yaptığınız işi bir cümleyle anlatın.')
                             ->required()
                             ->rows(5),
 

@@ -34,6 +34,13 @@ class Dashboard extends BaseDashboard
 
     protected string $view = 'filament.dashboard';
 
+    public static function getNavigationUrl(): string
+    {
+        return Filament::getCurrentPanel()?->getId() === 'app'
+            ? static::getUrl(['gorunum' => 'gelismis'])
+            : parent::getNavigationUrl();
+    }
+
     public function getTitle(): string
     {
         return 'Genel bakış';

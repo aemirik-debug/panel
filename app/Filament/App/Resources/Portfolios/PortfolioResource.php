@@ -82,7 +82,7 @@ class PortfolioResource extends Resource
                             ->prefix('/projeler/')->required()->maxLength(180)
                             ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
                             ->unique(ignoreRecord: true)->readOnlyOn('edit')
-                            ->helperText('Kayıttan sonra bağlantı sabit kalır.'),
+                            ->helperText('Başlıktan otomatik oluşur. Kaydettikten sonra adres sabit kalır.'),
 
                         Textarea::make('description')
                             ->label($studio ? 'Kartta ve proje girişinde gösterilecek özet' : 'Proje açıklaması')
@@ -95,14 +95,14 @@ class PortfolioResource extends Resource
                             ->placeholder('Web, iOS, Android')->maxLength(100),
                         \Filament\Forms\Components\Select::make('story.status')->label('Proje aşaması')->visible($studio)
                             ->options(['live' => 'Yayında', 'soon' => 'Geliştirme aşamasında · Çok yakında'])->placeholder('Durum etiketi kullanma'),
-                        TextInput::make('story.website')->label('Ürün bağlantısı')->visible($studio)
+                        TextInput::make('story.website')->label('Proje bağlantısı')->placeholder('https://www.ornek.com')->visible($studio)
                             ->url()->startsWith('https://')->maxLength(512),
                     ])->columns(2)->columnSpanFull(),
 
-                Section::make('Proje hikâyesi')->visible($studio)->columnSpanFull()
+                Section::make('Proje hikâyesi (isteğe bağlı)')->collapsed()->visible($studio)->columnSpanFull()
                     ->description('Her başlık ve metin sayfada ayrı bir bölüm olur. Bölümleri taşıyabilir veya kaldırabilirsiniz.')
                     ->schema([
-                        Repeater::make('story.chapters')->hiddenLabel()
+                        Repeater::make('story.chapters')->label('Proje bölümleri')
                             ->default([])->maxItems(8)->reorderableWithButtons()
                             ->addActionLabel('Bölüm ekle')->collapsible()
                             ->itemLabel(fn (array $state) => $state['heading'] ?? 'Yeni bölüm')

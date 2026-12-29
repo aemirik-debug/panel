@@ -99,7 +99,7 @@ class GalleryResource extends Resource
                     ->schema([
                         FileUpload::make('images')
                             ->label('Fotoğraflar')
-                            ->multiple()
+                            ->multiple()->appendFiles()
                             ->live()
                             ->reorderable()
                             ->maxFiles(25)
@@ -120,20 +120,20 @@ class GalleryResource extends Resource
                             ->required(fn (string $operation): bool => $operation === 'create'),
 
                         Placeholder::make('images_count_info')
-                            ->label('Yuklenen Foto Sayisi')
+                            ->label('Yüklenen fotoğraf sayısı')
                             ->content(fn (Get $get): string => count($get('images') ?? []) . ' / 25'),
 
                         Select::make('cover_image')
-                            ->label('Kapak Gorseli')
+                            ->label('Kapak fotoğrafı')
                             ->options(function (Get $get): array {
                                 $images = $get('images') ?? [];
 
                                 return collect($images)
-                                    ->filter()
-                                    ->mapWithKeys(fn (string $path): array => [$path => basename($path)])
+                                    ->filter(fn ($path) => is_string($path) && filled($path))
+                                    ->values()->mapWithKeys(fn (string $path, int $n): array => [$path => ($n + 1).'. fotoğraf'])
                                     ->all();
                             })
-                            ->helperText('Bos birakirsaniz ilk yuklenen gorsel kapak olarak kullanilir.')
+                            ->visibleOn('edit')->helperText('Seçmediğinizde ilk fotoğraf kapak olur. Yeni fotoğrafları seçebilmek için önce kaydedin.')
                             ->searchable()
                             ->native(false),
                     ])
@@ -182,6 +182,7 @@ class GalleryResource extends Resource
                     ->sortable(),
 
                 ToggleColumn::make('is_active')
+                    ->afterStateUpdated(fn ($record) => \App\Support\StudioPublications::saved($record))
                     ->label('Aktif'),
             ])
             ->defaultSort('order', 'asc')

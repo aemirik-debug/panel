@@ -4,9 +4,9 @@ namespace App\Filament\App\Resources\Post\Pages;
 
 use App\Filament\App\Resources\Post\PostResource;
 use Filament\Actions\DeleteAction;
-use Filament\Resources\Pages\EditRecord;
+use App\Filament\App\Forms\SiteEditRecord;
 
-class EditPost extends EditRecord
+class EditPost extends SiteEditRecord
 {
     protected static string $resource = PostResource::class;
 

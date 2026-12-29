@@ -18,24 +18,24 @@ class MenusTable
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('title')
-                    ->label('📌 Menü Başlığı')
+                    ->label('Menü Başlığı')
                     ->searchable()
                     ->sortable()
                     ->formatStateUsing(function ($state, Menu $record) {
                         if ($record->parent_id) {
                             return '└─ ' . $state;
                         }
-                        return '📌 ' . $state;
+                        return $state;
                     }),
 
                 Tables\Columns\TextColumn::make('url')
-                    ->label('🔗 Bağlantı')
+                    ->label('Bağlantı')
                     ->searchable()
                     ->limit(40)
-                    ->tooltip(fn(Menu $record): string => $record->url),
+                    ->tooltip(fn(Menu $record): string => (string) $record->url),
 
                 Tables\Columns\TextColumn::make('menu_type')
-                    ->label('🧭 Sayfa Tipi')
+                    ->label('Hedef')
                     ->badge()
                     ->formatStateUsing(fn (?string $state): string => match ($state) {
                         'home' => 'Ana Sayfa',
@@ -46,7 +46,7 @@ class MenusTable
                         'blog' => 'Blog',
                         'contact' => 'İletişim',
                         'custom_page' => 'Özel Sayfa',
-                        'custom_url', null, '' => 'Özel URL',
+                        'custom_url', null, '' => 'Başka bağlantı',
                         default => $state,
                     })
                     ->color(fn (?string $state): string => match ($state) {
@@ -56,28 +56,28 @@ class MenusTable
                     }),
 
                 Tables\Columns\TextColumn::make('page.title')
-                    ->label('📄 Bağlantılı Sayfa')
+                    ->label('Bağlantılı Sayfa')
                     ->placeholder('—')
                     ->searchable(),
 
                 Tables\Columns\TextColumn::make('parent.title')
-                    ->label('👨‍👧 Üst Menü')
+                    ->label('Üst Menü')
                     ->placeholder('Ana')
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('order')
-                    ->label('📊 Sıra')
+                    ->label('Sıra')
                     ->sortable()
                     ->alignment('center'),
 
                 Tables\Columns\IconColumn::make('is_active')
-                    ->label('✅ Aktif')
+                    ->label('Aktif')
                     ->boolean()
                     ->sortable()
                     ->alignment('center'),
 
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label('📅 Ekleme Tarihi')
+                    ->label('Ekleme Tarihi')
                     ->dateTime('d.m.Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

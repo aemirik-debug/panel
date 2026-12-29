@@ -3,9 +3,9 @@
 namespace App\Filament\App\Resources\Galleries\Pages;
 
 use App\Filament\App\Resources\Galleries\GalleryResource;
-use Filament\Resources\Pages\CreateRecord;
+use App\Filament\App\Forms\SiteCreateRecord;
 
-class CreateGallery extends CreateRecord
+class CreateGallery extends SiteCreateRecord
 {
     protected static string $resource = GalleryResource::class;
 }

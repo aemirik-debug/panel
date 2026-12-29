@@ -5,9 +5,9 @@ namespace App\Filament\App\Resources\Portfolios\Pages;
 use App\Filament\App\Resources\Portfolios\PortfolioResource;
 use App\Support\MoonPikStudio;
 use App\Support\ProjectStory;
-use Filament\Resources\Pages\CreateRecord;
+use App\Filament\App\Forms\SiteCreateRecord;
 
-class CreatePortfolio extends CreateRecord
+class CreatePortfolio extends SiteCreateRecord
 {
     protected static string $resource = PortfolioResource::class;
 

@@ -3,9 +3,9 @@
 namespace App\Filament\App\Resources\Categories\Pages;
 
 use App\Filament\App\Resources\Categories\CategoryResource;
-use Filament\Resources\Pages\CreateRecord;
+use App\Filament\App\Forms\SiteCreateRecord;
 
-class CreateCategory extends CreateRecord
+class CreateCategory extends SiteCreateRecord
 {
     protected static string $resource = CategoryResource::class;
 }

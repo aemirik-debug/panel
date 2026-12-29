@@ -1,3 +1,5 @@
+@php($extras = \App\Support\StudioPublications::content('other', $settings))
+@include('studio.published', ['block' => 'footer', 'screen' => 'other'])
 <footer class="orbit-footer" id="hakkimizda">
     <div class="orbit-wrap">
         <div class="orbit-end">
@@ -7,6 +9,7 @@
             </div>
             <div>
                 <h2>Hakkımızda</h2>
+                @include('studio.panel-links')
                 <p>MoonPik Teknoloji Group olarak işletmelerin günlük işlerini kolaylaştıran yazılımlar geliştiriyoruz. Tasarım, geliştirme ve teknik desteği aynı ekipte bir araya getiriyoruz.</p>
             </div>
             <address>

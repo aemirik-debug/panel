@@ -3,10 +3,12 @@
 namespace App\Filament\App\Resources\SocialMedia\Pages;
 
 use App\Filament\App\Resources\SocialMedia\SocialMediaResource;
-use Filament\Resources\Pages\CreateRecord;
+use App\Filament\App\Forms\SiteCreateRecord;
 
-class CreateSocialMedia extends CreateRecord
+class CreateSocialMedia extends SiteCreateRecord
 {
+    protected static bool $canCreateAnother = false;
+
     protected static string $resource = SocialMediaResource::class;
 
     protected function getRedirectUrl(): string

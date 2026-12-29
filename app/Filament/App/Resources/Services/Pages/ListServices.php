@@ -17,7 +17,7 @@ class ListServices extends ListRecords
     {
         return [
             StudioContent::import(static::$resource),
-            CreateAction::make(),
+            CreateAction::make()->label('Hizmet ekle')->icon('heroicon-m-plus'),
         ];
     }
 

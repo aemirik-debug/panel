@@ -4,10 +4,10 @@ namespace App\Filament\App\Resources\Sliders\Pages;
 
 use App\Filament\App\Resources\Sliders\SliderResource;
 use App\Models\Slider;
-use Filament\Resources\Pages\CreateRecord;
+use App\Filament\App\Forms\SiteCreateRecord;
 use Illuminate\Validation\ValidationException;
 
-class CreateSlider extends CreateRecord
+class CreateSlider extends SiteCreateRecord
 {
     protected static string $resource = SliderResource::class;
 

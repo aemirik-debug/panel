@@ -4,10 +4,10 @@ namespace App\Filament\App\Resources\Maps\Pages;
 
 use App\Filament\App\Resources\Maps\MapResource;
 use App\Models\Map;
-use Filament\Resources\Pages\CreateRecord;
+use App\Filament\App\Forms\SiteCreateRecord;
 use Filament\Notifications\Notification;
 
-class CreateMap extends CreateRecord
+class CreateMap extends SiteCreateRecord
 {
     protected static string $resource = MapResource::class;
 
@@ -34,7 +34,7 @@ class CreateMap extends CreateRecord
             if ($existingCount >= 1) {
                 Notification::make()
                     ->danger()
-                    ->title('Footer için zaten bir harita eklenmiş')
+                    ->title('Alt bilgide zaten bir harita var')
                     ->body('Lütfen mevcut haritayı düzenleyin veya silin.')
                     ->persistent()
                     ->send();

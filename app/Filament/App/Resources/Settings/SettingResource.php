@@ -176,7 +176,12 @@ class SettingResource extends Resource
                                         Textarea::make('hero_subtitle')->default($studio ? MoonPikStudio::COPY['hero_subtitle'] : null)->placeholder($preset['intro'] ?? null)->label('Kısa tanıtım')->rows(3)->columnSpanFull(),
                                         TextInput::make('hero_button_text')->default($studio ? MoonPikStudio::COPY['hero_button_text'] : null)->label('Düğme metni')->maxLength(255),
                                         TextInput::make('hero_button_link')->default($studio ? MoonPikStudio::COPY['hero_button_link'] : null)->label('Düğme bağlantısı')->maxLength(255)
-                                            ->helperText('Örnek: /iletisim veya https://ornek.com'),
+                                            ->rule(fn () => static function ($attribute, $value, $fail): void {
+                                                if (! \App\Support\SiteTheme::safeLink($value)) {
+                                                    $fail('Sayfa için /iletisim gibi bir adres veya https:// ile başlayan bir bağlantı girin.');
+                                                }
+                                            })
+                                            ->helperText('Örneğin /iletisim veya https://ornek.com'),
                                         FileUpload::make('hero_background')->label('Kapak görseli')
                                             ->image()->imageEditor()->disk('public')->directory('site-hero')->visibility('public')->preventFilePathTampering()->maxSize(8192)
                                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])

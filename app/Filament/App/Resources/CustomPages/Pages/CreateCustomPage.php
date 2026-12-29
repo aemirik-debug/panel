@@ -3,9 +3,9 @@
 namespace App\Filament\App\Resources\CustomPages\Pages;
 
 use App\Filament\App\Resources\CustomPages\CustomPageResource;
-use Filament\Resources\Pages\CreateRecord;
+use App\Filament\App\Forms\SiteCreateRecord;
 
-class CreateCustomPage extends CreateRecord
+class CreateCustomPage extends SiteCreateRecord
 {
     protected static string $resource = CustomPageResource::class;
 }

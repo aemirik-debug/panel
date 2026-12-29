@@ -1,3 +1,4 @@
+@include('studio.published', ['block' => 'footer'])
 <footer class="moonpik-footer" aria-label="Site alt bilgisi">
     <div class="moonpik-footer-inner">
         <div class="moonpik-footer-grid">
@@ -5,7 +6,7 @@
                 <a href="/" aria-label="MoonPik Teknoloji ana sayfa">
                     <img src="{{ $logo ?? '/studio/stitch/moonpik.svg' }}" alt="MoonPik Teknoloji" width="193" height="38" loading="lazy" decoding="async">
                 </a>
-                <p>Web siteleri, mobil uygulamalar ve işletmelere özel yazılımlar geliştiriyoruz.</p>
+                <p>{{ $edited['footer_text'] ?? 'Web siteleri, mobil uygulamalar ve işletmelere özel yazılımlar geliştiriyoruz.' }}</p>
             </div>
 
             <nav class="moonpik-footer-group" aria-label="Alt menü">
@@ -21,6 +22,7 @@
                 <a href="/sektorler">Sektörler</a>
                 <a href="/hakkimizda">Hakkımızda</a>
                 <a href="/iletisim">İletişim</a>
+                @include('studio.panel-links')
             </nav>
 
             <nav class="moonpik-footer-group" aria-label="Ürünler">
@@ -40,7 +42,7 @@
                 <a href="mailto:{{ $companyEmail }}">{{ $companyEmail }}</a>
                 <a href="tel:{{ $companyPhoneLink }}">{{ $companyPhone }}</a>
                 <p>{{ $companyAddress }}</p>
-                @foreach (\App\Support\MoonPikStudio::SOCIAL as $network => $url)
+                @foreach ($studioLinks as $network => $url)
                     <a href="{{ $url }}" rel="me noopener noreferrer" aria-label="Moonpik Teknoloji {{ $network }}">{{ $network }}</a>
                 @endforeach
             </address>

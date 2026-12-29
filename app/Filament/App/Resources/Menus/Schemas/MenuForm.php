@@ -24,7 +24,7 @@ class MenuForm
                     ->description('Menü bağlantısı en üstte görünsün istiyorsanız üst menü alanını boş bırakın.')
                     ->schema([
                         Select::make('parent_id')
-                            ->label('Üst Menü Seçiniz')
+                            ->label('Üst menü (isteğe bağlı)')
                             ->options(fn (?Menu $record) =>
                                 Menu::whereNull('parent_id')
                                     ->when($record, fn ($query) => $query->whereKeyNot($record->getKey()))
@@ -37,9 +37,9 @@ class MenuForm
                             ->helperText('Eğer bu menüyü başka bir menünün altında göstermek istiyorsanız, o menüyü seçin.'),
 
                         TextInput::make('title')
-                            ->label('Menü Başlığı')
+                            ->label('Menüde görünecek ad')
                             ->placeholder('Örn: Hakkımızda, Hizmetler, İletişim')
-                            ->default(fn () => Menu::query()->exists() ? null : 'ANASAYFA')
+                            ->default(fn () => Menu::query()->exists() ? null : 'Ana sayfa')
                             ->required()
                             ->maxLength(255)
                             ->live(onBlur: true)
@@ -52,7 +52,7 @@ class MenuForm
                             ->helperText('Menü başlığı sayfada görünecek metindir. Kısa ve özlü tutun.'),
 
                         Select::make('menu_type')
-                            ->label('Sayfa Tipi')
+                            ->label('Nereye götürsün?')
                             ->options([
                                 'home' => 'Ana Sayfa',
                                 'about' => 'Hakkımızda',
@@ -61,8 +61,8 @@ class MenuForm
                                 'portfolio' => 'Projeler',
                                 'blog' => 'Blog',
                                 'contact' => 'İletişim',
-                                'custom_page' => 'Özel Sayfa (Paneldeki Sayfalar)',
-                                'custom_url' => 'Özel URL',
+                                'custom_page' => 'Hazırladığım bir sayfa',
+                                'custom_url' => 'Kendim bağlantı gireceğim',
                             ])
                             ->default(fn () => Menu::query()->exists() ? 'custom_url' : 'home')
                             ->required()
@@ -75,6 +75,8 @@ class MenuForm
                                 }
 
                                 if ($state === 'custom_url') {
+                                    $set('page_id', null);
+                                    $set('url', null);
                                     return;
                                 }
 
@@ -85,7 +87,7 @@ class MenuForm
                                     $set('url', $route);
                                 }
                             })
-                            ->helperText('Standart sayfalar için URL otomatik atanır.'),
+                            ->helperText('Hazır bir bölüm seçerseniz adresi biz doldururuz.'),
 
                         TextInput::make('order')
                             ->label('Sıralama Numarası')
@@ -96,17 +98,19 @@ class MenuForm
 
                     ])->columns(2),
 
-                Section::make('Bağlantı Ayarları')
+                Section::make('Bağlantı ayarları')
+                    ->visible(fn (Get $get) => in_array($get('menu_type'), ['custom_url','custom_page'], true))
                     ->description('Hazır bir sayfa seçin veya bağlantıyı kendiniz girin.')
                     ->schema([
                         Select::make('page_id')
-                            ->label('Mevcut Sayfadan Seç')
+                            ->label('Sayfanızı seçin')
                             ->options(Page::where('is_active', true)->orderBy('title')->pluck('title', 'id'))
                             ->searchable()
                             ->nullable()
-                            ->disabled(fn (Get $get) => $get('menu_type') !== 'custom_page')
+                            ->visible(fn (Get $get) => $get('menu_type') === 'custom_page')
+                            ->dehydratedWhenHidden()
                             ->required(fn (Get $get) => $get('menu_type') === 'custom_page')
-                            ->helperText('Bir sayfa seçerseniz URL alanı otomatik doldurulur.')
+                            ->helperText('Yalnızca yayın izni açık sayfalar seçilebilir.')
                             ->live()
                             ->afterStateUpdated(function (Set $set, ?string $state): void {
                                 if (filled($state)) {
@@ -121,17 +125,15 @@ class MenuForm
                             ->label('Bağlantı (URL)')
                             ->placeholder('Örn: /hakkimizda veya https://example.com')
                             ->default(fn () => Menu::query()->exists() ? null : '/')
-                            ->required(fn (Get $get) => $get('menu_type') !== 'custom_page')
-                            ->disabled(fn (Get $get) => in_array($get('menu_type'), ['home', 'about', 'services', 'references', 'portfolio', 'blog', 'contact'], true))
+                            ->required(fn (Get $get) => $get('menu_type') === 'custom_url')
+                            ->visible(fn (Get $get) => $get('menu_type') === 'custom_url')->dehydratedWhenHidden()
                             ->maxLength(500)
-                            ->helperText('Özel URL tipinde manuel girilir, standart tiplerde otomatik atanır.'),
-
-                        TextInput::make('slug')
-                            ->label('Adres uzantısı')
-                            ->placeholder('Otomatik doldurulur')
-                            ->disabled()
-                            ->maxLength(255)
-                            ->helperText('Otomatik olarak başlıktan oluşturulur.'),
+                            ->rules([fn (Get $get) => static function ($attribute, $value, $fail) use ($get): void {
+                                if ($get('menu_type') === 'custom_url' && ! \App\Support\SiteTheme::safeLink($value)) {
+                                    $fail('Site içi bağlantıya / ile başlayın veya https:// ile başlayan tam bir adres girin.');
+                                }
+                            }])
+                            ->helperText('Kendi siteniz için / ile başlayan adresi, başka bir site için tam bağlantıyı girin.'),
 
                     ])->columns(2),
 

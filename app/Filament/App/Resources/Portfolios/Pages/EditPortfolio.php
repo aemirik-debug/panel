@@ -6,9 +6,9 @@ use App\Filament\App\Resources\Portfolios\PortfolioResource;
 use App\Support\MoonPikStudio;
 use App\Support\ProjectStory;
 use Filament\Actions\DeleteAction;
-use Filament\Resources\Pages\EditRecord;
+use App\Filament\App\Forms\SiteEditRecord;
 
-class EditPortfolio extends EditRecord
+class EditPortfolio extends SiteEditRecord
 {
     protected static string $resource = PortfolioResource::class;
 

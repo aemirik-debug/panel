@@ -4,9 +4,9 @@ namespace App\Filament\App\Resources\Galleries\Pages;
 
 use App\Filament\App\Resources\Galleries\GalleryResource;
 use Filament\Actions\DeleteAction;
-use Filament\Resources\Pages\EditRecord;
+use App\Filament\App\Forms\SiteEditRecord;
 
-class EditGallery extends EditRecord
+class EditGallery extends SiteEditRecord
 {
     protected static string $resource = GalleryResource::class;
 

@@ -7,13 +7,13 @@ use App\Models\SupportTicket;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
-use Filament\Resources\Pages\EditRecord;
+use App\Filament\App\Forms\SiteEditRecord;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\HtmlString;
 
-class EditSupportTicket extends EditRecord
+class EditSupportTicket extends SiteEditRecord
 {
     protected static string $resource = SupportTicketResource::class;
 

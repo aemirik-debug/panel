@@ -3,9 +3,9 @@
 namespace App\Filament\App\Resources\Services\Pages;
 
 use App\Filament\App\Resources\Services\ServiceResource;
-use Filament\Resources\Pages\CreateRecord;
+use App\Filament\App\Forms\SiteCreateRecord;
 
-class CreateService extends CreateRecord
+class CreateService extends SiteCreateRecord
 {
     protected static string $resource = ServiceResource::class;
 }

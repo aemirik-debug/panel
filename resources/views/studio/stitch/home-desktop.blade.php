@@ -64,15 +64,19 @@
             </a>
 
             <!-- COMPONENT: button-secondary -->
-            <a href="{{ $sections->contains('cta') ? '#teklif-al' : '/iletisim' }}" class="inline-flex items-center justify-center gap-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-3 text-light-on-surface transition-colors duration-state-change ease-state-change hover:border-moonpik-teal hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moonpik-coral focus-visible:ring-offset-2">
-              <span class="font-body text-label-lg" data-design-text-token="label-lg">Proje teklifi iste</span>
+            <a href="{{ \App\Support\SiteTheme::safeLink($edited['hero_button_link'] ?? null) ?? ($sections->contains('cta') ? '#teklif-al' : '/iletisim') }}" class="inline-flex items-center justify-center gap-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-3 text-light-on-surface transition-colors duration-state-change ease-state-change hover:border-moonpik-teal hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moonpik-coral focus-visible:ring-offset-2">
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">{{ $edited['hero_button_text'] ?? 'Proje teklifi iste' }}</span>
             </a>
           </div>
         </div>
 
         <!-- Sağ Üst: Stüdyo Metrik Kartı -->
         <div class="lg:col-span-5">
-          @include('studio.stitch.brand-scene')
+          @if (isset($edited['hero_background']))
+            <img class="mp-hero-photo" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($edited['hero_background']) }}" alt="">
+          @else
+            @include('studio.stitch.brand-scene')
+          @endif
           <section class="moonpik-scope" aria-label="Mühendislik ve ürün kapsamı">
             <h2>Mühendislik ve ürün kapsamı</h2>
             <dl>
@@ -294,7 +298,9 @@
       </div>
 @endif
     </section>
+    @include('studio.published', ['block' => 'showcase'])
 
+    @section('mp-desktop-services')
     <!-- Hizmetlerimiz (9 Somut Hizmet ve Çıktı) -->
     @if ($sections->contains('services'))<section id="hizmetler" data-mp-id="hizmetler" class="border-t border-light-outline-variant bg-light-surface-container-low">
       <div class="mx-auto max-w-7xl px-page-margin py-section-lg">
@@ -302,11 +308,11 @@
           <div class="flex flex-col gap-gutter-sm max-w-2xl">
             <span class="font-label text-label-md text-moonpik-coral-dark uppercase" data-design-text-token="label-md">HİZMETLERİMİZ</span>
             <h2 class="font-display text-display-md-mobile lg:text-display-md text-light-on-surface text-balance" data-design-text-token="display-md">
-              İhtiyacınıza göre kurgulanan yazılım çözümleri.
+              {{ $edited['services_section_title'] ?? 'İhtiyacınıza göre kurgulanan yazılım çözümleri.' }}
             </h2>
           </div>
           <p class="font-body text-body-md text-light-on-surface-variant max-w-md text-pretty" data-design-text-token="body-md">
-            Her hizmet doğrudan iş sonucuna odaklanır; ilgili örneği inceleyebilir veya doğrudan teklif formuna geçebilirsiniz.
+            {{ $edited['services_description'] ?? 'Her hizmet doğrudan iş sonucuna odaklanır; ilgili örneği inceleyebilir veya doğrudan teklif formuna geçebilirsiniz.' }}
           </p>
         </div>
 
@@ -553,7 +559,9 @@
         </div>
       </div>
     </section>
+    @endsection
 
+    @section('mp-desktop-references')
     <!-- Ürünlerimiz ve Referanslar -->
     @if ($sections->contains('references'))@if ($featureProjects->isNotEmpty())<section id="projeler" data-mp-id="projeler" class="border-y border-light-outline-variant bg-light-surface-container-low">
       <div class="mx-auto max-w-7xl px-page-margin py-section-lg">
@@ -561,11 +569,11 @@
           <div class="flex flex-col gap-gutter-sm max-w-2xl">
             <span class="font-label text-label-md text-moonpik-coral-dark uppercase" data-design-text-token="label-md">ÜRÜNLERİMİZ VE REFERANSLAR</span>
             <h2 class="font-display text-display-md-mobile lg:text-display-md text-light-on-surface text-balance" data-design-text-token="display-md">
-              Kendi geliştirdiğimiz ürünler ve kurum çalışmaları.
+              {{ $edited['portfolio_section_title'] ?? 'Kendi geliştirdiğimiz ürünler ve kurum çalışmaları.' }}
             </h2>
           </div>
           <p class="font-body text-body-md text-light-on-surface-variant max-w-md" data-design-text-token="body-md">
-            Her proje kartını tıklayarak ihtiyacın, kurulan çözümün ve ilgili hizmetlerin detaylarını inceleyebilirsiniz.
+            {{ $edited['portfolio_section_description'] ?? 'Her proje kartını tıklayarak ihtiyacın, kurulan çözümün ve ilgili hizmetlerin detaylarını inceleyebilirsiniz.' }}
           </p>
         </div>
 
@@ -683,15 +691,18 @@
     </section>@endif@endif
 
     @if ($sections->contains('references')) @include('studio.stitch.owned-products') @endif
+    @endsection
 
+    @section('mp-desktop-split_slider')
     <!-- Nasıl Çalışıyoruz? (4 Adımlı Süreç) -->
     @if ($sections->contains('split_slider'))<section id="surec" data-mp-id="surec" class="mx-auto max-w-7xl px-page-margin py-section-lg">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-section-sm">
         <div class="flex flex-col gap-gutter-sm max-w-2xl">
           <span class="font-label text-label-md text-moonpik-coral-dark uppercase" data-design-text-token="label-md">NASIL ÇALIŞIYORUZ?</span>
           <h2 class="font-display text-display-md-mobile lg:text-display-md text-light-on-surface text-balance" data-design-text-token="display-md">
-            Net, şeffaf ve sürdürülebilir 4 adımlı teslimat.
+            {{ $edited['references_section_title'] ?? 'Net, şeffaf ve sürdürülebilir 4 adımlı teslimat.' }}
           </h2>
+        @if (isset($edited['references_section_description']))<p>{{ $edited['references_section_description'] }}</p>@endif
         </div>
       </div>
 
@@ -729,7 +740,9 @@
         </div>
       </div>
     </section>@endif
+    @endsection
 
+    @section('mp-desktop-cta')
     <!-- Kapanış CTA & Satır İçi Proje Teklif Formu -->
     @if ($sections->contains('cta'))<section id="teklif-al" data-mp-id="teklif-al" class="mx-auto max-w-7xl px-page-margin pb-section-lg">
       <div class="cta-luminous-band rounded-xl p-gutter-xl lg:p-section-sm text-light-on-primary">
@@ -741,10 +754,10 @@
               <span class="font-label text-label-md text-light-on-primary-container uppercase" data-design-text-token="label-md">PROJE TEKLİF FORMU</span>
             </div>
             <h2 class="font-display text-display-md-mobile lg:text-display-md text-light-on-primary text-balance" data-design-text-token="display-md">
-              Aklınızdaki projeyi birlikte netleştirelim.
+              {{ $edited['cta_title'] ?? 'Aklınızdaki projeyi birlikte netleştirelim.' }}
             </h2>
             <p class="font-body text-body-lg text-light-on-primary-container text-pretty" data-design-text-token="body-lg">
-              İşinizi, çözmek istediğiniz problemi ve hangi örneğin size yakın geldiğini paylaşın. Size uygun yapıyı birlikte belirleyelim.
+              {{ $edited['cta_description'] ?? 'İşinizi, çözmek istediğiniz problemi ve hangi örneğin size yakın geldiğini paylaşın. Size uygun yapıyı birlikte belirleyelim.' }}
             </p>
           </div>
 
@@ -808,6 +821,16 @@
         </div>
       </div>
     </section>@endif
+    @endsection
+    @foreach ($displayOrder as $part)
+      @if (in_array($part, ['gallery', 'posts'], true))
+        @if ($sections->contains($part))
+          @include('studio.published', ['block' => $part])
+        @endif
+      @else
+        @yield('mp-'.$device.'-'.$part)
+      @endif
+    @endforeach
   </main>
 
   <!-- Alt Bilgi (Footer) -->

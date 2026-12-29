@@ -3,9 +3,9 @@
 namespace App\Filament\App\Resources\ProductResource\Pages;
 
 use App\Filament\App\Resources\ProductResource;
-use Filament\Resources\Pages\CreateRecord;
+use App\Filament\App\Forms\SiteCreateRecord;
 
-class CreateProduct extends CreateRecord
+class CreateProduct extends SiteCreateRecord
 {
     protected static string $resource = ProductResource::class;
 }

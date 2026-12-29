@@ -4,10 +4,10 @@ namespace App\Filament\App\Resources\AnnouncementResource\Pages;
 
 use App\Filament\App\Resources\AnnouncementResource;
 use Filament\Actions;
-use Filament\Resources\Pages\CreateRecord;
+use App\Filament\App\Forms\SiteCreateRecord;
 use Illuminate\Auth\Access\AuthorizationException;
 
-class CreateAnnouncement extends CreateRecord
+class CreateAnnouncement extends SiteCreateRecord
 {
     protected static string $resource = AnnouncementResource::class;
 

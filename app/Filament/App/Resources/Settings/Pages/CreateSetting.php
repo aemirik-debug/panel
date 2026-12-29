@@ -4,11 +4,13 @@ namespace App\Filament\App\Resources\Settings\Pages;
 
 use App\Filament\App\Resources\Settings\SettingResource;
 use App\Models\Setting;
-use Filament\Resources\Pages\CreateRecord;
+use App\Filament\App\Forms\SiteCreateRecord;
 
-class CreateSetting extends CreateRecord
+class CreateSetting extends SiteCreateRecord
 {
     use HasHomepageEditorHeading;
+
+    protected static bool $canCreateAnother = false;
 
     protected static string $resource = SettingResource::class;
 

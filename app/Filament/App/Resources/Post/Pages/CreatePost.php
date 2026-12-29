@@ -3,9 +3,9 @@
 namespace App\Filament\App\Resources\Post\Pages;
 
 use App\Filament\App\Resources\Post\PostResource;
-use Filament\Resources\Pages\CreateRecord;
+use App\Filament\App\Forms\SiteCreateRecord;
 
-class CreatePost extends CreateRecord
+class CreatePost extends SiteCreateRecord
 {
     protected static string $resource = PostResource::class;
 }

@@ -4,9 +4,9 @@ namespace App\Filament\App\Resources\Menus\Pages;
 
 use App\Filament\App\Resources\Menus\MenuResource;
 use App\Models\Page;
-use Filament\Resources\Pages\CreateRecord;
+use App\Filament\App\Forms\SiteCreateRecord;
 
-class CreateMenu extends CreateRecord
+class CreateMenu extends SiteCreateRecord
 {
     protected static string $resource = MenuResource::class;
 

@@ -54,8 +54,7 @@ class SliderForm
                 ])
                 ->columns(['md' => 2])
                 ->collapsible()
-                ->collapsed()
-                ->persistCollapsed()
+                ->collapsed(fn (string $operation): bool => $operation === 'edit')
                 ->columnSpanFull(),
 
             Repeater::make('slides')
@@ -63,15 +62,15 @@ class SliderForm
                 ->hiddenLabel()
                 ->view('filament.app.components.slider-editor')
                 ->schema([
-                    TextInput::make('eyebrow')->label('Üst rozet / etiket')->maxLength(90),
-                    TextInput::make('nav_label')->label('Kart menüsündeki kısa ad')->maxLength(36),
+                    TextInput::make('eyebrow')->label('Başlığın üzerindeki kısa yazı')->placeholder('Örneğin Yeni sezon')->maxLength(90),
+                    TextInput::make('nav_label')->label('Slaytın kısa adı')->placeholder('Örneğin Kampanyalar')->maxLength(36),
                     self::image('image', 'Arka plan görseli', 1920, 1080)->required()->columnSpanFull(),
                     TextInput::make('title')->label('Ana başlık')->maxLength(255)->columnSpanFull(),
                     Textarea::make('subtitle')->label('Kısa açıklama')->maxLength(255)->rows(2)->columnSpanFull(),
-                    TextInput::make('button_text')->label('Birincil buton metni')->maxLength(100),
-                    self::link('button_url', 'Birincil buton bağlantısı'),
-                    TextInput::make('secondary_button_text')->label('İkincil buton metni')->maxLength(100),
-                    self::link('secondary_button_url', 'İkincil buton bağlantısı'),
+                    TextInput::make('button_text')->label('İlk düğmenin yazısı')->maxLength(100),
+                    self::link('button_url', 'İlk düğmenin bağlantısı'),
+                    TextInput::make('secondary_button_text')->label('İkinci düğmenin yazısı')->maxLength(100),
+                    self::link('secondary_button_url', 'İkinci düğmenin bağlantısı'),
                     Toggle::make('is_active')->label('Slayt yayında')->default(true),
                 ])
                 ->columns(['md' => 2])
