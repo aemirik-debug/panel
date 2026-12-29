@@ -34,7 +34,7 @@
       <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">{{ $intro }}</p>
 
       <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
-        <a href="{{ \App\Support\SiteTheme::safeLink($edited['hero_button_link'] ?? null) ?? '/iletisim' }} class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-moonpik-teal px-gutter-lg py-3 text-light-on-primary transition-colors duration-state-change hover:bg-light-primary">
+        <a href="{{ \App\Support\SiteTheme::safeLink($edited['hero_button_link'] ?? null) ?? '/iletisim' }}" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-moonpik-teal px-gutter-lg py-3 text-light-on-primary transition-colors duration-state-change hover:bg-light-primary">
           <span class="font-body text-label-lg" data-design-text-token="label-lg">{{ $edited['hero_button_text'] ?? 'Proje teklifi iste' }}</span>
           <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_outward</span>
         </a>

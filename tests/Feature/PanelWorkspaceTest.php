@@ -472,6 +472,8 @@ class PanelWorkspaceTest extends TestCase
         $social->update(['instagram'=>'https://instagram.com/eskideneme/']);
         \App\Models\Event::create(['title'=>'Eski demo', 'start_date'=>'2036-02-03 09:00:00', 'is_active'=>true]);
         $this->get('http://moonpik.com/')->assertOk()->assertDontSee('Eski demo')
+            ->assertSee('href="/iletisim" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-moonpik-teal px-gutter-lg py-3',false)
+            ->assertDontSee('href="/iletisim class=',false)
             ->assertDontSee('eskideneme')->assertSee('https://www.instagram.com/moonpikteknoloji/',false);
         Livewire::test(\App\Filament\App\Resources\SocialMedia\Pages\EditSocialMedia::class,['record'=>$social->id])
             ->fillForm(['instagram'=>'@canlifirma','whatsapp_number'=>'05320000000','linkedin'=>null])
@@ -507,7 +509,9 @@ class PanelWorkspaceTest extends TestCase
             ->fillForm(['cta_title'=>'Bizimle tanışın', 'hero_button_text'=>'Plan yapın', 'hero_button_link'=>'/iletisim?konu=gun',
                 'footer_text'=>'Emeğimizle büyüyoruz', 'portfolio_section_title'=>'İşlerimiz', 'home_sections'=>$order])
             ->call('save')->assertHasNoFormErrors();
-        $this->get('http://moonpik.com/')->assertOk()->assertDontSee('HİZMET ALANLARIMIZ')->assertDontSee('ÇALIŞMA SÜRECİ')
+        $home = $this->get('http://moonpik.com/');
+        $this->assertSame(2, substr_count($home->getContent(), 'href="/iletisim?konu=gun" class="'));
+        $home->assertOk()->assertDontSee('HİZMET ALANLARIMIZ')->assertDontSee('ÇALIŞMA SÜRECİ')
             ->assertSee('href="/iletisim?konu=gun"',false)
             ->assertSeeInOrder(['Plan yapın','Bizimle tanışın','İşlerimiz','Emeğimizle büyüyoruz',
                 'Plan yapın','Bizimle tanışın','İşlerimiz','Emeğimizle büyüyoruz']);
