@@ -8,6 +8,7 @@
     @if (\App\Support\SiteQuality::noindex(tenant(),$settings))<meta name="robots" content="noindex,nofollow">@endif
     <link rel="canonical" href="{{ request()->fullUrlWithoutQuery(array_diff(array_keys(request()->query()),['page'])) }}">
     <link rel="stylesheet" href="{{ \App\Support\SiteQuality::versionedAsset('studio/desk-posts.css') }}">
+    @include('site.motion')
 </head>
 <body>
 <main class="mp-stories">

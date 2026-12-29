@@ -9,6 +9,8 @@ final class PanelGuide
 {
     // Each guide belongs to the screen the manager can already access.
     private const STEPS = [
+        'DanceInbox' => ['Talepleri takip etme', 'Talep türüne göre filtreleyin veya isimle arayın.', 'Talebi aç ile iletişim bilgilerini ve mesajı inceleyin.', 'Takip durumunu seçin. Ekibiniz için bir not yazıp kaydedin.'],
+        'DanceDemo' => ['Dans okulu demosunu yönetme', 'Ana sayfa, eğitim, galeri veya iletişim bölümünü açın.', 'Her kartta hazır görsel seçebilir ya da kendi fotoğrafınızı yükleyebilirsiniz.', 'Demoyu kaydet düğmesine dokunun. Siteyi gör ile sonucu kontrol edin.'],
         'Dashboard' => ['Panelde yolunuzu bulun', 'İçerik eklemek için sol menüden ilgili bölümü açın. Telefonda sol üstteki menü düğmesine dokunun.', 'Fotoğraflar için Görseller, iletişim bilgileri için Site Ayarları bölümüne gidin.', 'Günlük işlemler için üstteki ev simgesiyle Kolay yönetim ekranına dönebilirsiniz.'],
         'PublicationPlanner' => ['Yayınları önceden planlama', 'Önce ilgili bölümde yazınızı veya projenizi taslak olarak kaydedin.', 'Takvime eklenecek kayıtları seçip yayın sırasına alın.', 'Türkiye saatine göre gün ve saatleri belirleyin. Önizlemeyi kontrol edip onaylayın.'],
         'ServiceAreas' => ['Şehir sayfası hazırlama', 'Bölge ekle ile başlayın. Şehri yazınca sayfa adresi önerilir.', 'Bölgeye özel bir ihtiyaç, çözüm adımları ve sık sorulan bir soru yazın.', 'Tarih vermezseniz kayıt taslak kalır. Yayın için tarih ve saat seçin.'],

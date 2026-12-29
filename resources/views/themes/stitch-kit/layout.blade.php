@@ -41,6 +41,7 @@
     <link rel="stylesheet" href="{{ \App\Support\SiteQuality::versionedAsset('studio/sectors/kits/screen.css') }}">
     <link rel="stylesheet" href="{{ asset('studio/sectors/presentation.css') }}">
     <script src="{{ asset('studio/sectors/kits/screen.js') }}" defer></script>
+    @include('site.motion')
 </head>
 <body data-sector-theme="{{ $theme }}" class="sector-{{ $profile }}"
     @if ($siteAccent ?? null) data-mp-site-accent style="--mp-site-accent: {{ $siteAccent }}; --mp-on-site-accent: {{ $onSiteAccent }}" @endif>

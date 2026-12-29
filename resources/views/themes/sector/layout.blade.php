@@ -61,6 +61,7 @@
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap">
         @vite('resources/js/arkon-portal.js')
     @endif
+    @include('site.motion')
 </head>
 <body @class(['sector-site', 'sector-'.($profile ?? 'kurumsal'), 'sector-style-'.$style => $style, 'sector-demo' => $demo, 'sector-stitch' => $stitch]) @if ($theme) data-sector-theme="{{ $theme }}" @endif @if ($accent) style="--sector-brand: {{ $accent }}" @endif>
     <a class="sector-skip" href="#icerik">{{ SectorPortal::text('skip') }}</a>

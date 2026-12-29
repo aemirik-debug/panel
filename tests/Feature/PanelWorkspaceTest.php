@@ -554,4 +554,86 @@ class PanelWorkspaceTest extends TestCase
         $this->assertSame('izmir', $region->slug);
         $this->assertNull($region->published_at);
     }
+
+    public function test_dance_demo_is_editable_separately_and_noindex(): void
+    {
+        $this->menuSite();
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $public = 'http://moonpik.com/demo/gulum-pekcan';
+        $this->get($public)->assertOk()->assertHeader('X-Robots-Tag','noindex, nofollow, noarchive')
+            ->assertSee('Gülüm Pekcan')->assertSee('Mini Bale')->assertSee('RAD Sınavları')->assertSee('Sınıfımı bul');
+        $this->get('http://moonpik.com/yonetim/dans-okulu')->assertOk()->assertSee('Demoyu kaydet')->assertSee('Demoyu aç');
+        $page = Livewire::test(\App\Filament\App\Pages\DanceDemo::class);
+        $other = Livewire::test(\App\Filament\App\Pages\DanceDemo::class);
+        $rows = $page->get('data.programs');
+        $first = array_key_first($rows);
+        $rows[$first]['title']='Küçükler için ritim';
+        $rows[array_key_last($rows)]['active']=false;
+        $page->fillForm(['heading'=>'Deneme başlığı','programs'=>$rows,'address'=>'Yeni stüdyo adresi',
+                'hero'=>\Illuminate\Http\UploadedFile::fake()->image('studio.jpg',1840,860)])
+            ->call('save')->assertHasNoFormErrors()->assertSet('revision',1);
+        $this->assertFalse(\App\Support\DanceSchool::ownsImage('pekcan/other.png'));
+        $this->assertTrue(\App\Support\DanceSchool::ownsImage(\App\Support\DanceSchool::read()['content']['hero']));
+        $this->get($public)->assertOk()->assertSee('Deneme başlığı')->assertSee('Küçükler için ritim')
+            ->assertSee('Yeni stüdyo adresi')->assertDontSee('RAD Sınavları')->assertSee('/demo/gulum-pekcan/gorsel/',false);
+        $hero = \App\Support\DanceSchool::read()['content']['hero'];
+        $this->get($public.'/gorsel/'.basename($hero))->assertOk()->assertHeader('X-Content-Type-Options','nosniff');
+        $this->get('http://moonpik.com/yonetim/dans-okulu')->assertOk();
+        $this->get('http://moonpik.com/')->assertOk()->assertDontSee('Deneme başlığı')->assertDontSee('Yeni stüdyo adresi');
+        $this->get('http://moonpik.com/sitemap.xml')->assertOk()->assertDontSee('gulum-pekcan');
+        $other->fillForm(['heading'=>'İkinci yönetici'])->call('save')->assertHasErrors(['data.name']);
+        $this->get($public)->assertSee('Deneme başlığı');
+        $page->fillForm(['enabled'=>false])->call('save')->assertHasNoFormErrors();
+        $this->withExceptionHandling();
+        $this->get($public)->assertNotFound();
+        $page->fillForm(['enabled'=>true])->call('save')->assertHasNoFormErrors();
+        $this->get($public)->assertOk()->assertSee('Küçükler için ritim');
+    }
+
+    public function test_dance_school_is_not_registered_on_other_customer_sites(): void
+    {
+        $this->signInTo($this->site('dansdeneme','kurumsal'));
+        $this->withExceptionHandling();
+        $this->get('http://dansdeneme.test/demo/gulum-pekcan')->assertNotFound();
+        $this->get('http://dansdeneme.test/yonetim/dans-okulu')->assertForbidden();
+        $this->get('http://dansdeneme.test/yonetim/dans-okulu-talepleri')->assertForbidden();
+        $this->postJson('http://dansdeneme.test/demo/gulum-pekcan/talep', [])->assertNotFound();
+        $this->get('http://dansdeneme.test/yonetim?gorunum=gelismis')->assertOk()->assertDontSee('Dans okulu demosu');
+    }
+
+    public function test_dance_inquiries_are_saved_once_in_the_panel_without_external_delivery(): void
+    {
+        $this->menuSite();
+        \Illuminate\Support\Facades\Storage::fake('local');
+        \Illuminate\Support\Facades\Mail::fake();
+        \Illuminate\Support\Facades\Notification::fake();
+        $public = 'http://moonpik.com/demo/gulum-pekcan';
+        $this->get($public)->assertOk()->assertDontSee('https://www.gulumpekcandansokulu.com',false)
+            ->assertSee('site-motion.js')->assertSee('/gulum-pekcan/talep',false)->assertSee('Ücret teklifi');
+        $url = $public.'/talep';
+        $this->withExceptionHandling();
+        $base = ['program'=>'Mini Bale', 'name'=>'Demo Veli','phone'=>'0500 000 00 00','time'=>'Sabah','consent'=>'1'];
+        $before = \App\Models\Contact::count();
+        foreach (\App\Support\DanceSchool::REQUESTS as $kind=>$title) {
+            $data = $base + ['kind'=>$kind,'ticket'=>(string) \Illuminate\Support\Str::uuid()];
+            $this->postJson($url, $data)->assertOk()->assertJson(['ok'=>true]);
+            $this->assertTrue(\App\Models\Contact::where('subject',$title.' · Mini Bale')->exists());
+        }
+        $this->postJson($url, $data)->assertOk();
+        $this->postJson($url, array_replace($data,['consent'=>false,'program'=>'Yok','website'=>'spam']))
+            ->assertUnprocessable()->assertJsonValidationErrors(['consent','program','website']);
+        $this->postJson($url, array_replace($data,['phone'=>'000']))->assertUnprocessable();
+        $this->assertSame($before+5,\App\Models\Contact::count());
+        \Illuminate\Support\Facades\Mail::assertNothingSent();
+        \Illuminate\Support\Facades\Mail::assertNothingQueued();
+        \Illuminate\Support\Facades\Notification::assertNothingSent();
+        $this->withoutExceptionHandling();
+        $this->get('http://moonpik.com/yonetim/dans-okulu-talepleri')->assertOk();
+        $record = \App\Models\Contact::where('subject','Ücret teklifi · Mini Bale')->firstOrFail();
+        Livewire::test(\App\Filament\App\Pages\DanceInbox::class)->assertCanSeeTableRecords([$record])
+            ->callAction(\Filament\Actions\Testing\TestAction::make('manage')->table($record),
+                data:['stage'=>'quoted','note'=>'Ücret bilgisi verildi'])->assertHasNoActionErrors();
+        $this->assertTrue((bool) $record->fresh()->is_read);
+        \Illuminate\Support\Facades\Mail::assertNothingSent();
+    }
 }

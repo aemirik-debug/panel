@@ -122,6 +122,7 @@
         <link rel="stylesheet" href="/studio/published.css?v=20261229a">
         @unless ($stitch) @vite(['resources/css/studio.css', 'resources/js/studio.js']) @endunless
     @endif
+    @include('site.motion')
 </head>
 <body id="top" class="min-h-screen {{ $stitch ? 'bg-light-surface text-light-on-surface font-body antialiased' : ($studio ? 'studio' : '') }}" @if ($accent && ! $stitch) style="{{ $studio ? '--violet: '.$accent : '--site-action: color-mix(in srgb, #152a20 66%, '.$accent.')' }}" @endif>
     <a class="{{ $stitch ? 'moonpik-skip-link' : 'sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-4 focus:rounded-lg focus:bg-white focus:p-3' }}" href="#icerik">İçeriğe geç</a>

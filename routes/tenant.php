@@ -33,6 +33,32 @@ Route::middleware([
     InitializeTenancyByDomain::class,
     PreventAccessFromCentralDomains::class,
 ])->group(function () {
+    Route::get(\App\Support\DanceSchool::PATH, static function () {
+        $school = \App\Support\DanceSchool::read()['content'];
+        abort_unless($school['enabled'], 404);
+
+        return response()->view('studio.dance.index', ['school' => $school])
+            ->header('X-Robots-Tag', 'noindex, nofollow, noarchive')
+            ->header('Cache-Control', 'private, no-store');
+    })->name('demo.dance');
+
+    Route::get(\App\Support\DanceSchool::PATH.'/gorsel/{photo}', static function (string $photo) {
+        $school = \App\Support\DanceSchool::read()['content'];
+        $path = 'pekcan/'.$photo;
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+        abort_unless(($school['enabled'] || auth()->check()) && \App\Support\DanceSchool::ownsImage($path)
+            && $disk->exists($path), 404);
+
+        return response()->file($disk->path($path), [
+            'X-Robots-Tag' => 'noindex, noarchive',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    })->where('photo', '[A-Za-z0-9_-]+\.(?:jpg|jpeg|webp|png|JPG|JPEG|WEBP|PNG)')->name('demo.dance.photo');
+
+    Route::post(\App\Support\DanceSchool::PATH.'/talep', \App\Http\Controllers\DanceInquiryController::class)
+        ->middleware('throttle:8,1')->name('demo.dance.request');
+
     // Keep the detector's scripts and network requests on this site, including vendor diagnostics.
     Route::get('/studio/photo-worker', static fn () => response()->file(resource_path('js/photo-worker.js'), [
         'Content-Type' => 'text/javascript; charset=UTF-8',

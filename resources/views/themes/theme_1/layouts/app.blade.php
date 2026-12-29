@@ -44,6 +44,7 @@
         @endif
     }
   </style>
+    @include('site.motion')
 </head>
 
 <body class="@yield('body-class', 'index-page')">

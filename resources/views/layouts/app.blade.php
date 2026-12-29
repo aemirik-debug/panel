@@ -126,6 +126,7 @@
 
     <link rel="canonical" href="{{ \App\Support\SiteQuality::canonical() }}">
     @include('site.search-settings')
+    @include('site.motion')
 </head>
 
 <body class="bg-light text-dark d-flex flex-column min-vh-100">

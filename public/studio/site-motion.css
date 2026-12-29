@@ -1,0 +1,22 @@
+/* Shared visitor navigation. Preserve the theme's text color, spacing and focus order. */
+:where(header nav, .kit-menu-links, .sector-nav, .navbar-nav, .navmenu, nav[aria-label="Ana menü"]) a[href]:focus-visible {
+    outline:2px solid currentColor;
+    outline-offset:4px;
+}
+@media (hover:hover) {
+    :where(header nav, .kit-menu-links, .sector-nav, .navbar-nav, .navmenu, nav[aria-label="Ana menü"]) a[href]:not(:has(img)):is(:hover,:focus-visible) {
+        text-decoration-line:underline;
+        text-decoration-thickness:1.5px;
+        text-underline-offset:.38em;
+        text-decoration-color:color-mix(in srgb,currentColor 64%,transparent);
+    }
+    .top #main-nav a:hover {text-decoration:none}
+}
+@media (prefers-reduced-motion:no-preference) {
+    :where(header nav, .kit-menu-links, .sector-nav, .navbar-nav, .navmenu, nav[aria-label="Ana menü"]) a[href] {
+        transition:color .18s,background-color .18s,text-underline-offset .2s;
+    }
+}
+@media print {
+    [data-mp-entered]{opacity:1!important;translate:none!important}
+}
