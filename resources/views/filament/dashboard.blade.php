@@ -1,5 +1,9 @@
 <x-filament-panels::page>
-    <div class="mp-home">
+    @php $easy = !$central && request('gorunum') !== 'gelismis'; @endphp
+    @if ($easy)
+        @include('filament.desk.home')
+    @endif
+    <div class="mp-home" @if($easy) hidden inert style="display:none" @endif>
         <header class="mp-dashboard-heading">
             <div>
                 @if ($central)<span class="sr-only">Müşteri merkezi</span>@endif

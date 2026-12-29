@@ -4,6 +4,7 @@ namespace App\Filament\App\Pages;
 
 use App\Filament\App\Forms\SectorEntryForm;
 use App\Models\SectorEntry;
+use App\Support\DeskUndo;
 use App\Support\SectorCatalog;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
@@ -87,6 +88,8 @@ class SectorModule extends Page implements HasTable
             ->emptyStateHeading('Henüz kayıt yok')
             ->columns([
                 TextColumn::make('title')->label('Başlık')->searchable()->sortable(),
+                TextColumn::make('news_kind')->label('Yayın türü')->visible($this->module === 'news')
+                    ->state(fn (SectorEntry $record) => SectorCatalog::MODULES['news']['fields']['priority'][1][$record->details['priority'] ?? 'normal'] ?? 'Haber')->badge(),
                 TextColumn::make('publication_status')->label('Durum')->state(fn (SectorEntry $record) => match (true) {
                     $record->published_at === null => 'Taslak',
                     $record->published_at->isFuture() => 'Planlandı',
@@ -114,24 +117,49 @@ class SectorModule extends Page implements HasTable
                     ->url(fn () => route('sector.index', ['menu']).'#qr-menu', shouldOpenInNewTab: true)
                     ->visible($this->module === 'dining'),
                 Action::make('modules')->label('Tüm içerikler')->icon('heroicon-o-squares-2x2')->color('gray')
-                    ->url(fn () => SectorWorkspace::getUrl()),
+                    ->visible(fn () => SectorWorkspace::canAccess())->url(fn () => SectorWorkspace::getUrl()),
                 Action::make('publicPage')->label('Sitede aç')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
                     ->visible(filled($definition['path']))
                     ->url(fn () => route('sector.index', [$definition['path']]), shouldOpenInNewTab: true),
                 CreateAction::make()->label($definition['singular'].' ekle')->schema(fn () => SectorEntryForm::schema($this->module))
-                    ->mutateDataUsing(fn (array $data) => $this->prepareData($data))->createAnother(false),
+                    ->mutateDataUsing(fn (array $data) => $this->prepareData($data))->createAnother(false)
+                    ->after(fn (SectorEntry $record) => DeskUndo::remember([DeskUndo::snapshot($record, [])]))
+                    ->modalSubmitActionLabel('Seçimimi kaydet'),
             ])
             ->recordActions([
                 EditAction::make()->schema(fn () => SectorEntryForm::schema($this->module))
-                    ->mutateDataUsing(fn (array $data) => $this->prepareData($data)),
+                    ->mutateDataUsing(fn (array $data, SectorEntry $record) => $this->prepareData($data, $record))
+                    ->using(function (SectorEntry $record, array $data) {
+                        $before = $record->getRawOriginal();
+                        $record->update($data);
+                        DeskUndo::remember([DeskUndo::snapshot($record, $before)]);
+
+                        return $record;
+                    }),
                 DeleteAction::make()->visible(fn (SectorEntry $record) => ! $record->requests_exists),
             ]);
     }
 
-    private function prepareData(array $data): array
+    public function undoLast(): void
+    {
+        $this->checkModule();
+        DeskUndo::restore();
+        $this->resetTable();
+    }
+
+    private function prepareData(array $data, ?SectorEntry $record = null): array
     {
         $this->checkModule();
         $data['module'] = $this->module;
+        $data['published_at'] = match ($data['publication_choice'] ?? null) {
+            'now' => now(),
+            'later' => $data['published_at'] ?? null,
+            'keep' => $record?->published_at,
+            // Existing integrations submit only a timestamp. An explicit draft always wins.
+            null => $data['published_at'] ?? $record?->published_at,
+            default => null,
+        };
+        unset($data['publication_choice']);
         if ((SectorCatalog::MODULES[$this->module]['publicationConsent'] ?? false)
             && filled($data['published_at'] ?? null) && empty($data['details']['publication_consent'])) {
             throw ValidationException::withMessages(['data.details.publication_consent' => 'Yayımlamadan önce izin ve yayın uygunluğunu doğrulayın.']);

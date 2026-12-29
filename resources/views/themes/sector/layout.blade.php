@@ -130,7 +130,7 @@
     </header>
     @endif
     <main id="icerik">
-        @yield('content')
+        @yield('content') @include('site.desk-recent')
         @if (request()->routeIs('sector.about')) @include('themes.site.blocks', ['placement' => 'about']) @endif
         @if (request()->routeIs('sector.apply', 'contact.index')) @include('themes.site.blocks', ['placement' => 'contact']) @endif
     </main>

@@ -45,6 +45,7 @@ class AppPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/moonpik.css')
             ->sidebarCollapsibleOnDesktop()
             ->sidebarWidth('16rem')
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.desk.assets'))
             ->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn () => view('filament.panel-context'))
             ->renderHook(PanelsRenderHook::TOPBAR_END, fn () => view('filament.panel-actions'))
             ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, fn () => view('filament.login-context'))

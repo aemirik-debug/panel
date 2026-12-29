@@ -11,7 +11,7 @@
         @else
             @php($adminPanel = filament()->getPanel('admin'))
             <span aria-current="page">Site Yönetimi</span>
-            <a href="{{ rtrim(config('app.url'), '/') }}/{{ $adminPanel->getPath() }}{{ $adminPanel->getLoginRouteSlug() }}">Süper Admin</a>
+            <details><summary>Platform ekibi</summary><a href="{{ rtrim(config('app.url'), '/') }}/{{ $adminPanel->getPath() }}{{ $adminPanel->getLoginRouteSlug() }}">Süper Admin</a></details>
         @endif
     </nav>
 </div>

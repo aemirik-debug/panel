@@ -123,10 +123,10 @@
 <body id="top" class="min-h-screen {{ $stitch ? 'bg-light-surface text-light-on-surface font-body antialiased' : ($studio ? 'studio' : '') }}" @if ($accent && ! $stitch) style="{{ $studio ? '--violet: '.$accent : '--site-action: color-mix(in srgb, #152a20 66%, '.$accent.')' }}" @endif>
     <a class="{{ $stitch ? 'moonpik-skip-link' : 'sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-4 focus:rounded-lg focus:bg-white focus:p-3' }}" href="#icerik">İçeriğe geç</a>
     @if ($stitch)
-        @yield('content')
+        @yield('content') @include('site.desk-recent')
     @elseif ($studio)
         @include('studio.header')
-        <main id="icerik">@yield('content')</main>
+        <main id="icerik">@yield('content') @include('site.desk-recent')</main>
         @include('studio.footer')
     @else
     <header class="relative z-10 border-b border-line bg-white">
@@ -150,7 +150,7 @@
     </header>
 
     <main id="icerik">
-        @yield('content')
+        @yield('content') @include('site.desk-recent')
     </main>
 
     <footer class="mt-8 bg-ink text-white">

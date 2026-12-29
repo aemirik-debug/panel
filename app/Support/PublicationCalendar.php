@@ -32,6 +32,9 @@ final class PublicationCalendar
             'comments' => [Comment::class, 'is_active', 'Referans', 'name_surname'],
         ], fn ($key) => $site->hasModule($key), ARRAY_FILTER_USE_KEY);
 
+        if (\App\Models\DeskPost::enabled()) {
+            $types['desk_posts'] = [\App\Models\DeskPost::class, null, 'Paylaşım', 'title'];
+        }
         if (ServiceArea::enabled()) {
             $types['areas'] = [ServiceArea::class, null, 'Hizmet bölgesi', 'title'];
         }

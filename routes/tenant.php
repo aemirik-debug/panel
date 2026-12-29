@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\DeskPublicController;
 use App\Http\Controllers\MoonPikSiteController;
 use App\Http\Controllers\SectorSiteController;
 use App\Http\Controllers\SiteImageController;
@@ -32,6 +33,10 @@ Route::middleware([
     InitializeTenancyByDomain::class,
     PreventAccessFromCentralDomains::class,
 ])->group(function () {
+    Route::get('/site/paylasimlar', [DeskPublicController::class, 'show'])->name('desk.index');
+    Route::get('/site/paylasimlar/{slug}', [DeskPublicController::class, 'show'])->name('desk.show');
+    Route::get('/site/paylasimlar/{slug}/dosya/{slot}', [DeskPublicController::class, 'media'])->whereNumber('slot')->name('desk.media');
+    Route::post('/site/sayac', [DeskPublicController::class, 'count'])->middleware('throttle:60,1')->name('desk.count');
     Route::get('/hizmet-bolgeleri/{slug}', \App\Http\Controllers\ServiceAreaController::class)->name('areas');
     Route::get('/robots.txt', [\App\Http\Controllers\SiteDiscoveryController::class, 'robots']);
     Route::get('/sitemap.xml', [\App\Http\Controllers\SiteDiscoveryController::class, 'sitemap']);

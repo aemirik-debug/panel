@@ -23,6 +23,7 @@
         .pc .err{margin:12px 0;color:#b91c1c;background:#fef2f2;padding:12px;border-radius:8px}
         .pc .mini button{padding:5px 9px}
         @media(max-width:1020px){.pc .split{grid-template-columns:1fr}.pc section{padding:14px}}
+        @media(max-width:740px){.pc button,.pc select,.pc input{min-height:44px;font-size:16px}.pc .split{grid-template-columns:minmax(0,1fr)}.pc section{padding:14px}.pc .grow{min-width:0}.pc .bar{align-items:stretch}}
     </style>
     <div class="pc">
         <div class="bar">

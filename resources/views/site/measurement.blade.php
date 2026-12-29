@@ -5,7 +5,7 @@
         $en = !($studio ?? false) && app()->getLocale() === 'en';
     @endphp
     @if ($analyticsId || $pixelId)
-        <aside class="mp-consent" data-site-measurement data-ga="{{ $analyticsId }}" data-pixel="{{ $pixelId }}" data-lead="{{ session('site_lead') }}" aria-label="{{ $en ? 'Privacy preferences' : 'Gizlilik tercihleri' }}" hidden>
+        <aside class="mp-consent" data-site-measurement data-count="{{ route('desk.count') }}" data-token="{{ csrf_token() }}" data-ga="{{ $analyticsId }}" data-pixel="{{ $pixelId }}" data-lead="{{ session('site_lead') }}" aria-label="{{ $en ? 'Privacy preferences' : 'Gizlilik tercihleri' }}" hidden>
             <p><strong>{{ $en ? 'Privacy preferences' : 'Gizlilik tercihleri' }}</strong><br>{{ $en ? 'Choose whether you allow optional analytics and advertising measurement.' : 'İsteğe bağlı ziyaret ve reklam ölçümüne izin verip vermeyeceğinizi seçin.' }}</p>
             <div class="mp-consent-options">
                 @if ($analyticsId)<label><input type="checkbox" name="analytics"> {{ $en ? 'Analytics' : 'Ziyaret ölçümü' }}</label>@endif

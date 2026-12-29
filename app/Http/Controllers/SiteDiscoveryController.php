@@ -45,6 +45,11 @@ final class SiteDiscoveryController
                 $modified[rtrim(url('/'), '/').$path] = $date->toAtomString();
             }
         };
+        if (\App\Models\DeskPost::enabled()) {
+            foreach (\App\Models\DeskPost::visible()->limit(5000)->get(['slug','published_at','updated_at']) as $item) {
+                $add('/site/paylasimlar/'.$item->slug, $item);
+            }
+        }
         if (ServiceArea::enabled()) {
             $areas = ServiceArea::published()->limit(5000)->get(['slug', 'updated_at', 'published_at']);
             if ($areas->isNotEmpty()) {

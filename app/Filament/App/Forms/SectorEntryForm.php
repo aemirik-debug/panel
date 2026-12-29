@@ -4,9 +4,11 @@ namespace App\Filament\App\Forms;
 
 use App\Models\SectorEntry;
 use App\Support\SectorCatalog;
+use App\Support\SiteTheme;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -15,6 +17,7 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Components\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -43,7 +46,7 @@ class SectorEntryForm
                 $type === 'url' => TextInput::make($name)->url()->rule('url:http,https')->maxLength(1000),
                 $type === 'link' => TextInput::make($name)->maxLength(1000)->rule(
                     fn () => function (string $attribute, mixed $value, \Closure $fail): void {
-                        if (! is_string($value) || ! \App\Support\SiteTheme::safeLink($value)) {
+                        if (! is_string($value) || ! SiteTheme::safeLink($value)) {
                             $fail('Geçerli bir site içi yol veya http/https adresi girin.');
                         }
                     }
@@ -91,35 +94,50 @@ class SectorEntryForm
 
         $canTranslate = $module !== 'locales' && tenant()->hasModule('locales');
 
-        return [Tabs::make('İçerik kaydı')->columnSpanFull()->tabs(array_values(array_filter([
-            Tab::make('İçerik')->icon('heroicon-o-pencil-square')->schema([
-                TextInput::make('title')->label('Başlık')->required()->maxLength(160)
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(fn (Set $set, ?SectorEntry $record, ?string $state) => $record ? null : $set('slug', Str::limit(Str::slug($state ?? ''), 160, ''))),
-                TextInput::make('slug')->label('Adres kısaltması')->required()->maxLength(160)
-                    ->regex('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/')
-                    ->scopedUnique(SectorEntry::class, ignoreRecord: true, modifyQueryUsing: fn (Builder $query) => $query->where('module', $module)),
-                Textarea::make('summary')->label('Kısa özet')->maxLength(600)->rows(2),
-                Textarea::make('body')->label('Ayrıntılar')->maxLength(30_000)->rows(9),
-            ]),
-            $fields ? Tab::make('Ayrıntılar ve dosyalar')->icon('heroicon-o-adjustments-horizontal')->schema($fields)->columns(['md' => 2]) : null,
-            $canTranslate ? Tab::make('İngilizce')->icon('heroicon-o-language')->schema([
-                TextInput::make('details.en.title')->label('İngilizce başlık')->maxLength(160),
-                Textarea::make('details.en.summary')->label('İngilizce özet')->maxLength(600)->rows(2),
-                Textarea::make('details.en.body')->label('İngilizce ayrıntılar')->maxLength(30_000)->rows(6),
-            ]) : null,
-            Tab::make('Görsel ve yayın')->icon('heroicon-o-eye')->schema([
-                FileUpload::make('image')->label('Kapak fotoğrafı')->image()->disk('public')->directory('sector-media')
-                    ->visibility('public')->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(8192)
-                    ->preventFilePathTampering()->visible(! ($definition['publicationConsent'] ?? false)),
-                TextInput::make('details.sort_order')->label('Listedeki sıra')->integer()->minValue(1)->maxValue(9999)
-                    ->helperText('Küçük sayı öne gelir. Tarihli haberler ve takvim kayıtları kendi tarihine göre sıralanır.')
-                    ->visible(! isset($definition['fields']['starts_at']) && filled($definition['path']) && $module !== 'news'),
-                DateTimePicker::make('published_at')->label('Yayın zamanı (Türkiye)')
-                    ->seconds(false)->timezone('Europe/Istanbul')
-                    ->helperText('Boş bırakırsanız taslak kalır. Gelecek bir tarih seçerseniz saat geldiğinde yayımlanır.'),
-            ]),
-        ])))];
+        return [
+            Radio::make('publication_choice')->label('Ne zaman görünsün?')
+                ->options(function (?SectorEntry $record) {
+                    $options = ['now' => 'Hemen yayınla', 'later' => 'İleri bir tarihte yayınla', 'draft' => 'Taslak olarak kaydet'];
+
+                    return $record?->published_at ? ['keep' => 'Yayın zamanını koru · '.$record->published_at->timezone('Europe/Istanbul')->format('d.m.Y H:i')] + $options : $options;
+                })
+                ->afterStateHydrated(fn ($component, ?SectorEntry $record) => $component->state($record?->published_at ? 'keep' : null))
+                ->helperText('Yeni kayıtta seçim yapmazsanız taslak olarak saklanır.')
+                ->live()->inline()->columnSpanFull(),
+            DateTimePicker::make('published_at')->label('Yayın zamanı (Türkiye)')
+                ->seconds(false)->timezone('Europe/Istanbul')
+                ->required(fn (Get $get) => $get('publication_choice') === 'later')
+                ->minDate(fn (Get $get) => $get('publication_choice') === 'later' ? now() : null)
+                ->dehydratedWhenHidden()->visible(fn (Get $get) => $get('publication_choice') === 'later'),
+            Tabs::make('İçerik kaydı')->columnSpanFull()->tabs(array_values(array_filter([
+                Tab::make('İçerik')->icon('heroicon-o-pencil-square')->schema([
+                    TextInput::make('title')->label('Başlık')->required()->maxLength(160)
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(fn (Set $set, ?SectorEntry $record, ?string $state) => $record ? null : $set('slug', Str::limit(Str::slug($state ?? ''), 160, ''))),
+                    TextInput::make('slug')->label('Sayfa adresi')->helperText('Başlıktan otomatik oluşturulur. Elle değiştirmeniz gerekmez.')->required()->maxLength(160)
+                        ->regex('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/')
+                        ->scopedUnique(SectorEntry::class, ignoreRecord: true, modifyQueryUsing: fn (Builder $query) => $query->where('module', $module)),
+                    Textarea::make('summary')->label('Kısa özet')->live(onBlur: true)->maxLength(600)->rows(2),
+                    Textarea::make('body')->label('Ayrıntılar')->live(onBlur: true)->maxLength(30_000)->rows(9),
+                ]),
+                $fields ? Tab::make('Ayrıntılar ve dosyalar')->icon('heroicon-o-adjustments-horizontal')->schema($fields)->columns(['md' => 2]) : null,
+                $canTranslate ? Tab::make('İngilizce')->icon('heroicon-o-language')->schema([
+                    TextInput::make('details.en.title')->label('İngilizce başlık')->maxLength(160),
+                    Textarea::make('details.en.summary')->label('İngilizce özet')->maxLength(600)->rows(2),
+                    Textarea::make('details.en.body')->label('İngilizce ayrıntılar')->maxLength(30_000)->rows(6),
+                ]) : null,
+                Tab::make('Kapak ve sıra')->icon('heroicon-o-eye')->schema([
+                    FileUpload::make('image')->label('Kapak fotoğrafı')->image()->disk('public')->directory('sector-media')
+                        ->visibility('public')->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(8192)
+                        ->preventFilePathTampering()->visible(! ($definition['publicationConsent'] ?? false)),
+                    TextInput::make('details.sort_order')->label('Listedeki sıra')->integer()->minValue(1)->maxValue(9999)
+                        ->helperText('Küçük sayı öne gelir. Tarihli haberler ve takvim kayıtları kendi tarihine göre sıralanır.')
+                        ->visible(! isset($definition['fields']['starts_at']) && filled($definition['path']) && $module !== 'news'),
+                ]),
+                Tab::make('Önizleme')->icon('heroicon-o-eye')->schema([
+                    View::make('filament.desk.sector-preview'),
+                ]),
+            ])))];
     }
 
     private static function privateUpload(string $name, array $types, string $directory): FileUpload

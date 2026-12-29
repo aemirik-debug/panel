@@ -61,6 +61,7 @@
         @include('themes.stitch-kit.'.$theme.'.'.$screen)
         @include('themes.site.blocks', ['placement' => 'footer'])
     </div>
+    @include('site.desk-recent')
     <dialog class="kit-menu" id="kit-site-menu" data-kit-menu aria-label="Site menüsü">
         <form method="dialog" class="kit-menu-header">
             <strong>{{ $siteName }}</strong>

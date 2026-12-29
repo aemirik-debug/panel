@@ -28,6 +28,23 @@
         } catch { return false; }
     };
 
+    // Only count actions after the existing analytics opt-in. Never send the link or visitor details.
+    let viewed = false;
+    const count = event => {
+        if (!ga || !choice?.analytics || !panel.dataset.count) return;
+        const body = new URLSearchParams({_token:panel.dataset.token, event, analytics:'yes'});
+        fetch(panel.dataset.count, {method:'POST', body, credentials:'same-origin', keepalive:true}).catch(()=>{});
+    };
+    const view = () => {
+        if (!viewed && choice?.analytics) { count('views'); viewed=true; }
+    };
+    document.addEventListener('click', e => {
+        const a = e.target.closest('a[href]');
+        if (!a || !e.isTrusted) return;
+        if (a.protocol === 'tel:') count('calls');
+        else if (a.protocol === 'whatsapp:' || /^(wa\.me|(?:api\.|web\.|www\.)?whatsapp\.com)$/i.test(a.hostname)) count('whatsapp');
+    }, true);
+
     const google = () => {
         if (!ga || !choice.analytics || googleStarted) return;
         googleStarted = true;
@@ -69,7 +86,7 @@
     };
 
     try { choice = JSON.parse(localStorage.getItem(key)); } catch { /* Storage may be unavailable. */ }
-    if (choice) { google(); meta(); }
+    if (choice) { google(); meta(); view(); }
     setVisible(!choice);
     settingsButton.addEventListener('click', () => {
         for (const input of panel.querySelectorAll('input')) input.checked = Boolean(choice?.[input.name]);
@@ -86,6 +103,7 @@
             if (metaStarted) window.fbq('consent', choice.marketing ? 'grant' : 'revoke');
             google();
             meta();
+            view();
             if (googleStarted && choice.analytics) window[`ga-disable-${ga}`] = false;
             setVisible(false);
             settingsButton.focus();

@@ -53,7 +53,7 @@
   @include('themes.theme_1.partials.header')
 
   <main class="main">
-    @yield('content')
+    @yield('content') @include('site.desk-recent')
   </main>
 
   @include('themes.theme_1.partials.footer')
