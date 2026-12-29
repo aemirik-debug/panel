@@ -6,6 +6,7 @@
 *.md diff=markdown
 *.php diff=php
 public/studio/sectors/*.pdf binary
+public/studio/vision-1/* -text -diff
 
 /.github export-ignore
 CHANGELOG.md export-ignore

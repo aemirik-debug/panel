@@ -1,0 +1,15 @@
+MoonPik on-device photo framing
+MediaPipe Tasks Vision 1.5.0. Original software and notices are distributed under the terms in LICENSE.txt and NOTICE.txt in this directory.
+https://registry.npmjs.org/@mediapipe/tasks-vision/-/tasks-vision-1.5.0.tgz
+NPM integrity sha512-xO/MMBsBGxJAdFMWOh4B95tPC4sP1p7qIYL3M3Is69r/h7/Vc0dfYAj4+MQRXQDG8TwwPzflgldiH/2FGrX6EQ==
+The two JS files are unmodified. engine.bin contains the unmodified wasm/vision_wasm_internal.wasm, compressed with gzip.
+The worker verifies the bundled bytes before use. This directory contains no user photographs.
+
+Models from LiteRT Community (Google), Apache 2.0. Each .bin is the original TFLite model compressed with gzip. No weight changes.
+face.bin
+https://huggingface.co/litert-community/MediaPipe-FaceDetector-BlazeFace-Full-Range/blob/6bc74b6a14695b84caafcfb763b14ee633f02f60/blaze_face_full_range.tflite
+SHA256 of uncompressed model: 3698b18f063835bc609069ef052228fbe86d9c9a6dc8dcb7c7c2d69aed2b181b
+
+object.bin
+https://huggingface.co/litert-community/MediaPipe-ObjectDetector-EfficientDet-Lite0/blob/2c3b3e2fc45b9fddf8ef8ad03a63ca874458add6/efficientdet_lite0_int8.tflite
+SHA256 of uncompressed model: 0720bf247bd76e6594ea28fa9c6f7c5242be774818997dbbeffc4da460c723bb

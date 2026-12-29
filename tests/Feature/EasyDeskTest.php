@@ -68,7 +68,10 @@ class EasyDeskTest extends TestCase
             ->assertSee('photo-frame.js')->assertSee('photo-frame.css')
             ->assertSee('data-mp-frame="800x600"', false)->assertSee('data-mp-mode="cover"', false);
         $this->get('http://easy.test/yonetim/products/create')->assertOk()
-            ->assertSee('data-mp-frame="1000x1000"', false);
+            ->assertSee('data-mp-frame="1000x1000"', false)->assertSee('data-mp-mode="product"', false);
+        $this->get('http://easy.test/studio/photo-worker')->assertOk()
+            ->assertHeader('Content-Type', 'text/javascript; charset=UTF-8')
+            ->assertHeader('Content-Security-Policy', "default-src 'none'; script-src blob: 'wasm-unsafe-eval'; connect-src 'self' blob:");
         $this->get('http://easy.test/yonetim/kolay/paylas')->assertOk()
             ->assertSee('data-mp-frame="1600x1000"', false);
         $logo = \App\Filament\App\Forms\PhotoUpload::framed('logo', 400, 200, fit: true);

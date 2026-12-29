@@ -33,6 +33,13 @@ Route::middleware([
     InitializeTenancyByDomain::class,
     PreventAccessFromCentralDomains::class,
 ])->group(function () {
+    // Keep the detector's scripts and network requests on this site, including vendor diagnostics.
+    Route::get('/studio/photo-worker', static fn () => response()->file(resource_path('js/photo-worker.js'), [
+        'Content-Type' => 'text/javascript; charset=UTF-8',
+        'Content-Security-Policy' => "default-src 'none'; script-src blob: 'wasm-unsafe-eval'; connect-src 'self' blob:",
+        'X-Content-Type-Options' => 'nosniff',
+    ]))->name('desk.photo-worker');
+
     Route::get('/site/paylasimlar', [DeskPublicController::class, 'show'])->name('desk.index');
     Route::get('/site/paylasimlar/{slug}', [DeskPublicController::class, 'show'])->name('desk.show');
     Route::get('/site/paylasimlar/{slug}/dosya/{slot}', [DeskPublicController::class, 'media'])->whereNumber('slot')->name('desk.media');

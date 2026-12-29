@@ -1,3 +1,5 @@
+import {detectSubjects, foreground, subjectFrame} from './photo-subjects.js?v=1';
+
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 // Work on a small thumbnail. Score how much detail a full-size frame
@@ -63,7 +65,8 @@ function install() {
         ctx.translate(thumb.width/2, thumb.height/2);
         ctx.rotate(turns * Math.PI / 2);
         ctx.drawImage(image, -a/2, -b/2, a, b);
-        return focus(ctx.getImageData(0, 0, thumb.width, thumb.height).data, thumb.width, thumb.height, w / h);
+        const data = ctx.getImageData(0, 0, thumb.width, thumb.height).data;
+        return {fallback:focus(data,thumb.width,thumb.height,w/h), outline:foreground(data,thumb.width,thumb.height)};
     }
 
     function paint(canvas, image, state, opaque) {
@@ -108,6 +111,7 @@ function install() {
                 <button type="button" data-action="fit">Tamamını sığdır</button>
             </div>
             <div class="mf-stage"><canvas tabindex="0" aria-label="Fotoğraf kadrajı. Parmağınızla sürükleyin veya yön tuşlarını kullanın."></canvas></div>
+            <p class="mf-subject" role="status" hidden></p>
             <p class="mf-help"></p>
             <div class="mf-zoom">
                 <button type="button" data-action="minus" aria-label="Uzaklaştır">−</button>
@@ -125,7 +129,7 @@ function install() {
             <button type="button" data-action="apply">Bu kadrajı kullan</button>
         </footer>`;
 
-    function review(image, file, w, h, fit, index, count) {
+    function review(image, file, w, h, mode, index, count) {
         return new Promise(resolve => {
             const dialog = document.createElement('dialog');
             dialog.className = 'mp-frame';
@@ -145,7 +149,27 @@ function install() {
                 action('cancel').textContent = 'Bunu atla';
                 if (index < count) action('apply').textContent = 'Onayla ve ilerle';
             }
-            let state, pos, answer = null;
+            const hint = get('.mf-subject');
+            const analysis = new AbortController();
+            const fit = mode === 'fit', product = mode === 'product';
+            const inspect = !fit && iw*h !== ih*w;
+            const labels = {
+                waiting:'Yüzler ve nesneler bu cihazda aranıyor…',
+                wide:'Kesilmemesi için fotoğrafın tamamı sığdırıldı.',
+                safe:'Ürün sınırı belirsiz. Fotoğrafın tamamı sığdırıldı.',
+                offline:'Otomatik tespit kullanılamadı. Kadrajı kontrol edin.',
+                detail:'Ayrıntılara göre kadraj önerildi. Lütfen kontrol edin.',
+                people:'Kişi kadrajda tutuldu.',
+                faces:'Algılanan yüzler kadrajda tutuldu.',
+                objects:'Algılanan nesneler kadrajda tutuldu.',
+                both:'Yüzler ve nesneler birlikte kadraja alındı.',
+                outline:'Kadraj, nesnenin dış hattına göre ayarlandı.',
+            };
+            const initial = suggest(image,w,h,0);
+            let proposed = {turns:0, fit:fit || inspect, zoom:1, x:initial.fallback[0], y:initial.fallback[1],
+                reason: inspect ? 'waiting' : null};
+            let state, pos, answer = null, manual = false;
+            const takeControl = () => { manual = true; hint.hidden = true; };
             function draw() {
                 pos = paint(canvas, image, state, file.type === 'image/jpeg');
                 const small = placement(iw, ih, w, h, state).scale > 1.005;
@@ -163,13 +187,16 @@ function install() {
                     ? 'Fotoğrafın tamamı görünür. Kenarlarda boşluk kalabilir.'
                     : 'Fotoğrafı sürükleyin. Yakınlaştırmak için iki parmağınızı açın.';
             }
-            function reset(turns, mode) {
-                const [x,y] = suggest(image, w, h, turns);
-                state = {turns, fit: mode, zoom: 1, x, y};
+            function reset() {
+                manual = false;
+                state = {...proposed};
+                hint.textContent = labels[state.reason] || '';
+                hint.hidden = !state.reason;
                 draw();
             }
             function move(dx, dy, zoom = state.zoom) {
                 if (state.fit) return;
+                takeControl();
                 state.x = (canvas.width/2 - pos.left - dx) / pos.width;
                 state.y = (canvas.height/2 - pos.top - dy) / pos.height;
                 state.zoom = clamp(zoom, 1, 4);
@@ -178,13 +205,21 @@ function install() {
             slider.oninput = () => move(0, 0, Number(slider.value));
             action('plus').onclick = () => move(0, 0, state.zoom + 0.2);
             action('minus').onclick = () => move(0, 0, state.zoom - 0.2);
-            action('cover').onclick = () => { state.fit = false; draw(); };
-            action('fit').onclick = () => { state.fit = true; state.zoom = 1; draw(); };
-            action('rotate').onclick = () => reset((state.turns + 1) % 4, state.fit);
-            action('reset').onclick = () => reset(0, fit);
+            action('cover').onclick = () => { takeControl(); state.fit = false; draw(); };
+            action('fit').onclick = () => { takeControl(); state.fit = true; state.zoom = 1; draw(); };
+            action('rotate').onclick = () => {
+                takeControl();
+                const turns = (state.turns+1)%4;
+                const x = (canvas.width/2 - pos.left) / pos.width;
+                const y = (canvas.height/2 - pos.top) / pos.height;
+                state = {turns, fit:state.fit, zoom:1, x:1-y, y:x};
+                draw();
+            };
+            action('reset').onclick = reset;
             action('apply').onclick = () => { answer = state; dialog.close(); };
             action('cancel').onclick = () => dialog.close();
             dialog.addEventListener('close', () => {
+                analysis.abort();
                 dialog.remove();
                 resolve(answer);
             }, {once: true});
@@ -214,9 +249,17 @@ function install() {
                     previous.distance ? state.zoom * next.distance / previous.distance : state.zoom);
             };
             canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = e => pointers.delete(e.pointerId);
-            reset(0, fit);
+            reset();
             document.body.append(dialog);
             dialog.showModal();
+            if (inspect) {
+                detectSubjects(image,analysis.signal).then(boxes => {
+                    if (!dialog.open) return;
+                    proposed = {turns:0,...subjectFrame({ratio:iw/ih,target:w/h,product,boxes:boxes || [],
+                        available:boxes !== null,...initial})};
+                    if (!manual) reset();
+                });
+            }
         });
     }
 
@@ -236,7 +279,7 @@ function install() {
             // No user decision needed if the aspect ratio already matches and detail is sufficient.
             const state = iw*h === ih*w && iw >= w
                 ? {turns:0, x:0.5, y:0.5, zoom:1, fit}
-                : await review(image, file, w, h, fit, index, count);
+                : await review(image, file, w, h, field.dataset.mpMode, index, count);
             return state ? await output(image, file, w, h, state) : null;
         } finally {
             URL.revokeObjectURL(url);

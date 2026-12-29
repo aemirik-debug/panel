@@ -123,7 +123,7 @@ class ProductResource extends Resource
                     Tab::make('Görseller')->schema([
                         Section::make('Görseller')
                             ->schema([
-                                PhotoUpload::framed('main_image', 1000, 1000)
+                                PhotoUpload::framed('main_image', 1000, 1000, product: true)
                                     ->label('Ana Ürün Görseli')
                                     ->maxSize(5120)
                                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
@@ -132,7 +132,7 @@ class ProductResource extends Resource
                                     ->visibility('public')
                                     ->columnSpanFull(),
 
-                                PhotoUpload::framed('gallery_images', 1000, 1000)
+                                PhotoUpload::framed('gallery_images', 1000, 1000, product: true)
                                     ->label('Galeri Görselleri')
                                     ->multiple()->appendFiles()
                                     ->reorderable()
